@@ -1,0 +1,17 @@
+[package]
+name = "samples"
+version = "0.1.0"
+description = "Builds the Home Assistant services catalogue, checks the sample library against it, and bundles it for the demo"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+manifest-rules = { version = "0.1.0", path = "../../addon/crates/manifest-rules" }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = { version = "1.0.154", features = ["preserve_order"] }
+yaml-rust2 = { version = "0.13.0", default-features = false }
+
+[lints]
+workspace = true

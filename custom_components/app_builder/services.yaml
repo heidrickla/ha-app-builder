@@ -1,0 +1,20 @@
+call:
+  fields:
+    app_id:
+      required: true
+      selector:
+        text:
+    step_id:
+      required: true
+      selector:
+        text:
+    service:
+      required: true
+      selector:
+        text:
+    target:
+      selector:
+        object:
+    data:
+      selector:
+        object:

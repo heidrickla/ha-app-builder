@@ -1,0 +1,27 @@
+[package]
+name = "checks"
+version = "0.1.0"
+description = "The static checks over an app bundle and a Home Assistant snapshot, and the text given back to the model"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+rootfs = { version = "0.1.0", path = "../rootfs" }
+lol_html = { workspace = true }
+manifest-rules = { version = "0.1.0", path = "../manifest-rules" }
+oxc_allocator = { workspace = true }
+oxc_ast = { workspace = true }
+oxc_ast_visit = { workspace = true }
+oxc_parser = { workspace = true }
+oxc_semantic = { workspace = true }
+oxc_span = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

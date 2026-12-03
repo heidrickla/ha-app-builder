@@ -1,0 +1,83 @@
+[project]
+name = "ha-app-builder"
+# Kept equal to manifest.json and const.INTEGRATION_VERSION; tools/validate_local.py checks.
+version = "0.1.4"
+description = "Companion integration for the App Builder add-on."
+# Home Assistant 2026.10 declares requires-python >=3.14.2.
+requires-python = ">=3.14"
+
+[tool.ruff]
+target-version = "py314"
+line-length = 88
+extend-exclude = ["custom_components/app_builder/brand", "addon", "target"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle
+    "F",    # pyflakes
+    "W",    # warnings
+    "I",    # import sorting
+    "UP",   # pyupgrade
+    "B",    # bugbear
+    "SIM",  # simplify
+    "RUF",
+    "TID251",  # banned imports: core bans voluptuous in favour of probatio
+]
+# ruff format sets line length; it cannot split strings or comments, and core
+# ignores E501 for the same reason.
+ignore = ["E501"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"voluptuous".msg = "Home Assistant 2026.10 uses probatio: import probatio as vol."
+
+[tool.ruff.lint.per-file-ignores]
+# validate_local.py and the brand script run on a bare workstation, before the
+# package is importable, and print their results.
+"tools/*" = ["E402"]
+"tests/*" = ["E402"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+# pytest-homeassistant-custom-component's `hass` fixture is async.
+asyncio_mode = "auto"
+
+[tool.coverage.run]
+branch = true
+source = ["custom_components/app_builder"]
+
+[tool.coverage.report]
+fail_under = 95
+show_missing = true
+
+# Home Assistant core's generated mypy block, plus `strict`. Run with Home
+# Assistant installed; without it every HA class is Any.
+[tool.mypy]
+python_version = "3.14"
+platform = "linux"
+strict = true
+local_partial_types = true
+no_implicit_optional = true
+strict_bytes = true
+warn_unreachable = true
+extra_checks = false
+enable_error_code = [
+    "deprecated",
+    "explicit-override",
+    "ignore-without-code",
+    "redundant-self",
+    "truthy-iterable",
+]
+disable_error_code = ["annotation-unchecked", "import-not-found", "import-untyped"]
+follow_imports = "normal"
+show_error_codes = true
+
+# Core does not type-check a custom integration's tests. `strict` is not a
+# per-module key; mypy silently drops the whole section if it is written here.
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false
+disallow_untyped_calls = false
+disallow_incomplete_defs = false
+disallow_any_generics = false
+warn_return_any = false

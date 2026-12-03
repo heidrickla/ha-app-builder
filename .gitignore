@@ -1,0 +1,25 @@
+target/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+node_modules/
+.idea/
+.vscode/
+.DS_Store
+
+# Agent instruction files never ship.
+CLAUDE.md
+AGENTS.md
+CONTRIBUTING.md
+.claude/
+settings.local.json
+
+# A live pass names the home's own entities; its scripts stay out of git.
+tools/live-pass/home.json
+tools/live-pass/live/

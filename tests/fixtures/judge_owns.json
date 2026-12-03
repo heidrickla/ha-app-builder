@@ -1,0 +1,533 @@
+[
+  {
+    "allowed": true,
+    "message": {
+      "access": "admins",
+      "acting_user_id": "admin",
+      "app_id": "door",
+      "effect": {
+        "config": {
+          "actions": [
+            {
+              "action": "script.turn_on",
+              "target": {
+                "entity_id": "script.ab_door_chime"
+              }
+            },
+            {
+              "action": "input_boolean.turn_on",
+              "target": {
+                "entity_id": "input_boolean.ab_door_armed"
+              }
+            }
+          ],
+          "alias": "Chime then arm",
+          "id": "ab_door_night",
+          "triggers": [
+            {
+              "at": "03:00:00",
+              "trigger": "time"
+            }
+          ]
+        },
+        "domain": "automation",
+        "entity_id": "automation.ab_door_night",
+        "kind": "owned"
+      },
+      "grants": [],
+      "manifest": {
+        "access": {
+          "calls": [
+            "input_boolean.turn_on",
+            "script.turn_on"
+          ],
+          "owns": [
+            "automation.ab_door_night",
+            "script.ab_door_chime",
+            "input_boolean.ab_door_armed"
+          ],
+          "reads": [],
+          "sensitive": []
+        }
+      },
+      "owned": [
+        {
+          "entity_id": "automation.ab_door_night",
+          "instance": "00000000000000000000000000000001",
+          "item_id": "ab_door_night",
+          "kind": "automation",
+          "unique_id": "ab_door_night"
+        },
+        {
+          "entity_id": "script.ab_door_chime",
+          "instance": "00000000000000000000000000000002",
+          "item_id": "ab_door_chime",
+          "kind": "script",
+          "unique_id": "ab_door_chime"
+        },
+        {
+          "entity_id": "input_boolean.ab_door_armed",
+          "instance": "00000000000000000000000000000003",
+          "item_id": "ab_door_armed",
+          "kind": "input_boolean",
+          "unique_id": "ab_door_armed"
+        }
+      ],
+      "users": []
+    },
+    "name": "owned and bound",
+    "registry": [
+      {
+        "entity_id": "automation.ab_door_night",
+        "options": {
+          "app_builder": {
+            "instance": "00000000000000000000000000000001"
+          }
+        },
+        "platform": "automation",
+        "unique_id": "ab_door_night"
+      },
+      {
+        "entity_id": "script.ab_door_chime",
+        "options": {
+          "app_builder": {
+            "instance": "00000000000000000000000000000002"
+          }
+        },
+        "platform": "script",
+        "unique_id": "ab_door_chime"
+      },
+      {
+        "entity_id": "input_boolean.ab_door_armed",
+        "options": {
+          "app_builder": {
+            "instance": "00000000000000000000000000000003"
+          }
+        },
+        "platform": "input_boolean",
+        "unique_id": "ab_door_armed"
+      }
+    ],
+    "script_needs_a_grant": false
+  },
+  {
+    "allowed": false,
+    "message": {
+      "access": "admins",
+      "acting_user_id": "admin",
+      "app_id": "door",
+      "effect": {
+        "config": {
+          "actions": [
+            {
+              "action": "script.turn_on",
+              "target": {
+                "entity_id": "script.ab_door_chime"
+              }
+            },
+            {
+              "action": "input_boolean.turn_on",
+              "target": {
+                "entity_id": "input_boolean.ab_door_armed"
+              }
+            }
+          ],
+          "alias": "Chime then arm",
+          "id": "ab_door_night",
+          "triggers": [
+            {
+              "at": "03:00:00",
+              "trigger": "time"
+            }
+          ]
+        },
+        "domain": "automation",
+        "entity_id": "automation.ab_door_night",
+        "kind": "owned"
+      },
+      "grants": [],
+      "manifest": {
+        "access": {
+          "calls": [
+            "input_boolean.turn_on",
+            "script.turn_on"
+          ],
+          "owns": [
+            "automation.ab_door_night",
+            "script.ab_door_chime",
+            "input_boolean.ab_door_armed"
+          ],
+          "reads": [],
+          "sensitive": []
+        }
+      },
+      "owned": [],
+      "users": []
+    },
+    "name": "nothing owned",
+    "registry": [
+      {
+        "entity_id": "automation.ab_door_night",
+        "options": {
+          "app_builder": {
+            "instance": "00000000000000000000000000000001"
+          }
+        },
+        "platform": "automation",
+        "unique_id": "ab_door_night"
+      },
+      {
+        "entity_id": "script.ab_door_chime",
+        "options": {
+          "app_builder": {
+            "instance": "00000000000000000000000000000002"
+          }
+        },
+        "platform": "script",
+        "unique_id": "ab_door_chime"
+      },
+      {
+        "entity_id": "input_boolean.ab_door_armed",
+        "options": {
+          "app_builder": {
+            "instance": "00000000000000000000000000000003"
+          }
+        },
+        "platform": "input_boolean",
+        "unique_id": "ab_door_armed"
+      }
+    ],
+    "script_needs_a_grant": true
+  },
+  {
+    "allowed": false,
+    "message": {
+      "access": "admins",
+      "acting_user_id": "admin",
+      "app_id": "door",
+      "effect": {
+        "config": {
+          "actions": [
+            {
+              "action": "script.turn_on",
+              "target": {
+                "entity_id": "script.ab_door_chime"
+              }
+            },
+            {
+              "action": "input_boolean.turn_on",
+              "target": {
+                "entity_id": "input_boolean.ab_door_armed"
+              }
+            }
+          ],
+          "alias": "Chime then arm",
+          "id": "ab_door_night",
+          "triggers": [
+            {
+              "at": "03:00:00",
+              "trigger": "time"
+            }
+          ]
+        },
+        "domain": "automation",
+        "entity_id": "automation.ab_door_night",
+        "kind": "owned"
+      },
+      "grants": [],
+      "manifest": {
+        "access": {
+          "calls": [
+            "input_boolean.turn_on",
+            "script.turn_on"
+          ],
+          "owns": [
+            "automation.ab_door_night",
+            "script.ab_door_chime",
+            "input_boolean.ab_door_armed"
+          ],
+          "reads": [],
+          "sensitive": []
+        }
+      },
+      "owned": [
+        {
+          "entity_id": "automation.ab_door_night",
+          "instance": "00000000000000000000000000000001",
+          "item_id": "ab_door_night",
+          "kind": "automation",
+          "unique_id": "ab_door_night"
+        },
+        {
+          "entity_id": "script.ab_door_chime",
+          "instance": "00000000000000000000000000000002",
+          "item_id": "ab_door_chime",
+          "kind": "script",
+          "unique_id": "locks_at_night"
+        },
+        {
+          "entity_id": "input_boolean.ab_door_armed",
+          "instance": "00000000000000000000000000000003",
+          "item_id": "ab_door_armed",
+          "kind": "input_boolean",
+          "unique_id": "ab_door_armed"
+        }
+      ],
+      "users": []
+    },
+    "name": "a unique id that is not the entity's",
+    "registry": [
+      {
+        "entity_id": "automation.ab_door_night",
+        "options": {
+          "app_builder": {
+            "instance": "00000000000000000000000000000001"
+          }
+        },
+        "platform": "automation",
+        "unique_id": "ab_door_night"
+      },
+      {
+        "entity_id": "script.ab_door_chime",
+        "options": {
+          "app_builder": {
+            "instance": "00000000000000000000000000000002"
+          }
+        },
+        "platform": "script",
+        "unique_id": "ab_door_chime"
+      },
+      {
+        "entity_id": "input_boolean.ab_door_armed",
+        "options": {
+          "app_builder": {
+            "instance": "00000000000000000000000000000003"
+          }
+        },
+        "platform": "input_boolean",
+        "unique_id": "ab_door_armed"
+      }
+    ],
+    "script_needs_a_grant": true
+  },
+  {
+    "allowed": false,
+    "message": {
+      "access": "admins",
+      "acting_user_id": "admin",
+      "app_id": "door",
+      "effect": {
+        "config": {
+          "actions": [
+            {
+              "action": "script.turn_on",
+              "target": {
+                "entity_id": "script.ab_door_chime"
+              }
+            },
+            {
+              "action": "input_boolean.turn_on",
+              "target": {
+                "entity_id": "input_boolean.ab_door_armed"
+              }
+            }
+          ],
+          "alias": "Chime then arm",
+          "id": "ab_door_night",
+          "triggers": [
+            {
+              "at": "03:00:00",
+              "trigger": "time"
+            }
+          ]
+        },
+        "domain": "automation",
+        "entity_id": "automation.ab_door_night",
+        "kind": "owned"
+      },
+      "grants": [],
+      "manifest": {
+        "access": {
+          "calls": [
+            "input_boolean.turn_on",
+            "script.turn_on"
+          ],
+          "owns": [
+            "automation.ab_door_night",
+            "script.ab_door_chime",
+            "input_boolean.ab_door_armed"
+          ],
+          "reads": [],
+          "sensitive": []
+        }
+      },
+      "owned": [
+        {
+          "entity_id": "automation.ab_door_night",
+          "instance": "00000000000000000000000000000001",
+          "item_id": "ab_door_night",
+          "kind": "automation",
+          "unique_id": "ab_door_night"
+        },
+        {
+          "entity_id": "script.ab_door_chime",
+          "instance": "00000000000000000000000000000000",
+          "item_id": "ab_door_chime",
+          "kind": "script",
+          "unique_id": "ab_door_chime"
+        },
+        {
+          "entity_id": "input_boolean.ab_door_armed",
+          "instance": "00000000000000000000000000000003",
+          "item_id": "ab_door_armed",
+          "kind": "input_boolean",
+          "unique_id": "ab_door_armed"
+        }
+      ],
+      "users": []
+    },
+    "name": "a mark that is not the entry's",
+    "registry": [
+      {
+        "entity_id": "automation.ab_door_night",
+        "options": {
+          "app_builder": {
+            "instance": "00000000000000000000000000000001"
+          }
+        },
+        "platform": "automation",
+        "unique_id": "ab_door_night"
+      },
+      {
+        "entity_id": "script.ab_door_chime",
+        "options": {
+          "app_builder": {
+            "instance": "00000000000000000000000000000002"
+          }
+        },
+        "platform": "script",
+        "unique_id": "ab_door_chime"
+      },
+      {
+        "entity_id": "input_boolean.ab_door_armed",
+        "options": {
+          "app_builder": {
+            "instance": "00000000000000000000000000000003"
+          }
+        },
+        "platform": "input_boolean",
+        "unique_id": "ab_door_armed"
+      }
+    ],
+    "script_needs_a_grant": true
+  },
+  {
+    "allowed": false,
+    "message": {
+      "access": "admins",
+      "acting_user_id": "admin",
+      "app_id": "door",
+      "effect": {
+        "config": {
+          "actions": [
+            {
+              "action": "script.turn_on",
+              "target": {
+                "entity_id": "script.ab_door_chime"
+              }
+            },
+            {
+              "action": "input_boolean.turn_on",
+              "target": {
+                "entity_id": "input_boolean.ab_door_armed"
+              }
+            }
+          ],
+          "alias": "Chime then arm",
+          "id": "ab_door_night",
+          "triggers": [
+            {
+              "at": "03:00:00",
+              "trigger": "time"
+            }
+          ]
+        },
+        "domain": "automation",
+        "entity_id": "automation.ab_door_night",
+        "kind": "owned"
+      },
+      "grants": [],
+      "manifest": {
+        "access": {
+          "calls": [
+            "input_boolean.turn_on",
+            "script.turn_on"
+          ],
+          "owns": [
+            "automation.ab_door_night"
+          ],
+          "reads": [],
+          "sensitive": []
+        }
+      },
+      "owned": [
+        {
+          "entity_id": "automation.ab_door_night",
+          "instance": "00000000000000000000000000000001",
+          "item_id": "ab_door_night",
+          "kind": "automation",
+          "unique_id": "ab_door_night"
+        },
+        {
+          "entity_id": "script.ab_door_chime",
+          "instance": "00000000000000000000000000000002",
+          "item_id": "ab_door_chime",
+          "kind": "script",
+          "unique_id": "ab_door_chime"
+        },
+        {
+          "entity_id": "input_boolean.ab_door_armed",
+          "instance": "00000000000000000000000000000003",
+          "item_id": "ab_door_armed",
+          "kind": "input_boolean",
+          "unique_id": "ab_door_armed"
+        }
+      ],
+      "users": []
+    },
+    "name": "owned and not in the manifest's owns",
+    "registry": [
+      {
+        "entity_id": "automation.ab_door_night",
+        "options": {
+          "app_builder": {
+            "instance": "00000000000000000000000000000001"
+          }
+        },
+        "platform": "automation",
+        "unique_id": "ab_door_night"
+      },
+      {
+        "entity_id": "script.ab_door_chime",
+        "options": {
+          "app_builder": {
+            "instance": "00000000000000000000000000000002"
+          }
+        },
+        "platform": "script",
+        "unique_id": "ab_door_chime"
+      },
+      {
+        "entity_id": "input_boolean.ab_door_armed",
+        "options": {
+          "app_builder": {
+            "instance": "00000000000000000000000000000003"
+          }
+        },
+        "platform": "input_boolean",
+        "unique_id": "ab_door_armed"
+      }
+    ],
+    "script_needs_a_grant": true
+  }
+]

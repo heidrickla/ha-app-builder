@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "power-now",
+  "name": "Power now",
+  "icon": "mdi:flash",
+  "access": {
+    "reads": [
+      "sensor.washer_power"
+    ]
+  }
+}

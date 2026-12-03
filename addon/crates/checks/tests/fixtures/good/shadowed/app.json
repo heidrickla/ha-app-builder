@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "shadows",
+  "name": "Shadows",
+  "icon": "mdi:ghost",
+  "access": {
+    "reads": [
+      "light.*"
+    ]
+  }
+}

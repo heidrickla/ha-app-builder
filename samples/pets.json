@@ -1,0 +1,2483 @@
+{
+  "category": {
+    "id": "pets",
+    "name": "Pets",
+    "icon": "paw"
+  },
+  "samples": [
+    {
+      "id": "who-fed-the-dog",
+      "name": "Who fed the dog",
+      "icon": "paw",
+      "blurb": "One tap logs a meal, so nobody feeds the dog twice.",
+      "chip": "Who fed the dog, so nobody does twice",
+      "outcome": "build",
+      "prompt": "Whoever feeds Biscuit taps a button and everyone can see it was done and by who. Breakfast and dinner.",
+      "reply": "Built a two-meal log. Each meal is a time helper the app owns (<code>input_datetime.dog_fed_morning</code> and <code>input_datetime.dog_fed_evening</code>); tapping a button writes the current time to it, and the card shows who fed and when. The app only writes those two helpers and reads nothing else.",
+      "access": {
+        "calls": [
+          "input_datetime.set_datetime"
+        ],
+        "owns": [
+          "input_datetime.dog_fed_morning",
+          "input_datetime.dog_fed_evening"
+        ]
+      },
+      "checks": [
+        {
+          "when": "Sam taps I fed Biscuit breakfast at 07:40",
+          "then": "Breakfast shows Fed by Sam at 07:40",
+          "call": "input_datetime.set_datetime",
+          "target": "input_datetime.dog_fed_morning"
+        },
+        {
+          "when": "Alex taps I fed Biscuit dinner at 18:05",
+          "then": "Dinner shows Fed by Alex at 18:05",
+          "call": "input_datetime.set_datetime",
+          "target": "input_datetime.dog_fed_evening"
+        },
+        {
+          "when": "Both meals are logged",
+          "then": "A banner says not to feed again"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never touches the feeder or any switch",
+          "forbid": "switch.turn_on"
+        }
+      ],
+      "preview": {
+        "state": {
+          "am": false,
+          "pm": false,
+          "amwho": "",
+          "amat": "",
+          "pmwho": "",
+          "pmat": ""
+        },
+        "cards": [
+          {
+            "widgets": [
+              {
+                "type": "rows",
+                "items": [
+                  {
+                    "icon": "fork",
+                    "name": "Breakfast",
+                    "sub": "Fed by {amwho} at {amat}",
+                    "state": "Fed",
+                    "tone": "ok",
+                    "show": "$am"
+                  },
+                  {
+                    "icon": "fork",
+                    "name": "Breakfast",
+                    "sub": "Nobody has fed Biscuit yet",
+                    "state": "Due",
+                    "tone": "warn",
+                    "show": "!$am"
+                  },
+                  {
+                    "icon": "fork",
+                    "name": "Dinner",
+                    "sub": "Fed by {pmwho} at {pmat}",
+                    "state": "Fed",
+                    "tone": "ok",
+                    "show": "$pm"
+                  },
+                  {
+                    "icon": "fork",
+                    "name": "Dinner",
+                    "sub": "Due from 17:30",
+                    "state": "Due",
+                    "tone": "warn",
+                    "show": "!$pm"
+                  }
+                ]
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "I fed Biscuit breakfast",
+                    "icon": "fork",
+                    "style": "primary",
+                    "show": "!$am",
+                    "action": {
+                      "call": "input_datetime.set_datetime",
+                      "target": "input_datetime.dog_fed_morning",
+                      "data": {
+                        "time": "07:40:00"
+                      },
+                      "do": [
+                        {
+                          "set": "am",
+                          "to": true
+                        },
+                        {
+                          "set": "amwho",
+                          "to": "Sam"
+                        },
+                        {
+                          "set": "amat",
+                          "to": "07:40"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "I fed Biscuit dinner",
+                    "icon": "fork",
+                    "style": "primary",
+                    "show": "!$pm",
+                    "action": {
+                      "call": "input_datetime.set_datetime",
+                      "target": "input_datetime.dog_fed_evening",
+                      "data": {
+                        "time": "18:05:00"
+                      },
+                      "do": [
+                        {
+                          "set": "pm",
+                          "to": true
+                        },
+                        {
+                          "set": "pmwho",
+                          "to": "Alex"
+                        },
+                        {
+                          "set": "pmat",
+                          "to": "18:05"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "notice",
+                "tone": "ok",
+                "text": "Biscuit has been fed twice today. Please do not feed again.",
+                "show": "=am && pm"
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Tell the other phones when someone feeds",
+          "prompt": "When someone logs a meal, tell the other phones so nobody feeds again.",
+          "reply": "Added an automation the app owns, <code>automation.dog_fed_notice</code>. When either meal helper changes it sends a phone alert saying who fed Biscuit. The alert goes to <code>notify.mobile_app_phone</code> only.",
+          "access": {
+            "calls": [
+              "input_datetime.set_datetime",
+              "notify.mobile_app_phone"
+            ],
+            "owns": [
+              "input_datetime.dog_fed_morning",
+              "input_datetime.dog_fed_evening",
+              "automation.dog_fed_notice"
+            ],
+            "sensitive": [
+              "notify.mobile_app_phone"
+            ]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            {
+              "when": "Sam logs breakfast",
+              "then": "The phones get Biscuit was fed breakfast by Sam",
+              "call": "notify.mobile_app_phone"
+            },
+            {
+              "when": "Alex logs dinner",
+              "then": "Dinner shows Fed and one alert goes out, not two",
+              "call": "input_datetime.set_datetime",
+              "target": "input_datetime.dog_fed_evening"
+            },
+            {
+              "when": "Nobody logs anything",
+              "then": "No alert is sent"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never touches a switch",
+              "forbid": "switch.turn_on"
+            }
+          ],
+          "preview": {
+            "state": {
+              "am": false,
+              "pm": false,
+              "amwho": "",
+              "amat": "",
+              "pmwho": "",
+              "pmat": ""
+            },
+            "cards": [
+              {
+                "widgets": [
+                  {
+                    "type": "rows",
+                    "items": [
+                      {
+                        "icon": "fork",
+                        "name": "Breakfast",
+                        "sub": "Fed by {amwho} at {amat}",
+                        "state": "Fed",
+                        "tone": "ok",
+                        "show": "$am"
+                      },
+                      {
+                        "icon": "fork",
+                        "name": "Breakfast",
+                        "sub": "Nobody has fed Biscuit yet",
+                        "state": "Due",
+                        "tone": "warn",
+                        "show": "!$am"
+                      },
+                      {
+                        "icon": "fork",
+                        "name": "Dinner",
+                        "sub": "Fed by {pmwho} at {pmat}",
+                        "state": "Fed",
+                        "tone": "ok",
+                        "show": "$pm"
+                      },
+                      {
+                        "icon": "fork",
+                        "name": "Dinner",
+                        "sub": "Due from 17:30",
+                        "state": "Due",
+                        "tone": "warn",
+                        "show": "!$pm"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "I fed Biscuit breakfast",
+                        "icon": "fork",
+                        "style": "primary",
+                        "show": "!$am",
+                        "action": {
+                          "call": "input_datetime.set_datetime",
+                          "target": "input_datetime.dog_fed_morning",
+                          "data": {
+                            "time": "07:40:00"
+                          },
+                          "do": [
+                            {
+                              "set": "am",
+                              "to": true
+                            },
+                            {
+                              "set": "amwho",
+                              "to": "Sam"
+                            },
+                            {
+                              "set": "amat",
+                              "to": "07:40"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "I fed Biscuit dinner",
+                        "icon": "fork",
+                        "style": "primary",
+                        "show": "!$pm",
+                        "action": {
+                          "call": "input_datetime.set_datetime",
+                          "target": "input_datetime.dog_fed_evening",
+                          "data": {
+                            "time": "18:05:00"
+                          },
+                          "do": [
+                            {
+                              "set": "pm",
+                              "to": true
+                            },
+                            {
+                              "set": "pmwho",
+                              "to": "Alex"
+                            },
+                            {
+                              "set": "pmat",
+                              "to": "18:05"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "notice",
+                    "tone": "info",
+                    "text": "Alex's and Sam's phones are told as soon as someone logs a meal.",
+                    "show": "=am || pm"
+                  },
+                  {
+                    "type": "notice",
+                    "tone": "ok",
+                    "text": "Biscuit has been fed twice today. Please do not feed again.",
+                    "show": "=am && pm"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cat-feeder-portion",
+      "name": "Cat feeder portion",
+      "icon": "fork",
+      "blurb": "Dispense one portion from the feeder, with a daily limit and the hopper level.",
+      "outcome": "build",
+      "prompt": "A big button for the cat feeder that gives one portion, no more than four a day, and shows how much food is left.",
+      "reply": "Found <code>button.cat_feeder_dispense</code> and <code>sensor.cat_feeder_food_level</code>. The button presses the feeder once. The daily count is a counter the app owns, <code>counter.cat_portions_today</code>, and an owned automation, <code>automation.cat_portions_reset</code>, sets it to 0 at midnight. The page stops offering the button at four. The feeder's own schedule is not touched.",
+      "access": {
+        "reads": [
+          "button.cat_feeder_dispense",
+          "sensor.cat_feeder_food_level"
+        ],
+        "calls": [
+          "button.press",
+          "counter.increment",
+          "counter.reset"
+        ],
+        "owns": [
+          "counter.cat_portions_today",
+          "automation.cat_portions_reset"
+        ]
+      },
+      "checks": [
+        {
+          "when": "Press Dispense a portion with 2 given",
+          "then": "The feeder is pressed once and the count shows 3",
+          "call": "button.press",
+          "target": "button.cat_feeder_dispense"
+        },
+        {
+          "when": "The count is 4",
+          "then": "The dispense button is hidden and a banner says the limit is reached"
+        },
+        {
+          "when": "It is 00:00 with the count at 4",
+          "then": "The counter goes back to 0"
+        },
+        {
+          "when": "Hopper reads 18%",
+          "then": "A warning shows under the dial"
+        },
+        {
+          "when": "A portion is given by hand",
+          "then": "The counter goes up by one",
+          "call": "counter.increment",
+          "target": "counter.cat_portions_today"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never switches the feeder's power",
+          "forbid": "switch.turn_off"
+        },
+        {
+          "when": "It is midnight",
+          "then": "Today's portion count goes back to 0",
+          "call": "counter.reset",
+          "target": "counter.cat_portions_today"
+        }
+      ],
+      "preview": {
+        "state": {
+          "portions": 2,
+          "food": 64
+        },
+        "cards": [
+          {
+            "widgets": [
+              {
+                "type": "gauge",
+                "label": "Hopper",
+                "value": "$food",
+                "min": 0,
+                "max": 100,
+                "unit": "%"
+              },
+              {
+                "type": "stats",
+                "items": [
+                  {
+                    "label": "Portions today",
+                    "value": "{portions}"
+                  },
+                  {
+                    "label": "Daily limit",
+                    "value": "4"
+                  }
+                ]
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Dispense a portion",
+                    "icon": "fork",
+                    "style": "primary",
+                    "show": "=portions < 4",
+                    "action": {
+                      "call": "button.press",
+                      "target": "button.cat_feeder_dispense",
+                      "do": [
+                        {
+                          "add": "portions",
+                          "by": 1,
+                          "max": 4
+                        },
+                        {
+                          "add": "food",
+                          "by": -4,
+                          "min": 0
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Count a portion given by hand",
+                    "icon": "plus",
+                    "style": "plain",
+                    "show": "=portions < 4",
+                    "action": {
+                      "call": "counter.increment",
+                      "target": "counter.cat_portions_today",
+                      "do": [
+                        {
+                          "add": "portions",
+                          "by": 1,
+                          "max": 4
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "notice",
+                "tone": "warn",
+                "text": "Four portions given today. The button is off until midnight.",
+                "show": "=portions >= 4"
+              },
+              {
+                "type": "notice",
+                "tone": "warn",
+                "text": "Hopper under 20%. Fill it soon.",
+                "show": "=food < 20"
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Alert my phone when the hopper is low",
+          "prompt": "Tell my phone when the food is under 20%.",
+          "reply": "Added <code>automation.cat_feeder_low</code>, which the app owns. It sends one phone alert when the level drops under 20% and not again until it has been above 30%.",
+          "access": {
+            "reads": [
+              "button.cat_feeder_dispense",
+              "sensor.cat_feeder_food_level"
+            ],
+            "calls": [
+              "button.press",
+              "counter.increment",
+              "notify.mobile_app_phone",
+              "counter.reset"
+            ],
+            "owns": [
+              "counter.cat_portions_today",
+              "automation.cat_portions_reset",
+              "automation.cat_feeder_low"
+            ],
+            "sensitive": [
+              "notify.mobile_app_phone"
+            ]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            {
+              "when": "The hopper falls from 22% to 19%",
+              "then": "The phone gets one low-food alert",
+              "call": "notify.mobile_app_phone"
+            },
+            {
+              "when": "The hopper stays at 15% for an hour",
+              "then": "No second alert is sent"
+            },
+            {
+              "when": "Press Dispense a portion",
+              "then": "The feeder is pressed",
+              "call": "button.press",
+              "target": "button.cat_feeder_dispense"
+            },
+            {
+              "when": "A portion is counted by hand",
+              "then": "The counter goes up",
+              "call": "counter.increment",
+              "target": "counter.cat_portions_today"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never switches the feeder's power",
+              "forbid": "switch.turn_off"
+            },
+            {
+              "when": "It is midnight",
+              "then": "Today's portion count goes back to 0",
+              "call": "counter.reset",
+              "target": "counter.cat_portions_today"
+            }
+          ],
+          "preview": {
+            "state": {
+              "portions": 2,
+              "food": 64
+            },
+            "cards": [
+              {
+                "widgets": [
+                  {
+                    "type": "gauge",
+                    "label": "Hopper",
+                    "value": "$food",
+                    "min": 0,
+                    "max": 100,
+                    "unit": "%"
+                  },
+                  {
+                    "type": "stats",
+                    "items": [
+                      {
+                        "label": "Portions today",
+                        "value": "{portions}"
+                      },
+                      {
+                        "label": "Daily limit",
+                        "value": "4"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Dispense a portion",
+                        "icon": "fork",
+                        "style": "primary",
+                        "show": "=portions < 4",
+                        "action": {
+                          "call": "button.press",
+                          "target": "button.cat_feeder_dispense",
+                          "do": [
+                            {
+                              "add": "portions",
+                              "by": 1,
+                              "max": 4
+                            },
+                            {
+                              "add": "food",
+                              "by": -4,
+                              "min": 0
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Count a portion given by hand",
+                        "icon": "plus",
+                        "style": "plain",
+                        "show": "=portions < 4",
+                        "action": {
+                          "call": "counter.increment",
+                          "target": "counter.cat_portions_today",
+                          "do": [
+                            {
+                              "add": "portions",
+                              "by": 1,
+                              "max": 4
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "notice",
+                    "tone": "warn",
+                    "text": "Four portions given today. The button is off until midnight.",
+                    "show": "=portions >= 4"
+                  },
+                  {
+                    "type": "notice",
+                    "tone": "warn",
+                    "text": "Hopper under 20%. Your phone has been told.",
+                    "show": "=food < 20"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dog-walk-log",
+      "name": "Dog walk log",
+      "icon": "map",
+      "blurb": "A shared log of Biscuit's walks, with minutes per day against a goal.",
+      "outcome": "build",
+      "prompt": "A log for walking the dog. Who, how long, and a bar chart of the week against an hour a day.",
+      "reply": "Built a shared walk log. Entries (who, minutes, time) live in the app's own storage, shared by everyone who opens it, so nothing in your home is read or changed. The ring is today's minutes against 60 and the chart is the last seven days.",
+      "access": {
+        "stores": [
+          {
+            "what": "walks",
+            "scope": "shared"
+          }
+        ]
+      },
+      "checks": [
+        {
+          "when": "Sam logs 40 minutes at 07:15",
+          "then": "The log shows Sam, 40 min, 07:15 and the ring shows 40 of 60"
+        },
+        {
+          "when": "A day has under 60 minutes",
+          "then": "The bar stays below the marked goal line"
+        },
+        {
+          "when": "Riley opens the app on her phone",
+          "then": "She sees Sam's walk"
+        },
+        {
+          "when": "Today reaches 60 minutes",
+          "then": "The ring is full"
+        },
+        {
+          "when": "Monday begins",
+          "then": "The chart starts a new week"
+        },
+        {
+          "when": "Any time",
+          "then": "The app reads no entities and calls nothing",
+          "forbid": "homeassistant.turn_on"
+        }
+      ],
+      "preview": {
+        "state": {
+          "today": 40,
+          "lastat": "07:15"
+        },
+        "cards": [
+          {
+            "widgets": [
+              {
+                "type": "rings",
+                "items": [
+                  {
+                    "label": "Today",
+                    "value": "$today",
+                    "max": 60,
+                    "unit": "min",
+                    "sub": "Last walk {lastat}",
+                    "tone": "ok"
+                  }
+                ]
+              },
+              {
+                "type": "chart",
+                "kind": "bars",
+                "labels": [
+                  "Mon",
+                  "Tue",
+                  "Wed",
+                  "Thu",
+                  "Fri",
+                  "Sat",
+                  "Sun"
+                ],
+                "values": [
+                  45,
+                  60,
+                  30,
+                  55,
+                  70,
+                  95,
+                  40
+                ],
+                "unit": "min",
+                "now": 6,
+                "ref": {
+                  "value": 60,
+                  "label": "Goal"
+                }
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Log 15 minutes",
+                    "icon": "plus",
+                    "style": "plain",
+                    "action": {
+                      "do": [
+                        {
+                          "add": "today",
+                          "by": 15,
+                          "max": 240
+                        },
+                        {
+                          "set": "lastat",
+                          "to": "just now"
+                        }
+                      ],
+                      "toast": "Logged 15 minutes"
+                    }
+                  },
+                  {
+                    "label": "Log 30 minutes",
+                    "icon": "plus",
+                    "style": "primary",
+                    "action": {
+                      "do": [
+                        {
+                          "add": "today",
+                          "by": 30,
+                          "max": 240
+                        },
+                        {
+                          "set": "lastat",
+                          "to": "just now"
+                        }
+                      ],
+                      "toast": "Logged 30 minutes"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "agenda",
+                "items": [
+                  {
+                    "time": "07:15",
+                    "title": "Morning walk, 40 min",
+                    "sub": "Sam",
+                    "icon": "map"
+                  },
+                  {
+                    "time": "Yesterday",
+                    "title": "Evening walk, 55 min",
+                    "sub": "Riley",
+                    "icon": "map"
+                  },
+                  {
+                    "time": "Yesterday",
+                    "title": "Midday walk, 15 min",
+                    "sub": "Alex",
+                    "icon": "map"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Remind us at 17:00 if there's been no walk",
+          "prompt": "If nobody has walked the dog by 17:00, send a reminder to our phones, but skip it if it's raining.",
+          "reply": "Added <code>automation.dog_walk_reminder</code>, which the app owns. At 17:00 it checks <code>weather.home</code> and today's logged minutes; with no walk and no rain it sends one phone alert. The log itself is unchanged.",
+          "access": {
+            "reads": [
+              "weather.home"
+            ],
+            "calls": [
+              "notify.mobile_app_phone"
+            ],
+            "owns": [
+              "automation.dog_walk_reminder"
+            ],
+            "stores": [
+              {
+                "what": "walks",
+                "scope": "shared"
+              }
+            ],
+            "sensitive": [
+              "notify.mobile_app_phone"
+            ]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            {
+              "when": "It is 17:00 with no walk logged and dry weather",
+              "then": "The phones get one reminder",
+              "call": "notify.mobile_app_phone"
+            },
+            {
+              "when": "It is 17:00 and raining",
+              "then": "No reminder is sent"
+            },
+            {
+              "when": "It is 17:00 with a 30 minute walk logged",
+              "then": "No reminder is sent"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never changes a light",
+              "forbid": "light.turn_on"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pet-door",
+      "name": "Pet door",
+      "icon": "door",
+      "blurb": "Lock or unlock the pet door by hand and on a night schedule.",
+      "outcome": "build",
+      "prompt": "Lock the cat flap at night and open it in the morning, with a button for doing it by hand.",
+      "reply": "Found <code>lock.pet_door</code>. Built a schedule helper, <code>schedule.pet_door_open</code>, and an automation, <code>automation.pet_door_schedule</code>, that locks it when the schedule ends at 22:00 and unlocks it at 06:30. The buttons lock and unlock it by hand. A lock is sensitive, so an admin has to grant it before this app can be published.",
+      "access": {
+        "reads": [
+          "lock.pet_door"
+        ],
+        "calls": [
+          "lock.lock",
+          "lock.unlock"
+        ],
+        "owns": [
+          "schedule.pet_door_open",
+          "automation.pet_door_schedule"
+        ],
+        "sensitive": [
+          "lock.pet_door"
+        ]
+      },
+      "grant": {
+        "text": "Allow this app to lock and unlock <code>lock.pet_door</code>. Locks are never granted by default.",
+        "err": "Grant the pet door first, or ask the builder to leave locks out."
+      },
+      "checks": [
+        {
+          "when": "22:00 arrives",
+          "then": "The pet door locks",
+          "call": "lock.lock",
+          "target": "lock.pet_door"
+        },
+        {
+          "when": "06:30 arrives",
+          "then": "The pet door unlocks",
+          "call": "lock.unlock",
+          "target": "lock.pet_door"
+        },
+        {
+          "when": "Tap Unlock the pet door at 14:00",
+          "then": "The door unlocks and the card says Unlocked",
+          "call": "lock.unlock",
+          "target": "lock.pet_door"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never touches the front door",
+          "forbid": "lock.open"
+        }
+      ],
+      "preview": {
+        "state": {
+          "locked": true
+        },
+        "cards": [
+          {
+            "widgets": [
+              {
+                "type": "tile",
+                "icon": "door",
+                "name": "Pet door",
+                "state": "Locked",
+                "on": false,
+                "show": "$locked"
+              },
+              {
+                "type": "tile",
+                "icon": "door",
+                "name": "Pet door",
+                "state": "Unlocked",
+                "on": true,
+                "show": "!$locked"
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Unlock the pet door",
+                    "icon": "door",
+                    "style": "primary",
+                    "show": "$locked",
+                    "action": {
+                      "call": "lock.unlock",
+                      "target": "lock.pet_door",
+                      "do": [
+                        {
+                          "set": "locked",
+                          "to": false
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Lock the pet door",
+                    "icon": "lock",
+                    "style": "danger",
+                    "show": "!$locked",
+                    "action": {
+                      "call": "lock.lock",
+                      "target": "lock.pet_door",
+                      "do": [
+                        {
+                          "set": "locked",
+                          "to": true
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "agenda",
+                "items": [
+                  {
+                    "time": "22:00",
+                    "title": "Locks for the night",
+                    "sub": "Schedule",
+                    "icon": "moon"
+                  },
+                  {
+                    "time": "06:30",
+                    "title": "Unlocks",
+                    "sub": "Schedule",
+                    "icon": "sun"
+                  },
+                  {
+                    "time": "Yesterday 14:12",
+                    "title": "Locked by Alex",
+                    "sub": "This app",
+                    "icon": "person"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Only let it lock, never unlock",
+          "prompt": "I don't want the app unlocking anything. Just let me lock the pet door.",
+          "reply": "Dropped <code>lock.unlock</code> and the morning schedule. The app can lock <code>lock.pet_door</code> and show its state, nothing more; unlocking stays on the door's own controls. The lock grant is still needed because the app still calls <code>lock.lock</code>.",
+          "access": {
+            "reads": [
+              "lock.pet_door"
+            ],
+            "calls": [
+              "lock.lock"
+            ],
+            "sensitive": [
+              "lock.pet_door"
+            ]
+          },
+          "grant": {
+            "text": "Allow this app to lock and unlock <code>lock.pet_door</code>. Locks are never granted by default.",
+            "err": "Grant the pet door first, or ask the builder to leave locks out."
+          },
+          "checks": [
+            {
+              "when": "Tap Lock the pet door",
+              "then": "The door locks",
+              "call": "lock.lock",
+              "target": "lock.pet_door"
+            },
+            {
+              "when": "The door is already locked",
+              "then": "The lock button is hidden"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never unlocks the door",
+              "forbid": "lock.unlock"
+            },
+            {
+              "when": "Any time",
+              "then": "The app owns no automation or schedule"
+            }
+          ],
+          "preview": {
+            "state": {
+              "locked": false
+            },
+            "cards": [
+              {
+                "widgets": [
+                  {
+                    "type": "tile",
+                    "icon": "door",
+                    "name": "Pet door",
+                    "state": "Unlocked",
+                    "on": true,
+                    "show": "!$locked"
+                  },
+                  {
+                    "type": "tile",
+                    "icon": "door",
+                    "name": "Pet door",
+                    "state": "Locked",
+                    "on": false,
+                    "show": "$locked"
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Lock the pet door",
+                        "icon": "lock",
+                        "style": "danger",
+                        "show": "!$locked",
+                        "action": {
+                          "call": "lock.lock",
+                          "target": "lock.pet_door",
+                          "do": [
+                            {
+                              "set": "locked",
+                              "to": true
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "notice",
+                    "tone": "ok",
+                    "text": "Locked. It can only be unlocked from the door's own controls.",
+                    "show": "$locked"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "litter-box-status",
+      "name": "Litter box status",
+      "icon": "trash",
+      "blurb": "Cycles per day, how full the drawer is, and a reminder to empty it.",
+      "outcome": "build",
+      "prompt": "Litter box: show how many cycles a day, how full it is, and remind me to empty it before it overflows.",
+      "reply": "Found <code>sensor.litter_box_cycles</code> and <code>sensor.litter_box_waste</code>. The dial is the waste level and the chart is cycles per day. <code>automation.litter_box_full</code>, which the app owns, sends one phone alert when the drawer passes 80%, and <code>automation.litter_cycle_count</code> adds each cycle to <code>counter.litter_since_emptied</code>. Mark as emptied resets that counter.",
+      "access": {
+        "reads": [
+          "sensor.litter_box_cycles",
+          "sensor.litter_box_waste"
+        ],
+        "calls": [
+          "notify.mobile_app_phone",
+          "counter.reset",
+          "counter.increment"
+        ],
+        "owns": [
+          "counter.litter_since_emptied",
+          "automation.litter_box_full",
+          "automation.litter_cycle_count"
+        ],
+        "sensitive": [
+          "notify.mobile_app_phone"
+        ]
+      },
+      "grant": {
+        "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+        "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+      },
+      "checks": [
+        {
+          "when": "Waste rises from 78% to 82%",
+          "then": "The phone gets one alert saying to empty the drawer",
+          "call": "notify.mobile_app_phone"
+        },
+        {
+          "when": "Waste stays at 85% for a day",
+          "then": "No second alert is sent before it is emptied"
+        },
+        {
+          "when": "Tap Mark as emptied",
+          "then": "The cycles-since-emptied counter goes to 0; the dial follows the waste sensor and drops when the box reports it",
+          "call": "counter.reset",
+          "target": "counter.litter_since_emptied"
+        },
+        {
+          "when": "A cycle runs",
+          "then": "The counter goes up by one",
+          "call": "counter.increment",
+          "target": "counter.litter_since_emptied"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never starts a cleaning cycle",
+          "forbid": "button.press"
+        }
+      ],
+      "preview": {
+        "state": {
+          "cycles": 3,
+          "waste": 72
+        },
+        "cards": [
+          {
+            "widgets": [
+              {
+                "type": "gauge",
+                "label": "Waste drawer",
+                "value": "$waste",
+                "min": 0,
+                "max": 100,
+                "unit": "%"
+              },
+              {
+                "type": "chart",
+                "kind": "bars",
+                "labels": [
+                  "Mon",
+                  "Tue",
+                  "Wed",
+                  "Thu",
+                  "Fri",
+                  "Sat",
+                  "Sun"
+                ],
+                "values": [
+                  4,
+                  5,
+                  3,
+                  6,
+                  4,
+                  5,
+                  3
+                ],
+                "unit": "cycles",
+                "now": 6
+              },
+              {
+                "type": "stats",
+                "items": [
+                  {
+                    "label": "Cycles today",
+                    "value": "{cycles}"
+                  },
+                  {
+                    "label": "Drawer",
+                    "value": "{waste}",
+                    "unit": "%"
+                  }
+                ]
+              },
+              {
+                "type": "notice",
+                "tone": "warn",
+                "text": "The drawer is over 80%. Empty it today.",
+                "show": "=waste > 80"
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Mark as emptied",
+                    "icon": "trash",
+                    "style": "primary",
+                    "action": {
+                      "call": "counter.reset",
+                      "target": "counter.litter_since_emptied",
+                      "do": [
+                        {
+                          "set": "waste",
+                          "to": 0
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "aquarium-monitor",
+      "name": "Aquarium monitor",
+      "icon": "fish",
+      "blurb": "Water temperature over the day, the tank light and an alert when the water is too warm or cold.",
+      "outcome": "build",
+      "prompt": "I have a tropical tank. Show the water temperature, run the light from 8 to 8, and warn me if it leaves 24 to 27 degrees.",
+      "reply": "Found <code>sensor.aquarium_temperature</code> and <code>switch.aquarium_light</code>. The light follows a schedule helper the app owns, <code>schedule.aquarium_light</code>, driven by <code>automation.aquarium_light_schedule</code>. <code>automation.aquarium_temperature_alert</code> sends a phone alert when the water is outside 24 to 27 °C for 10 minutes. The heater is not read or switched.",
+      "access": {
+        "reads": [
+          "sensor.aquarium_temperature",
+          "switch.aquarium_light"
+        ],
+        "calls": [
+          "switch.turn_on",
+          "switch.turn_off",
+          "notify.mobile_app_phone"
+        ],
+        "owns": [
+          "schedule.aquarium_light",
+          "automation.aquarium_light_schedule",
+          "automation.aquarium_temperature_alert"
+        ],
+        "sensitive": [
+          "notify.mobile_app_phone"
+        ]
+      },
+      "grant": {
+        "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+        "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+      },
+      "checks": [
+        {
+          "when": "08:00 arrives",
+          "then": "The tank light turns on",
+          "call": "switch.turn_on",
+          "target": "switch.aquarium_light"
+        },
+        {
+          "when": "20:00 arrives",
+          "then": "The tank light turns off",
+          "call": "switch.turn_off",
+          "target": "switch.aquarium_light"
+        },
+        {
+          "when": "Water reads 27.6 °C for 10 minutes",
+          "then": "The phone gets one alert",
+          "call": "notify.mobile_app_phone"
+        },
+        {
+          "when": "Water reads 26.9 °C for 2 minutes",
+          "then": "No alert is sent"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never changes the heater's setting",
+          "forbid": "climate.set_temperature"
+        }
+      ],
+      "preview": {
+        "state": {
+          "temp": 25.4,
+          "light": true
+        },
+        "cards": [
+          {
+            "widgets": [
+              {
+                "type": "gauge",
+                "label": "Water temperature",
+                "value": "$temp",
+                "min": 20,
+                "max": 30,
+                "unit": "°C"
+              },
+              {
+                "type": "chart",
+                "kind": "line",
+                "labels": [
+                  "00",
+                  "04",
+                  "08",
+                  "12",
+                  "16",
+                  "20",
+                  "now"
+                ],
+                "values": [
+                  25.1,
+                  24.9,
+                  25.0,
+                  25.3,
+                  25.6,
+                  25.5,
+                  25.4
+                ],
+                "unit": "°C",
+                "now": 6
+              },
+              {
+                "type": "rows",
+                "items": [
+                  {
+                    "icon": "bulb",
+                    "name": "Tank light",
+                    "sub": "On 08:00 to 20:00",
+                    "state": "{light|onoff}"
+                  }
+                ]
+              },
+              {
+                "type": "notice",
+                "tone": "warn",
+                "text": "Water above 27 °C. Check the heater and the fish.",
+                "show": "=temp > 27"
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Light off",
+                    "icon": "bulb",
+                    "style": "plain",
+                    "show": "$light",
+                    "action": {
+                      "call": "switch.turn_off",
+                      "target": "switch.aquarium_light",
+                      "do": [
+                        {
+                          "set": "light",
+                          "to": false
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Light on",
+                    "icon": "bulb",
+                    "style": "primary",
+                    "show": "!$light",
+                    "action": {
+                      "call": "switch.turn_on",
+                      "target": "switch.aquarium_light",
+                      "do": [
+                        {
+                          "set": "light",
+                          "to": true
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Pause the light for an hour",
+          "prompt": "Add a button that turns the light off for an hour and then back on, for algae control.",
+          "reply": "Added a one-hour pause. <code>timer.aquarium_pause</code>, owned by the app, starts when you tap the button and the light turns off; <code>automation.aquarium_pause_end</code> turns it back on when the timer finishes.",
+          "access": {
+            "reads": [
+              "sensor.aquarium_temperature",
+              "switch.aquarium_light"
+            ],
+            "calls": [
+              "switch.turn_on",
+              "switch.turn_off",
+              "notify.mobile_app_phone",
+              "timer.start",
+              "timer.cancel"
+            ],
+            "owns": [
+              "schedule.aquarium_light",
+              "automation.aquarium_light_schedule",
+              "automation.aquarium_temperature_alert",
+              "timer.aquarium_pause",
+              "automation.aquarium_pause_end"
+            ],
+            "sensitive": [
+              "notify.mobile_app_phone"
+            ]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            {
+              "when": "Tap Pause the light",
+              "then": "The light turns off and a timer starts at 1:00:00",
+              "call": "timer.start",
+              "target": "timer.aquarium_pause"
+            },
+            {
+              "when": "Cancel the pause at 0:40:00",
+              "then": "The timer stops and the light turns back on",
+              "call": "timer.cancel",
+              "target": "timer.aquarium_pause"
+            },
+            {
+              "when": "The timer finishes",
+              "then": "The light turns back on",
+              "call": "switch.turn_on",
+              "target": "switch.aquarium_light"
+            },
+            {
+              "when": "The pause runs past 20:00",
+              "then": "The light stays off for the night",
+              "call": "switch.turn_off",
+              "target": "switch.aquarium_light"
+            },
+            {
+              "when": "Water reads 27.6 °C for 10 minutes",
+              "then": "The phone gets one alert",
+              "call": "notify.mobile_app_phone"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never changes the heater's setting",
+              "forbid": "climate.set_temperature"
+            }
+          ],
+          "preview": {
+            "state": {
+              "temp": 25.4,
+              "light": true,
+              "pause": 0
+            },
+            "tick": {
+              "pause": -1
+            },
+            "cards": [
+              {
+                "widgets": [
+                  {
+                    "type": "gauge",
+                    "label": "Water temperature",
+                    "value": "$temp",
+                    "min": 20,
+                    "max": 30,
+                    "unit": "°C"
+                  },
+                  {
+                    "type": "chart",
+                    "kind": "line",
+                    "labels": [
+                      "00",
+                      "04",
+                      "08",
+                      "12",
+                      "16",
+                      "20",
+                      "now"
+                    ],
+                    "values": [
+                      25.1,
+                      24.9,
+                      25.0,
+                      25.3,
+                      25.6,
+                      25.5,
+                      25.4
+                    ],
+                    "unit": "°C",
+                    "now": 6
+                  },
+                  {
+                    "type": "rows",
+                    "items": [
+                      {
+                        "icon": "bulb",
+                        "name": "Tank light",
+                        "sub": "On 08:00 to 20:00",
+                        "state": "{light|onoff}"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "notice",
+                    "tone": "warn",
+                    "text": "Water above 27 °C. Check the heater and the fish.",
+                    "show": "=temp > 27"
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Light off",
+                        "icon": "bulb",
+                        "style": "plain",
+                        "show": "$light",
+                        "action": {
+                          "call": "switch.turn_off",
+                          "target": "switch.aquarium_light",
+                          "do": [
+                            {
+                              "set": "light",
+                              "to": false
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Light on",
+                        "icon": "bulb",
+                        "style": "primary",
+                        "show": "!$light",
+                        "action": {
+                          "call": "switch.turn_on",
+                          "target": "switch.aquarium_light",
+                          "do": [
+                            {
+                              "set": "light",
+                              "to": true
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "timer",
+                    "label": "Light pause",
+                    "bind": "pause",
+                    "seconds": 3600,
+                    "start": {
+                      "call": "timer.start",
+                      "target": "timer.aquarium_pause",
+                      "data": {
+                        "duration": "01:00:00"
+                      },
+                      "do": [
+                        {
+                          "set": "light",
+                          "to": false
+                        }
+                      ]
+                    },
+                    "cancel": {
+                      "call": "timer.cancel",
+                      "target": "timer.aquarium_pause",
+                      "do": [
+                        {
+                          "set": "light",
+                          "to": true
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "pet-medicine",
+      "name": "Pet medicine",
+      "icon": "heart",
+      "blurb": "Twice-daily tablets for the dog, reminded until someone ticks them off.",
+      "outcome": "build",
+      "prompt": "Biscuit gets a joint tablet at 8 and 7. Remind the phones if it hasn't been given, and tick it off so we don't double up.",
+      "reply": "Built two tick-off helpers the app owns, <code>input_boolean.arthritis_am</code> and <code>input_boolean.arthritis_pm</code>. <code>automation.pet_medicine_reminder</code> sends a phone alert at 08:00 and 19:00 if the dose is not ticked, and again 30 minutes later. <code>automation.pet_medicine_reset</code> clears both at 03:00.",
+      "access": {
+        "calls": [
+          "input_boolean.turn_on",
+          "notify.mobile_app_phone",
+          "input_boolean.turn_off"
+        ],
+        "owns": [
+          "input_boolean.arthritis_am",
+          "input_boolean.arthritis_pm",
+          "automation.pet_medicine_reminder",
+          "automation.pet_medicine_reset"
+        ],
+        "sensitive": [
+          "notify.mobile_app_phone"
+        ]
+      },
+      "grant": {
+        "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+        "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+      },
+      "checks": [
+        {
+          "when": "It is 08:00 and the morning tablet is not given",
+          "then": "The phone gets a reminder",
+          "call": "notify.mobile_app_phone"
+        },
+        {
+          "when": "Sam taps Morning tablet given at 08:10",
+          "then": "The row says Given and no repeat is sent",
+          "call": "input_boolean.turn_on",
+          "target": "input_boolean.arthritis_am"
+        },
+        {
+          "when": "It is 03:00",
+          "then": "Both doses go back to Due"
+        },
+        {
+          "when": "The evening dose was given",
+          "then": "The evening button is hidden"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never switches anything else on",
+          "forbid": "switch.turn_on"
+        },
+        {
+          "when": "It is 03:00",
+          "then": "Both dose ticks are cleared for the new day",
+          "call": "input_boolean.turn_off",
+          "target": "input_boolean.arthritis_am"
+        }
+      ],
+      "preview": {
+        "state": {
+          "am": true,
+          "pm": false
+        },
+        "cards": [
+          {
+            "widgets": [
+              {
+                "type": "rows",
+                "items": [
+                  {
+                    "icon": "heart",
+                    "name": "Morning, 08:00",
+                    "sub": "Joint tablet with food",
+                    "state": "Given",
+                    "tone": "ok",
+                    "show": "$am"
+                  },
+                  {
+                    "icon": "heart",
+                    "name": "Morning, 08:00",
+                    "sub": "Joint tablet with food",
+                    "state": "Due",
+                    "tone": "warn",
+                    "show": "!$am"
+                  },
+                  {
+                    "icon": "heart",
+                    "name": "Evening, 19:00",
+                    "sub": "Joint tablet with food",
+                    "state": "Given",
+                    "tone": "ok",
+                    "show": "$pm"
+                  },
+                  {
+                    "icon": "heart",
+                    "name": "Evening, 19:00",
+                    "sub": "Joint tablet with food",
+                    "state": "Due later",
+                    "show": "!$pm"
+                  }
+                ]
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Morning tablet given",
+                    "icon": "check",
+                    "style": "primary",
+                    "show": "!$am",
+                    "action": {
+                      "call": "input_boolean.turn_on",
+                      "target": "input_boolean.arthritis_am",
+                      "do": [
+                        {
+                          "set": "am",
+                          "to": true
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Evening tablet given",
+                    "icon": "check",
+                    "style": "primary",
+                    "show": "!$pm",
+                    "action": {
+                      "call": "input_boolean.turn_on",
+                      "target": "input_boolean.arthritis_pm",
+                      "do": [
+                        {
+                          "set": "pm",
+                          "to": true
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Count the tablets and warn me to reorder",
+          "prompt": "Track how many tablets are left and tell me at ten so I can reorder.",
+          "reply": "Added <code>input_number.tablets_left</code>, which the app owns. Each dose given takes one off, and <code>automation.tablets_low</code> sends one phone alert when it reaches 10. After a refill, set the count on the helper.",
+          "access": {
+            "calls": [
+              "input_boolean.turn_on",
+              "input_number.decrement",
+              "notify.mobile_app_phone",
+              "input_boolean.turn_off"
+            ],
+            "owns": [
+              "input_boolean.arthritis_am",
+              "input_boolean.arthritis_pm",
+              "automation.pet_medicine_reminder",
+              "automation.pet_medicine_reset",
+              "input_number.tablets_left",
+              "automation.tablets_low"
+            ],
+            "sensitive": [
+              "notify.mobile_app_phone"
+            ]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            {
+              "when": "Morning tablet given with 11 left",
+              "then": "Tablets left shows 10 and the phone gets a reorder alert",
+              "call": "notify.mobile_app_phone"
+            },
+            {
+              "when": "A dose is given",
+              "then": "The count goes down by one",
+              "call": "input_number.decrement",
+              "target": "input_number.tablets_left"
+            },
+            {
+              "when": "The count is 0",
+              "then": "It stays at 0"
+            },
+            {
+              "when": "Tap Morning tablet given",
+              "then": "The row says Given",
+              "call": "input_boolean.turn_on",
+              "target": "input_boolean.arthritis_am"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never switches anything else on",
+              "forbid": "switch.turn_on"
+            },
+            {
+              "when": "It is 03:00",
+              "then": "Both dose ticks are cleared for the new day",
+              "call": "input_boolean.turn_off",
+              "target": "input_boolean.arthritis_am"
+            }
+          ],
+          "preview": {
+            "state": {
+              "am": true,
+              "pm": false,
+              "left": 11
+            },
+            "cards": [
+              {
+                "widgets": [
+                  {
+                    "type": "rows",
+                    "items": [
+                      {
+                        "icon": "heart",
+                        "name": "Morning, 08:00",
+                        "sub": "Joint tablet with food",
+                        "state": "Given",
+                        "tone": "ok",
+                        "show": "$am"
+                      },
+                      {
+                        "icon": "heart",
+                        "name": "Morning, 08:00",
+                        "sub": "Joint tablet with food",
+                        "state": "Due",
+                        "tone": "warn",
+                        "show": "!$am"
+                      },
+                      {
+                        "icon": "heart",
+                        "name": "Evening, 19:00",
+                        "sub": "Joint tablet with food",
+                        "state": "Given",
+                        "tone": "ok",
+                        "show": "$pm"
+                      },
+                      {
+                        "icon": "heart",
+                        "name": "Evening, 19:00",
+                        "sub": "Joint tablet with food",
+                        "state": "Due later",
+                        "show": "!$pm"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "rings",
+                    "items": [
+                      {
+                        "label": "Tablets left",
+                        "value": "$left",
+                        "max": 30,
+                        "sub": "{=floor(left / 2)} days",
+                        "tone": "warn"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Morning tablet given",
+                        "icon": "check",
+                        "style": "primary",
+                        "show": "!$am",
+                        "action": {
+                          "call": "input_boolean.turn_on",
+                          "target": "input_boolean.arthritis_am",
+                          "do": [
+                            {
+                              "set": "am",
+                              "to": true
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Evening tablet given",
+                        "icon": "check",
+                        "style": "primary",
+                        "show": "!$pm",
+                        "action": {
+                          "call": "input_boolean.turn_on",
+                          "target": "input_boolean.arthritis_pm",
+                          "do": [
+                            {
+                              "set": "pm",
+                              "to": true
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Take one off the count",
+                        "style": "plain",
+                        "action": {
+                          "call": "input_number.decrement",
+                          "target": "input_number.tablets_left",
+                          "do": [
+                            {
+                              "add": "left",
+                              "by": -1,
+                              "min": 0
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "notice",
+                    "tone": "warn",
+                    "text": "Ten tablets or fewer. Order a refill.",
+                    "show": "=left <= 10"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "pet-sitter-page",
+      "name": "Pet sitter page",
+      "icon": "note",
+      "blurb": "A short page for the pet sitter: care notes, the feeder and one lamp, nothing else.",
+      "outcome": "build",
+      "prompt": "I'm away for a week and a friend is looking after the pets. Make a page just for them with the feeding instructions, a way to give the cat a snack and the living room lamp. Nothing else in the house.",
+      "reply": "Built a page for a named user (add your friend as a Home Assistant user and set the app's access to that user). It shows your care notes, which you edit and they tick, plus the feeder button, the living room lamp and the room temperature. It reads four entities and calls three services. Nothing sensitive: no locks, cameras or alarm.",
+      "access": {
+        "reads": [
+          "button.cat_feeder_dispense",
+          "sensor.cat_feeder_food_level",
+          "light.living_room",
+          "sensor.living_room_temperature"
+        ],
+        "calls": [
+          "button.press",
+          "light.turn_on",
+          "light.turn_off"
+        ],
+        "stores": [
+          {
+            "what": "care notes",
+            "scope": "shared"
+          }
+        ]
+      },
+      "checks": [
+        {
+          "when": "The sitter opens the page",
+          "then": "They see the care notes, the feeder level and the lamp, and no other room"
+        },
+        {
+          "when": "The sitter taps Give Mochi a snack",
+          "then": "The feeder is pressed once",
+          "call": "button.press",
+          "target": "button.cat_feeder_dispense"
+        },
+        {
+          "when": "The sitter taps Lamp on",
+          "then": "The living room light turns on",
+          "call": "light.turn_on",
+          "target": "light.living_room"
+        },
+        {
+          "when": "The sitter taps Lamp off",
+          "then": "The light turns off",
+          "call": "light.turn_off",
+          "target": "light.living_room"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never calls a lock service",
+          "forbid": "lock.unlock"
+        }
+      ],
+      "preview": {
+        "state": {
+          "lamp": false,
+          "fed": 0,
+          "notes": [
+            {
+              "text": "Biscuit: one cup at 08:00 and 18:00",
+              "done": false
+            },
+            {
+              "text": "Mochi: the feeder gives dinner, nothing else",
+              "done": false
+            },
+            {
+              "text": "Mochi hides under the bed when the doorbell rings",
+              "done": false
+            }
+          ]
+        },
+        "cards": [
+          {
+            "widgets": [
+              {
+                "type": "text",
+                "text": "Everything you need for Biscuit and Mochi is here. Vet: Parkside Vets, 555 0142. Alex's phone: 555 0177."
+              },
+              {
+                "type": "stats",
+                "items": [
+                  {
+                    "label": "Living room",
+                    "value": "21.5",
+                    "unit": "°C"
+                  },
+                  {
+                    "label": "Feeder",
+                    "value": "64",
+                    "unit": "%"
+                  }
+                ]
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Lamp on",
+                    "icon": "bulb",
+                    "style": "plain",
+                    "show": "!$lamp",
+                    "action": {
+                      "call": "light.turn_on",
+                      "target": "light.living_room",
+                      "do": [
+                        {
+                          "set": "lamp",
+                          "to": true
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Lamp off",
+                    "icon": "bulb",
+                    "style": "plain",
+                    "show": "$lamp",
+                    "action": {
+                      "call": "light.turn_off",
+                      "target": "light.living_room",
+                      "do": [
+                        {
+                          "set": "lamp",
+                          "to": false
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Give Mochi a snack",
+                    "icon": "fork",
+                    "style": "primary",
+                    "show": "=fed < 1",
+                    "action": {
+                      "call": "button.press",
+                      "target": "button.cat_feeder_dispense",
+                      "do": [
+                        {
+                          "add": "fed",
+                          "by": 1,
+                          "max": 1
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "notice",
+                "tone": "info",
+                "text": "Mochi has had her snack today.",
+                "show": "=fed >= 1"
+              },
+              {
+                "type": "checklist",
+                "bind": "notes"
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Let them lock up when they leave",
+          "prompt": "Add a lock button for the front door so they can lock up when they go. Lock only.",
+          "reply": "Added a lock button for <code>lock.front_door</code>. It can only lock; the app has no unlock. A lock is sensitive, so an admin has to grant it before this version is published.",
+          "access": {
+            "reads": [
+              "button.cat_feeder_dispense",
+              "sensor.cat_feeder_food_level",
+              "light.living_room",
+              "sensor.living_room_temperature",
+              "lock.front_door"
+            ],
+            "calls": [
+              "button.press",
+              "light.turn_on",
+              "light.turn_off",
+              "lock.lock"
+            ],
+            "stores": [
+              {
+                "what": "care notes",
+                "scope": "shared"
+              }
+            ],
+            "sensitive": [
+              "lock.front_door"
+            ]
+          },
+          "grant": {
+            "text": "Allow this app to lock <code>lock.front_door</code>. Locks are never granted by default, and this app cannot unlock.",
+            "err": "Grant the lock first, or ask the builder to drop the lock button."
+          },
+          "checks": [
+            {
+              "when": "The sitter taps Lock the front door",
+              "then": "The door locks",
+              "call": "lock.lock",
+              "target": "lock.front_door"
+            },
+            {
+              "when": "The sitter taps Give Mochi a snack",
+              "then": "The feeder is pressed once",
+              "call": "button.press",
+              "target": "button.cat_feeder_dispense"
+            },
+            {
+              "when": "The sitter taps Lamp on",
+              "then": "The light turns on",
+              "call": "light.turn_on",
+              "target": "light.living_room"
+            },
+            {
+              "when": "The sitter taps Lamp off",
+              "then": "The light turns off",
+              "call": "light.turn_off",
+              "target": "light.living_room"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never unlocks the door",
+              "forbid": "lock.unlock"
+            }
+          ],
+          "preview": {
+            "state": {
+              "lamp": false,
+              "fed": 0,
+              "locked": false,
+              "notes": [
+                {
+                  "text": "Biscuit: one cup at 08:00 and 18:00",
+                  "done": false
+                },
+                {
+                  "text": "Mochi: the feeder gives dinner, nothing else",
+                  "done": false
+                },
+                {
+                  "text": "Mochi hides under the bed when the doorbell rings",
+                  "done": false
+                }
+              ]
+            },
+            "cards": [
+              {
+                "widgets": [
+                  {
+                    "type": "text",
+                    "text": "Everything you need for Biscuit and Mochi is here. Vet: Parkside Vets, 555 0142. Alex's phone: 555 0177."
+                  },
+                  {
+                    "type": "stats",
+                    "items": [
+                      {
+                        "label": "Living room",
+                        "value": "21.5",
+                        "unit": "°C"
+                      },
+                      {
+                        "label": "Feeder",
+                        "value": "64",
+                        "unit": "%"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Lamp on",
+                        "icon": "bulb",
+                        "style": "plain",
+                        "show": "!$lamp",
+                        "action": {
+                          "call": "light.turn_on",
+                          "target": "light.living_room",
+                          "do": [
+                            {
+                              "set": "lamp",
+                              "to": true
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Lamp off",
+                        "icon": "bulb",
+                        "style": "plain",
+                        "show": "$lamp",
+                        "action": {
+                          "call": "light.turn_off",
+                          "target": "light.living_room",
+                          "do": [
+                            {
+                              "set": "lamp",
+                              "to": false
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Give Mochi a snack",
+                        "icon": "fork",
+                        "style": "primary",
+                        "show": "=fed < 1",
+                        "action": {
+                          "call": "button.press",
+                          "target": "button.cat_feeder_dispense",
+                          "do": [
+                            {
+                              "add": "fed",
+                              "by": 1,
+                              "max": 1
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "notice",
+                    "tone": "info",
+                    "text": "Mochi has had her snack today.",
+                    "show": "=fed >= 1"
+                  },
+                  {
+                    "type": "checklist",
+                    "bind": "notes"
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Lock the front door",
+                        "icon": "lock",
+                        "style": "danger",
+                        "show": "!$locked",
+                        "action": {
+                          "call": "lock.lock",
+                          "target": "lock.front_door",
+                          "do": [
+                            {
+                              "set": "locked",
+                              "to": true
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "notice",
+                    "tone": "ok",
+                    "text": "The front door is locked.",
+                    "show": "$locked"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "pet-room-camera",
+      "name": "Pet room camera",
+      "icon": "camera",
+      "blurb": "The pet room camera on one page, with a dim lamp for checking in at night.",
+      "outcome": "build",
+      "prompt": "Camera for the pet room on a page, plus a dim light so I can see the cat at night.",
+      "reply": "Found <code>camera.pet_room</code> and <code>light.pet_room</code>. The page shows the camera and a night lamp that turns on at 30% brightness. The motion sensor shows when something last moved. A camera is sensitive, so an admin has to grant it before this app can be published. The app does not record anything.",
+      "access": {
+        "reads": [
+          "camera.pet_room",
+          "light.pet_room",
+          "binary_sensor.pet_room_motion"
+        ],
+        "calls": [
+          "light.turn_on",
+          "light.turn_off"
+        ],
+        "sensitive": [
+          "camera.pet_room"
+        ]
+      },
+      "grant": {
+        "text": "Allow this app to show <code>camera.pet_room</code>. Cameras are never granted by default.",
+        "err": "Grant the camera first, or ask the builder to leave the camera out."
+      },
+      "checks": [
+        {
+          "when": "Open the page",
+          "then": "The camera frame loads and the motion row shows the last movement"
+        },
+        {
+          "when": "Tap Night lamp on",
+          "then": "The pet room light turns on at 30%",
+          "call": "light.turn_on",
+          "target": "light.pet_room"
+        },
+        {
+          "when": "Tap Lamp off",
+          "then": "The light turns off",
+          "call": "light.turn_off",
+          "target": "light.pet_room"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never takes a snapshot",
+          "forbid": "camera.snapshot"
+        }
+      ],
+      "preview": {
+        "state": {
+          "lamp": false
+        },
+        "cards": [
+          {
+            "widgets": [
+              {
+                "type": "camera",
+                "name": "Pet room",
+                "sub": "Live"
+              },
+              {
+                "type": "rows",
+                "items": [
+                  {
+                    "icon": "person",
+                    "name": "Motion",
+                    "sub": "Last at 14:52",
+                    "state": "Clear",
+                    "tone": "ok"
+                  },
+                  {
+                    "icon": "bulb",
+                    "name": "Night lamp",
+                    "state": "{lamp|onoff}"
+                  }
+                ]
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Night lamp on",
+                    "icon": "bulb",
+                    "style": "primary",
+                    "show": "!$lamp",
+                    "action": {
+                      "call": "light.turn_on",
+                      "target": "light.pet_room",
+                      "data": {
+                        "brightness_pct": 30
+                      },
+                      "do": [
+                        {
+                          "set": "lamp",
+                          "to": true
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Lamp off",
+                    "icon": "bulb",
+                    "style": "plain",
+                    "show": "$lamp",
+                    "action": {
+                      "call": "light.turn_off",
+                      "target": "light.pet_room",
+                      "do": [
+                        {
+                          "set": "lamp",
+                          "to": false
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Alert me to motion while we're out",
+          "prompt": "When nobody's home and the pet room sees motion, send my phone an alert.",
+          "reply": "Added <code>automation.pet_room_motion</code>, which the app owns. When <code>binary_sensor.pet_room_motion</code> turns on while every <code>person</code> is away it sends one phone alert, at most one every 10 minutes. The camera grant is unchanged.",
+          "access": {
+            "reads": [
+              "camera.pet_room",
+              "light.pet_room",
+              "binary_sensor.pet_room_motion",
+              "person.*"
+            ],
+            "calls": [
+              "light.turn_on",
+              "light.turn_off",
+              "notify.mobile_app_phone"
+            ],
+            "sensitive": [
+              "camera.pet_room",
+              "notify.mobile_app_phone"
+            ],
+            "owns": [
+              "automation.pet_room_motion"
+            ]
+          },
+          "grant": {
+            "text": "Allow this app to show <code>camera.pet_room</code>. Cameras are never granted by default. Allow it also to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the camera first, or ask the builder to leave the camera out."
+          },
+          "checks": [
+            {
+              "when": "Motion with nobody home",
+              "then": "The phone gets one alert",
+              "call": "notify.mobile_app_phone"
+            },
+            {
+              "when": "Motion again 3 minutes later",
+              "then": "No second alert is sent"
+            },
+            {
+              "when": "Motion while Alex is home",
+              "then": "No alert is sent"
+            },
+            {
+              "when": "Tap Night lamp on",
+              "then": "The light turns on at 30%",
+              "call": "light.turn_on",
+              "target": "light.pet_room"
+            },
+            {
+              "when": "Tap Lamp off",
+              "then": "The light turns off",
+              "call": "light.turn_off",
+              "target": "light.pet_room"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never takes a snapshot",
+              "forbid": "camera.snapshot"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

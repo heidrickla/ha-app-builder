@@ -1,0 +1,10 @@
+{
+  "ha_version": "2026.10.0",
+  "platforms": ["light", "switch", "sensor", "cover"],
+  "device_classes": {},
+  "services": {
+    "light.turn_on": { "fields": ["brightness_pct"], "selectors": { "brightness_pct": "number" }, "target": ["light"] },
+    "light.turn_off": { "fields": [], "target": ["light"] },
+    "light.toggle": { "fields": [], "target": ["light"] }
+  }
+}

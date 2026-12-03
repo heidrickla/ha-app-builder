@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "id": "calculator",
+  "name": "Calculator",
+  "icon": "mdi:calculator",
+  "access": {
+    "reads": [],
+    "calls": [],
+    "owns": [],
+    "stores": [{ "what": "results", "scope": "user" }],
+    "internet": [],
+    "sensitive": []
+  },
+  "requires": []
+}

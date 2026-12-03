@@ -1,0 +1,961 @@
+{
+  "category": { "id": "vehicles", "name": "Vehicles", "icon": "car" },
+  "samples": [
+    {
+      "id": "ev-charge-level",
+      "name": "EV charge level",
+      "icon": "car",
+      "blurb": "The car's battery level, range and charge limit on rings, with a limit you can change.",
+      "outcome": "build",
+      "prompt": "Show my car's battery level and the charge limit, and let me change the limit.",
+      "reply": "Found <code>sensor.car_battery_level</code>, <code>sensor.car_range</code>, <code>binary_sensor.car_charging</code> and <code>number.car_charge_limit</code>. The app reads those four and may call <code>number.set_value</code> only, so it can move the limit but never start or stop a charge. The limit is held between 50 and 100 percent.",
+      "access": {
+        "reads": ["sensor.car_battery_level", "sensor.car_range", "binary_sensor.car_charging", "number.car_charge_limit"],
+        "calls": ["number.set_value"]
+      },
+      "checks": [
+        { "when": "The battery is at 62 percent and the limit is 80", "then": "One ring shows 62 percent with 168 mi of range, the other shows the 80 percent limit" },
+        { "when": "Press plus on the limit", "then": "The limit becomes 85 and the car is told", "call": "number.set_value", "target": "number.car_charge_limit" },
+        { "when": "Press minus on the limit at 50", "then": "It stays at 50" },
+        { "when": "The battery drops under 20 percent", "then": "A warning banner shows" },
+        { "when": "Any time", "then": "The app never starts or stops charging", "forbid": "switch.turn_on" }
+      ],
+      "preview": {
+        "state": { "level": 62, "limit": 80, "range": 168, "charging": true },
+        "cards": [
+          {
+            "title": "Car battery",
+            "widgets": [
+              { "type": "rings", "items": [
+                { "label": "Battery", "value": "$level", "max": 100, "unit": "%", "sub": "{range} mi range", "tone": "info" },
+                { "label": "Charge limit", "value": "$limit", "max": 100, "unit": "%", "sub": "Stops at {limit}%" }
+              ] },
+              { "type": "stats", "items": [{ "label": "Charging", "value": "{charging|onoff}" }, { "label": "Full to limit", "value": "23:40" }] },
+              { "type": "stepper", "label": "Charge limit", "bind": "limit", "step": 5, "min": 50, "max": 100, "unit": "%",
+                "action": { "call": "number.set_value", "target": "number.car_charge_limit", "data": { "value": "$limit" } } },
+              { "type": "notice", "tone": "warn", "text": "Battery is under 20 percent.", "show": "=level < 20" }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Tell my phone when it reaches the limit",
+          "prompt": "Send a message to my phone when the car finishes charging.",
+          "reply": "Added an automation the app owns, <code>automation.car_charge_done</code>: when the battery reaches the charge limit while plugged in, your phone gets one message. It is listed with your other automations and is removed with the app.",
+          "access": {
+            "reads": ["sensor.car_battery_level", "sensor.car_range", "binary_sensor.car_charging", "number.car_charge_limit"],
+            "calls": ["number.set_value", "notify.mobile_app_phone"],
+            "owns": ["automation.car_charge_done"],
+            "sensitive": ["notify.mobile_app_phone"]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            { "when": "The battery reaches 80 percent with the limit at 80", "then": "The phone gets \"Car charged to 80%\" once", "call": "notify.mobile_app_phone" },
+            { "when": "The battery is at 79 percent and still charging", "then": "No message is sent" },
+            { "when": "Press plus on the limit", "then": "The limit becomes 85", "call": "number.set_value", "target": "number.car_charge_limit" },
+            { "when": "Open Settings, Automations", "then": "The charge-done automation is listed as owned by this app" },
+            { "when": "Any time", "then": "The app never starts or stops charging", "forbid": "switch.turn_on" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev-solar-charging",
+      "name": "Charge on solar surplus",
+      "icon": "solar",
+      "blurb": "Starts the car charger when the panels make more than the house uses, and stops it when they do not.",
+      "chip": "Charge the car from spare solar",
+      "outcome": "build",
+      "prompt": "Charge the car when my solar panels make more than the house uses. Show me where the power is going.",
+      "reply": "Found <code>sensor.solar_power</code>, <code>sensor.house_power</code>, <code>sensor.car_battery_level</code> and <code>switch.car_charger</code>. The diagram follows the power live. The charging itself is one automation the app owns, <code>automation.car_solar_charging</code>: the charger turns on after 5 minutes with more than 1.5 kW spare, and off after 10 minutes under 0.5 kW. It runs with the page closed. You can pause it from the page.",
+      "access": {
+        "reads": ["sensor.solar_power", "sensor.house_power", "sensor.car_battery_level", "switch.car_charger"],
+        "calls": ["switch.turn_on", "switch.turn_off", "automation.turn_on", "automation.turn_off"],
+        "owns": ["automation.car_solar_charging"]
+      },
+      "checks": [
+        { "when": "Solar makes 4.2 kW and the house uses 0.9 kW for 5 minutes", "then": "The charger switches on", "call": "switch.turn_on", "target": "switch.car_charger" },
+        { "when": "Spare solar stays under 0.5 kW for 10 minutes", "then": "The charger switches off", "call": "switch.turn_off", "target": "switch.car_charger" },
+        { "when": "A cloud drops spare solar for 2 minutes", "then": "Charging carries on" },
+        { "when": "Tap Pause automation", "then": "The automation is turned off and the button becomes Resume", "call": "automation.turn_off", "target": "automation.car_solar_charging" },
+        { "when": "Tap Resume automation", "then": "The automation is turned on again", "call": "automation.turn_on", "target": "automation.car_solar_charging" },
+        { "when": "Any time", "then": "The app never changes the car's charge limit", "forbid": "number.set_value" }
+      ],
+      "preview": {
+        "state": { "charging": true, "auto": true, "level": 48 },
+        "cards": [
+          {
+            "title": "Solar to the car",
+            "widgets": [
+              {
+                "type": "flow",
+                "show": "$charging",
+                "nodes": [
+                  { "id": "solar", "icon": "solar", "label": "Solar", "value": "4.2", "unit": "kW", "pos": "top" },
+                  { "id": "home", "icon": "home", "label": "House", "value": "0.9", "unit": "kW", "pos": "center" },
+                  { "id": "car", "icon": "car", "label": "Car", "value": "3.3", "unit": "kW", "pos": "right" },
+                  { "id": "grid", "icon": "bolt", "label": "Grid", "value": "0", "unit": "kW", "pos": "left" }
+                ],
+                "links": [{ "from": "solar", "to": "home", "value": 0.9 }, { "from": "solar", "to": "car", "value": 3.3 }]
+              },
+              {
+                "type": "flow",
+                "show": "!$charging",
+                "nodes": [
+                  { "id": "solar", "icon": "solar", "label": "Solar", "value": "4.2", "unit": "kW", "pos": "top" },
+                  { "id": "home", "icon": "home", "label": "House", "value": "0.9", "unit": "kW", "pos": "center" },
+                  { "id": "car", "icon": "car", "label": "Car", "value": "0", "unit": "kW", "pos": "right" },
+                  { "id": "grid", "icon": "bolt", "label": "Grid export", "value": "3.3", "unit": "kW", "pos": "left" }
+                ],
+                "links": [{ "from": "solar", "to": "home", "value": 0.9 }, { "from": "solar", "to": "grid", "value": 3.3 }]
+              },
+              { "type": "stats", "items": [{ "label": "Car battery", "value": "{level}", "unit": "%" }, { "label": "Charger", "value": "{charging|onoff}" }, { "label": "Automation", "value": "{auto|onoff}" }] },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Charge now",
+                  "icon": "plug",
+                  "style": "primary",
+                  "show": "!$charging",
+                  "action": { "call": "switch.turn_on", "target": "switch.car_charger", "do": [{ "set": "charging", "to": true }] }
+                },
+                {
+                  "label": "Stop charging",
+                  "icon": "power",
+                  "style": "danger",
+                  "show": "$charging",
+                  "action": { "call": "switch.turn_off", "target": "switch.car_charger", "do": [{ "set": "charging", "to": false }] }
+                },
+                {
+                  "label": "Pause automation",
+                  "show": "$auto",
+                  "style": "plain",
+                  "action": { "call": "automation.turn_off", "target": "automation.car_solar_charging", "do": [{ "set": "auto", "to": false }] }
+                },
+                {
+                  "label": "Resume automation",
+                  "show": "!$auto",
+                  "style": "plain",
+                  "action": { "call": "automation.turn_on", "target": "automation.car_solar_charging", "do": [{ "set": "auto", "to": true }] }
+                }
+              ] }
+            ]
+          },
+          {
+            "title": "Spare solar today",
+            "widgets": [{ "type": "chart", "kind": "bars", "labels": ["8", "9", "10", "11", "12", "13", "14", "15", "16", "17"], "values": [0.2, 0.9, 2.1, 3.0, 3.6, 3.3, 2.7, 1.4, 0.6, 0.1], "unit": "kW", "now": 5 }]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Also charge in the cheap hours",
+          "prompt": "Also charge from the grid between 01:00 and 05:00 when the battery is under 60 percent.",
+          "reply": "Added a schedule the app owns, <code>schedule.cheap_rate</code> (01:00 to 05:00, every day), and a second automation, <code>automation.car_cheap_charging</code>. When the schedule turns on and the battery is under 60 percent, the charger switches on; when it ends, the charger switches off. Edit the schedule in Helpers to change the hours. Reads and calls are unchanged.",
+          "access": {
+            "reads": ["sensor.solar_power", "sensor.house_power", "sensor.car_battery_level", "switch.car_charger"],
+            "calls": ["switch.turn_on", "switch.turn_off", "automation.turn_on", "automation.turn_off"],
+            "owns": ["automation.car_solar_charging", "automation.car_cheap_charging", "schedule.cheap_rate"]
+          },
+          "checks": [
+            { "when": "01:00 arrives with the battery at 48 percent", "then": "The charger switches on", "call": "switch.turn_on", "target": "switch.car_charger" },
+            { "when": "01:00 arrives with the battery at 75 percent", "then": "The charger stays off" },
+            { "when": "05:00 arrives", "then": "The charger switches off", "call": "switch.turn_off", "target": "switch.car_charger" },
+            { "when": "Spare solar is 3.3 kW at midday", "then": "The solar automation still switches the charger on", "call": "switch.turn_on", "target": "switch.car_charger" },
+            { "when": "Open Settings, Helpers", "then": "The cheap-rate schedule is listed and marked as owned by this app" },
+            { "when": "Any time", "then": "The app never changes the car's charge limit", "forbid": "number.set_value" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fuel-log",
+      "name": "Fuel log",
+      "icon": "fuel",
+      "blurb": "Log fill-ups and see cost per mile, miles per gallon and a trend by month.",
+      "outcome": "build",
+      "prompt": "A fuel log. I fill up, type in the gallons, the cost and the miles since last time, and it tells me what each mile costs me.",
+      "reply": "A log of your own that needs no home entities, so it reads and calls nothing. Fill-ups are stored in the app's shared storage, so everyone using the app sees the same log. Cost per mile and miles per gallon are worked out from each entry, with a chart of cost per mile by month.",
+      "access": {
+        "reads": [],
+        "calls": [],
+        "stores": [{ "what": "fill-ups", "scope": "shared" }]
+      },
+      "checks": [
+        { "when": "Enter 11.4 gallons, 48.60 dollars and 312 miles", "then": "The result shows 0.156 dollars per mile and 27.4 mpg" },
+        { "when": "Press Save fill-up", "then": "The entry is added to the table with today's date" },
+        { "when": "Reload the page", "then": "The saved fill-ups are still there" },
+        { "when": "Enter 0 miles", "then": "No division error shows; the result reads 0" },
+        { "when": "Any time", "then": "The app asks for no home access and no internet", "forbid": "notify.mobile_app_phone" }
+      ],
+      "preview": {
+        "state": { "gallons": 11.4, "cost": 48.6, "miles": 312 },
+        "cards": [
+          {
+            "title": "Log a fill-up",
+            "widgets": [
+              {
+                "type": "compute",
+                "inputs": [
+                  { "label": "Gallons", "bind": "gallons", "unit": "gal", "step": 0.1 },
+                  { "label": "Cost", "bind": "cost", "unit": "$", "step": 0.5 },
+                  { "label": "Miles since last fill-up", "bind": "miles", "unit": "mi", "step": 10 }
+                ],
+                "outputs": [
+                  { "label": "Cost per mile", "expr": "miles > 0 ? cost / miles : 0", "unit": "$", "digits": 3 },
+                  { "label": "Fuel economy", "expr": "gallons > 0 ? miles / gallons : 0", "unit": "mpg", "digits": 1 },
+                  { "label": "Price per gallon", "expr": "gallons > 0 ? cost / gallons : 0", "unit": "$", "digits": 2 }
+                ]
+              },
+              { "type": "buttons", "items": [
+                { "label": "Save fill-up", "icon": "plus", "style": "primary", "action": { "toast": "Fill-up saved to the log" } }
+              ] }
+            ]
+          },
+          {
+            "title": "Cost per mile by month",
+            "widgets": [{ "type": "chart", "kind": "line", "labels": ["May", "Jun", "Jul", "Aug", "Sep", "Oct"], "values": [0.142, 0.151, 0.159, 0.163, 0.158, 0.156], "unit": "$/mi", "now": 5 }]
+          },
+          {
+            "title": "Recent fill-ups",
+            "widgets": [
+              {
+                "type": "table",
+                "columns": ["Date", "Miles", "Gallons", "Cost USD", "USD per mile"],
+                "rows": [["Oct 18", "312", "11.4", "48.60", "0.156"], ["Oct 3", "297", "10.9", "44.80", "0.151"], ["Sep 19", "334", "12.2", "51.20", "0.153"], ["Sep 4", "305", "11.6", "50.10", "0.164"]]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Fill in the miles from the odometer",
+          "prompt": "Can it read the odometer so I don't have to type the miles?",
+          "reply": "Now reads <code>sensor.car_odometer</code>. Miles since last fill-up is the odometer minus the reading stored with the previous entry, and you can still overwrite it. Nothing is called and nothing else is read.",
+          "access": {
+            "reads": ["sensor.car_odometer"],
+            "calls": [],
+            "stores": [{ "what": "fill-ups", "scope": "shared" }]
+          },
+          "checks": [
+            { "when": "The odometer reads 42,132 and the last entry saved 41,820", "then": "Miles since last fill-up shows 312" },
+            { "when": "Type 300 over the prefilled miles", "then": "The result uses 300" },
+            { "when": "No previous entry exists", "then": "Miles is left empty for you to type" },
+            { "when": "Any time", "then": "The app only reads the odometer", "forbid": "number.set_value" }
+          ],
+          "preview": {
+            "state": { "gallons": 11.4, "cost": 48.6, "miles": 312, "odo": 42132 },
+            "cards": [
+              {
+                "title": "Log a fill-up",
+                "widgets": [
+                  { "type": "stats", "items": [{ "label": "Odometer", "value": "{odo}", "unit": "mi" }, { "label": "Last entry", "value": "41820", "unit": "mi" }] },
+                  {
+                    "type": "compute",
+                    "inputs": [
+                      { "label": "Gallons", "bind": "gallons", "unit": "gal", "step": 0.1 },
+                      { "label": "Cost", "bind": "cost", "unit": "$", "step": 0.5 },
+                      { "label": "Miles since last fill-up", "bind": "miles", "unit": "mi", "step": 10 }
+                    ],
+                    "outputs": [{ "label": "Cost per mile", "expr": "miles > 0 ? cost / miles : 0", "unit": "$", "digits": 3 }, { "label": "Fuel economy", "expr": "gallons > 0 ? miles / gallons : 0", "unit": "mpg", "digits": 1 }]
+                  },
+                  { "type": "buttons", "items": [
+                    { "label": "Save fill-up", "icon": "plus", "style": "primary", "action": { "toast": "Fill-up saved to the log" } }
+                  ] }
+                ]
+              },
+              {
+                "title": "Cost per mile by month",
+                "widgets": [{ "type": "chart", "kind": "line", "labels": ["May", "Jun", "Jul", "Aug", "Sep", "Oct"], "values": [0.142, 0.151, 0.159, 0.163, 0.158, 0.156], "unit": "$/mi", "now": 5 }]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "service-reminders",
+      "name": "Car service reminders",
+      "icon": "wrench",
+      "blurb": "Service due by miles or by date, with a phone reminder when either is close.",
+      "chip": "Remind me when the car needs a service",
+      "outcome": "build",
+      "prompt": "I want the car to remind me when it's due for an oil change, every 10,000 miles, and for the yearly inspection. Tell my phone when it's within 500 miles or 30 days.",
+      "reply": "Reads <code>sensor.car_odometer</code>. The due mileage is <code>input_number.service_due_miles</code> and the inspection date is <code>input_datetime.service_due_date</code>, both helpers the app owns. The reminder is an automation, <code>automation.car_service_reminder</code>, so it runs with the page closed: your phone is told when the car is within 500 miles of the due mileage or 30 days of the date. Mark a service done and the app moves the due mileage 10,000 miles on and the date a year on.",
+      "access": {
+        "reads": ["sensor.car_odometer"],
+        "calls": ["input_number.set_value", "input_datetime.set_datetime", "notify.mobile_app_phone"],
+        "owns": ["input_number.service_due_miles", "input_datetime.service_due_date", "automation.car_service_reminder"],
+        "sensitive": ["notify.mobile_app_phone"]
+      },
+      "grant": {
+        "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+        "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+      },
+      "checks": [
+        { "when": "The odometer reads 41,820 and the oil change is due at 45,000", "then": "The oil ring shows 3,180 mi left" },
+        { "when": "The odometer passes 44,500", "then": "The phone gets \"Oil change due in 500 miles\" once", "call": "notify.mobile_app_phone" },
+        { "when": "Tap Oil change done", "then": "The due mileage moves 10,000 miles on", "call": "input_number.set_value", "target": "input_number.service_due_miles" },
+        { "when": "Tap Inspection done", "then": "The due date moves forward a year", "call": "input_datetime.set_datetime", "target": "input_datetime.service_due_date" },
+        { "when": "Reload the page", "then": "The due mileage and date are kept, because they are helpers" },
+        { "when": "Any time", "then": "The app never writes to the odometer", "forbid": "number.set_value" }
+      ],
+      "preview": {
+        "state": { "odo": 41820, "due": 45000, "interval": 10000, "days": 74, "next_due": 51820 },
+        "cards": [
+          {
+            "title": "Service due",
+            "widgets": [
+              { "type": "rings", "items": [
+                { "label": "Oil change", "value": "=interval - (due - odo)", "max": 10000, "sub": "{=due - odo} mi left", "tone": "info" },
+                { "label": "Inspection", "value": "=365 - days", "max": 365, "sub": "{days} days left" }
+              ] },
+              { "type": "stats", "items": [{ "label": "Odometer", "value": "{odo}", "unit": "mi" }, { "label": "Oil due at", "value": "{due}", "unit": "mi" }, { "label": "Inspection", "value": "Jan 8" }] },
+              { "type": "notice", "tone": "warn", "text": "Oil change is due within 500 miles.", "show": "=due - odo < 500" },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Oil change done",
+                  "icon": "check",
+                  "style": "primary",
+                  "action": { "call": "input_number.set_value", "target": "input_number.service_due_miles", "data": { "value": "$next_due" }, "do": [{ "set": "due", "to": "$next_due" }] }
+                },
+                {
+                  "label": "Inspection done",
+                  "icon": "check",
+                  "style": "plain",
+                  "action": { "call": "input_datetime.set_datetime", "target": "input_datetime.service_due_date", "data": { "date": "2027-10-26" }, "do": [{ "set": "days", "to": 365 }] }
+                }
+              ] }
+            ]
+          },
+          {
+            "title": "History",
+            "widgets": [
+              { "type": "agenda", "items": [
+                { "time": "Mar 3", "title": "Oil change", "sub": "At 31,820 mi", "icon": "wrench" },
+                { "time": "Jan 8", "title": "Inspection passed", "sub": "At 29,400 mi", "icon": "check" },
+                { "time": "Sep 12", "title": "Oil change", "sub": "At 21,760 mi", "icon": "wrench" }
+              ] }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Add a tyre rotation every 6,000 miles",
+          "prompt": "Add tyre rotation too, every 6,000 miles.",
+          "reply": "Added a third item. <code>input_number.tyre_rotation_due_miles</code> is a new helper the app owns, and the existing reminder automation now also checks it. The tyre ring appears next to oil and inspection, and Tyres rotated moves it 6,000 miles on.",
+          "access": {
+            "reads": ["sensor.car_odometer"],
+            "calls": ["input_number.set_value", "input_datetime.set_datetime", "notify.mobile_app_phone"],
+            "owns": ["input_number.service_due_miles", "input_number.tyre_rotation_due_miles", "input_datetime.service_due_date", "automation.car_service_reminder"],
+            "sensitive": ["notify.mobile_app_phone"]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            { "when": "The odometer reads 41,820 and the rotation is due at 43,000", "then": "The tyre ring shows 1,180 mi left" },
+            { "when": "The odometer passes 42,500", "then": "The phone gets \"Tyre rotation due in 500 miles\"", "call": "notify.mobile_app_phone" },
+            { "when": "Tap Tyres rotated", "then": "The rotation due mileage moves 6,000 miles on", "call": "input_number.set_value", "target": "input_number.tyre_rotation_due_miles" },
+            { "when": "Tap Inspection done", "then": "The inspection date moves forward a year", "call": "input_datetime.set_datetime", "target": "input_datetime.service_due_date" },
+            { "when": "Tap Oil change done", "then": "The oil due mileage moves 10,000 miles on", "call": "input_number.set_value", "target": "input_number.service_due_miles" }
+          ],
+          "preview": {
+            "state": { "odo": 41820, "due": 45000, "interval": 10000, "days": 74, "tyre_due": 43000, "tyre_interval": 6000, "next_due": 51820, "next_tyre": 49000 },
+            "cards": [
+              {
+                "title": "Service due",
+                "widgets": [
+                  { "type": "rings", "items": [
+                    { "label": "Oil change", "value": "=interval - (due - odo)", "max": 10000, "sub": "{=due - odo} mi left", "tone": "info" },
+                    { "label": "Tyre rotation", "value": "=tyre_interval - (tyre_due - odo)", "max": 6000, "sub": "{=tyre_due - odo} mi left" },
+                    { "label": "Inspection", "value": "=365 - days", "max": 365, "sub": "{days} days left" }
+                  ] },
+                  { "type": "stats", "items": [
+                    { "label": "Odometer", "value": "{odo}", "unit": "mi" },
+                    { "label": "Oil due at", "value": "{due}", "unit": "mi" },
+                    { "label": "Tyres due at", "value": "{tyre_due}", "unit": "mi" }
+                  ] },
+                  { "type": "buttons", "items": [
+                    {
+                      "label": "Oil change done",
+                      "icon": "check",
+                      "style": "primary",
+                      "action": { "call": "input_number.set_value", "target": "input_number.service_due_miles", "data": { "value": "$next_due" }, "do": [{ "set": "due", "to": "$next_due" }] }
+                    },
+                    {
+                      "label": "Tyres rotated",
+                      "icon": "check",
+                      "style": "plain",
+                      "action": { "call": "input_number.set_value", "target": "input_number.tyre_rotation_due_miles", "data": { "value": "$next_tyre" }, "do": [{ "set": "tyre_due", "to": "$next_tyre" }] }
+                    },
+                    {
+                      "label": "Inspection done",
+                      "icon": "check",
+                      "style": "plain",
+                      "action": { "call": "input_datetime.set_datetime", "target": "input_datetime.service_due_date", "data": { "date": "2027-10-26" }, "do": [{ "set": "days", "to": 365 }] }
+                    }
+                  ] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "car-home-or-away",
+      "name": "Is the car home",
+      "icon": "map",
+      "blurb": "Whether the car is at home or away, when it last moved, and a warning if it leaves at night.",
+      "outcome": "build",
+      "prompt": "Is the car at home? I'd like a quick look, and a message if it moves between midnight and 5 am.",
+      "reply": "Reads <code>device_tracker.car</code> only. The page shows which zone the car is in, when it last changed, and a heat map of the hours it is usually away. The night warning is an automation the app owns, <code>automation.car_moved_overnight</code>: if the car leaves home between 00:00 and 05:00, your phone gets one message. It runs with the page closed. The app cannot control the car.",
+      "access": {
+        "reads": ["device_tracker.car"],
+        "calls": ["notify.mobile_app_phone"],
+        "owns": ["automation.car_moved_overnight"],
+        "sensitive": ["notify.mobile_app_phone"]
+      },
+      "grant": {
+        "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+        "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+      },
+      "checks": [
+        { "when": "The car tracker says home", "then": "The Home bubble holds the car and the page reads At home" },
+        { "when": "The tracker changes to not_home", "then": "The car moves to Away and the last-changed time updates" },
+        { "when": "The car leaves home at 02:15", "then": "The phone gets \"The car left home at 02:15\" once", "call": "notify.mobile_app_phone" },
+        { "when": "The car leaves home at 08:12", "then": "No message is sent" },
+        { "when": "Any time", "then": "The app never sends a command to the car", "forbid": "button.press" }
+      ],
+      "preview": {
+        "state": { "home": true },
+        "cards": [
+          {
+            "title": "Car location",
+            "widgets": [
+              { "type": "zones", "show": "$home", "items": [
+                { "name": "Home", "icon": "home", "people": ["CAR"] },
+                { "name": "Work", "icon": "map", "people": [] },
+                { "name": "Away", "icon": "car", "people": [] }
+              ] },
+              { "type": "zones", "show": "!$home", "items": [
+                { "name": "Home", "icon": "home", "people": [] },
+                { "name": "Work", "icon": "map", "people": ["CAR"] },
+                { "name": "Away", "icon": "car", "people": [] }
+              ] },
+              { "type": "stats", "show": "$home", "items": [{ "label": "Status", "value": "At home" }, { "label": "Last moved", "value": "17:48" }, { "label": "Away today", "value": "9h 36m" }] },
+              { "type": "stats", "show": "!$home", "items": [{ "label": "Status", "value": "Away" }, { "label": "Last moved", "value": "08:12" }, { "label": "Away today", "value": "0h 40m" }] },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Preview: car drives away",
+                  "icon": "car",
+                  "style": "plain",
+                  "show": "$home",
+                  "action": { "do": [{ "set": "home", "to": false }] }
+                },
+                {
+                  "label": "Preview: car returns",
+                  "icon": "home",
+                  "style": "plain",
+                  "show": "!$home",
+                  "action": { "do": [{ "set": "home", "to": true }] }
+                }
+              ] }
+            ]
+          },
+          {
+            "title": "When the car is usually away",
+            "widgets": [
+              {
+                "type": "heatmap",
+                "rows": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+                "columns": ["6", "8", "10", "12", "14", "16", "18", "20"],
+                "values": [
+                  [0, 100, 100, 100, 100, 80, 10, 0],
+                  [0, 100, 100, 100, 100, 70, 0, 0],
+                  [0, 100, 100, 100, 100, 90, 20, 0],
+                  [0, 100, 100, 100, 100, 80, 0, 0],
+                  [0, 100, 100, 100, 100, 60, 40, 30],
+                  [0, 0, 40, 60, 50, 20, 30, 40],
+                  [0, 0, 10, 30, 20, 10, 0, 0]
+                ],
+                "unit": "%"
+              },
+              { "type": "agenda", "items": [
+                { "time": "17:48", "title": "Arrived home", "icon": "home" },
+                { "time": "08:12", "title": "Left home", "icon": "car" },
+                { "time": "Yesterday 17:52", "title": "Arrived home", "icon": "home" }
+              ] }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Also tell me when it gets home",
+          "prompt": "And tell me when the car gets home in the evening.",
+          "reply": "Added a second automation the app owns, <code>automation.car_arrived_home</code>: when the car comes home between 16:00 and 22:00, your phone gets one message. The night warning is unchanged and the access is the same.",
+          "access": {
+            "reads": ["device_tracker.car"],
+            "calls": ["notify.mobile_app_phone"],
+            "owns": ["automation.car_moved_overnight", "automation.car_arrived_home"],
+            "sensitive": ["notify.mobile_app_phone"]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            { "when": "The car arrives home at 17:48", "then": "The phone gets \"The car is home\" once", "call": "notify.mobile_app_phone" },
+            { "when": "The car arrives home at 23:30", "then": "No arrival message is sent" },
+            { "when": "The car leaves home at 02:15", "then": "The night warning still goes to the phone", "call": "notify.mobile_app_phone" },
+            { "when": "Open Settings, Automations", "then": "Both automations are listed as owned by this app" },
+            { "when": "Any time", "then": "The app never sends a command to the car", "forbid": "button.press" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "preheat-car",
+      "name": "Warm up the car",
+      "icon": "thermo",
+      "blurb": "Sets the cabin temperature and starts the heater or air conditioning before you leave.",
+      "chip": "Warm up the car before I leave",
+      "outcome": "build",
+      "prompt": "I want to heat the car on cold mornings. A dial for the cabin temperature, a button to start it now, and have it start by itself before I leave on weekdays at 7:30.",
+      "reply": "Found <code>climate.car</code>. The dial sets the cabin target with <code>climate.set_temperature</code>; Start and Stop use <code>climate.set_hvac_mode</code> with <code>heat_cool</code>, the mode cars list for cabin heating, and the app checks the car's <code>hvac_modes</code> before offering it. The weekday start is an automation the app owns, <code>automation.car_preheat_weekdays</code>, which begins 15 minutes before the time held in <code>input_datetime.car_departure</code>. It runs with the page closed. The app cannot unlock or open the car.",
+      "access": {
+        "reads": ["climate.car"],
+        "calls": ["climate.set_temperature", "climate.set_hvac_mode", "input_datetime.set_datetime"],
+        "owns": ["automation.car_preheat_weekdays", "input_datetime.car_departure"]
+      },
+      "checks": [
+        { "when": "The cabin is 7.5 degrees and the target is 21", "then": "The dial shows 7.5 current and 21 target" },
+        { "when": "Press plus on the dial", "then": "The target becomes 21.5", "call": "climate.set_temperature", "target": "climate.car" },
+        { "when": "Tap Start now", "then": "The car starts climate control", "call": "climate.set_hvac_mode", "target": "climate.car" },
+        { "when": "Set the departure time to 08:00", "then": "The helper holds 08:00", "call": "input_datetime.set_datetime", "target": "input_datetime.car_departure" },
+        { "when": "It is Monday 07:15 and departure is 07:30", "then": "The automation starts climate control", "call": "climate.set_hvac_mode", "target": "climate.car" },
+        { "when": "Any time", "then": "The app never unlocks the car", "forbid": "lock.unlock" }
+      ],
+      "preview": {
+        "state": { "target": 21, "inside": 7.5, "mode": "off", "on": false, "departure": "07:30" },
+        "cards": [
+          {
+            "title": "Car climate",
+            "widgets": [
+              { "type": "thermostat", "label": "Cabin", "current": "$inside", "bind": "target", "min": 16, "max": 28, "step": 0.5, "unit": "°C", "mode": "$mode",
+                "action": { "call": "climate.set_temperature", "target": "climate.car", "data": { "temperature": "$target" } } },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Start now",
+                  "icon": "fire",
+                  "style": "primary",
+                  "show": "!$on",
+                  "action": { "call": "climate.set_hvac_mode", "target": "climate.car", "data": { "hvac_mode": "heat_cool" }, "do": [{ "set": "mode", "to": "auto" }, { "set": "on", "to": true }] }
+                },
+                {
+                  "label": "Stop",
+                  "icon": "power",
+                  "style": "danger",
+                  "show": "$on",
+                  "action": { "call": "climate.set_hvac_mode", "target": "climate.car", "data": { "hvac_mode": "off" }, "do": [{ "set": "mode", "to": "off" }, { "set": "on", "to": false }] }
+                }
+              ] }
+            ]
+          },
+          {
+            "title": "Weekday departure",
+            "widgets": [
+              {
+                "type": "form",
+                "fields": [{ "label": "Leave at", "bind": "departure", "kind": "time" }],
+                "submit": {
+                  "label": "Save",
+                  "action": { "call": "input_datetime.set_datetime", "target": "input_datetime.car_departure", "data": { "time": "$departure" }, "toast": "Warm-up set for 15 minutes before {departure}" }
+                }
+              },
+              { "type": "text", "text": "Climate control starts 15 minutes before this time, Monday to Friday." }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Only when it is cold and the battery is fine",
+          "prompt": "Only do the automatic warm-up if it's under 5 degrees outside and the car battery is over 30 percent.",
+          "reply": "The automation now reads <code>sensor.outdoor_temperature</code> and <code>sensor.car_battery_level</code> and skips the morning start unless it is under 5 degrees outside and the battery is above 30 percent. Start now on the page still works whatever the conditions. Everything else is unchanged.",
+          "access": {
+            "reads": ["climate.car", "sensor.outdoor_temperature", "sensor.car_battery_level"],
+            "calls": ["climate.set_temperature", "climate.set_hvac_mode", "input_datetime.set_datetime"],
+            "owns": ["automation.car_preheat_weekdays", "input_datetime.car_departure"]
+          },
+          "checks": [
+            { "when": "Monday 07:15, 2 degrees outside, battery 74 percent", "then": "Climate control starts", "call": "climate.set_hvac_mode", "target": "climate.car" },
+            { "when": "Monday 07:15, 11 degrees outside", "then": "Nothing starts" },
+            { "when": "Monday 07:15, 2 degrees outside, battery 24 percent", "then": "Nothing starts" },
+            { "when": "Tap Start now on a warm day", "then": "Climate control starts", "call": "climate.set_hvac_mode", "target": "climate.car" },
+            { "when": "Press plus on the dial", "then": "The target moves by half a degree", "call": "climate.set_temperature", "target": "climate.car" },
+            { "when": "Set the departure time", "then": "The helper holds the new time", "call": "input_datetime.set_datetime", "target": "input_datetime.car_departure" }
+          ],
+          "preview": {
+            "state": { "target": 21, "inside": 2, "mode": "off", "on": false, "departure": "07:30", "outside": 2, "level": 74 },
+            "cards": [
+              {
+                "title": "Car climate",
+                "widgets": [
+                  { "type": "thermostat", "label": "Cabin", "current": "$inside", "bind": "target", "min": 16, "max": 28, "step": 0.5, "unit": "°C", "mode": "$mode",
+                    "action": { "call": "climate.set_temperature", "target": "climate.car", "data": { "temperature": "$target" } } },
+                  { "type": "stats", "items": [{ "label": "Outside", "value": "{outside}", "unit": "°C" }, { "label": "Car battery", "value": "{level}", "unit": "%" }] },
+                  { "type": "notice", "tone": "info", "text": "The morning warm-up will run: under 5 degrees outside and battery above 30 percent.", "show": "=outside < 5 && level > 30" },
+                  { "type": "notice", "tone": "warn", "text": "The morning warm-up will be skipped.", "show": "=!(outside < 5 && level > 30)" },
+                  { "type": "buttons", "items": [
+                    {
+                      "label": "Start now",
+                      "icon": "fire",
+                      "style": "primary",
+                      "show": "!$on",
+                      "action": { "call": "climate.set_hvac_mode", "target": "climate.car", "data": { "hvac_mode": "heat_cool" }, "do": [{ "set": "mode", "to": "auto" }, { "set": "on", "to": true }] }
+                    },
+                    {
+                      "label": "Stop",
+                      "icon": "power",
+                      "style": "danger",
+                      "show": "$on",
+                      "action": { "call": "climate.set_hvac_mode", "target": "climate.car", "data": { "hvac_mode": "off" }, "do": [{ "set": "mode", "to": "off" }, { "set": "on", "to": false }] }
+                    }
+                  ] }
+                ]
+              },
+              {
+                "title": "Weekday departure",
+                "widgets": [
+                  {
+                    "type": "form",
+                    "fields": [{ "label": "Leave at", "bind": "departure", "kind": "time" }],
+                    "submit": {
+                      "label": "Save",
+                      "action": { "call": "input_datetime.set_datetime", "target": "input_datetime.car_departure", "data": { "time": "$departure" }, "toast": "Warm-up set for 15 minutes before {departure}" }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyre-pressure",
+      "name": "Tyre pressure",
+      "icon": "gauge",
+      "blurb": "All four tyre pressures on a car plan, with a phone alert when one runs low.",
+      "outcome": "build",
+      "prompt": "Show the pressure of each tyre and warn me if any of them is under 30 psi.",
+      "reply": "Found the four tyre sensors <code>sensor.car_tyre_pressure_front_left</code>, <code>_front_right</code>, <code>_rear_left</code> and <code>_rear_right</code>. A tyre under 30 psi lights on the plan. The phone warning is an automation the app owns, <code>automation.tyre_pressure_low</code>, so it works with the page closed: it sends one message when a tyre drops under 30 psi, and again only after that tyre has been back above 32.",
+      "access": {
+        "reads": ["sensor.car_tyre_pressure_front_left", "sensor.car_tyre_pressure_front_right", "sensor.car_tyre_pressure_rear_left", "sensor.car_tyre_pressure_rear_right"],
+        "calls": ["notify.mobile_app_phone"],
+        "owns": ["automation.tyre_pressure_low"],
+        "sensitive": ["notify.mobile_app_phone"]
+      },
+      "grant": {
+        "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+        "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+      },
+      "checks": [
+        { "when": "The pressures are 36, 35, 34 and 29 psi", "then": "The rear right tyre lights on the plan and the page shows the lowest at 29 psi" },
+        { "when": "The rear right tyre falls from 30.5 to 29 psi", "then": "The phone gets \"Rear right tyre is at 29 psi\" once", "call": "notify.mobile_app_phone" },
+        { "when": "The same tyre stays at 29 psi for an hour", "then": "No second message is sent" },
+        { "when": "All four tyres are above 32 psi", "then": "No tyre is lit and no banner shows" },
+        { "when": "Any time", "then": "The app never calls a car service", "forbid": "button.press" }
+      ],
+      "preview": {
+        "state": { "fl": 36, "fr": 35, "rl": 34, "rr": 29 },
+        "cards": [
+          {
+            "title": "Tyres",
+            "widgets": [
+              { "type": "floorplan", "rooms": [
+                { "name": "Front left", "x": 1, "y": 0, "w": 3, "h": 3, "on": "=fl < 30", "value": "{fl} psi" },
+                { "name": "Front right", "x": 8, "y": 0, "w": 3, "h": 3, "on": "=fr < 30", "value": "{fr} psi" },
+                { "name": "Rear left", "x": 1, "y": 5, "w": 3, "h": 3, "on": "=rl < 30", "value": "{rl} psi" },
+                { "name": "Rear right", "x": 8, "y": 5, "w": 3, "h": 3, "on": "=rr < 30", "value": "{rr} psi" },
+                { "name": "Car", "x": 4, "y": 0, "w": 4, "h": 8, "value": "Lowest {=min(fl, fr, rl, rr)} psi" }
+              ] },
+              { "type": "bars", "items": [
+                { "label": "Front left", "value": "$fl", "max": 40, "unit": "psi" },
+                { "label": "Front right", "value": "$fr", "max": 40, "unit": "psi" },
+                { "label": "Rear left", "value": "$rl", "max": 40, "unit": "psi" },
+                { "label": "Rear right", "value": "$rr", "max": 40, "unit": "psi" }
+              ] },
+              { "type": "notice", "tone": "warn", "text": "A tyre is under 30 psi. Check it before you drive.", "show": "=min(fl, fr, rl, rr) < 30" }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Let me set the warning level",
+          "prompt": "I'd like to change the warning level myself without asking you.",
+          "reply": "The 30 psi limit is now <code>input_number.tyre_low_limit</code>, a helper the app owns, and the alert automation reads it. A stepper on the page changes it with <code>input_number.set_value</code>, in steps of 1 between 20 and 40. The lit tyres on the plan follow the same limit.",
+          "access": {
+            "reads": ["sensor.car_tyre_pressure_front_left", "sensor.car_tyre_pressure_front_right", "sensor.car_tyre_pressure_rear_left", "sensor.car_tyre_pressure_rear_right"],
+            "calls": ["notify.mobile_app_phone", "input_number.set_value"],
+            "owns": ["automation.tyre_pressure_low", "input_number.tyre_low_limit"],
+            "sensitive": ["notify.mobile_app_phone"]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            { "when": "Press plus on the limit at 30", "then": "The limit becomes 31", "call": "input_number.set_value", "target": "input_number.tyre_low_limit" },
+            { "when": "The limit is 32 and a tyre reads 31 psi", "then": "That tyre lights and the phone gets one message", "call": "notify.mobile_app_phone" },
+            { "when": "Press minus on the limit at 20", "then": "It stays at 20" },
+            { "when": "Open Settings, Helpers", "then": "The limit helper is listed and marked as owned by this app" }
+          ],
+          "preview": {
+            "state": { "fl": 36, "fr": 35, "rl": 34, "rr": 31, "limit": 32 },
+            "cards": [
+              {
+                "title": "Tyres",
+                "widgets": [
+                  { "type": "floorplan", "rooms": [
+                    { "name": "Front left", "x": 1, "y": 0, "w": 3, "h": 3, "on": "=fl < limit", "value": "{fl} psi" },
+                    { "name": "Front right", "x": 8, "y": 0, "w": 3, "h": 3, "on": "=fr < limit", "value": "{fr} psi" },
+                    { "name": "Rear left", "x": 1, "y": 5, "w": 3, "h": 3, "on": "=rl < limit", "value": "{rl} psi" },
+                    { "name": "Rear right", "x": 8, "y": 5, "w": 3, "h": 3, "on": "=rr < limit", "value": "{rr} psi" },
+                    { "name": "Car", "x": 4, "y": 0, "w": 4, "h": 8, "value": "Warn under {limit} psi" }
+                  ] },
+                  { "type": "stepper", "label": "Warn under", "bind": "limit", "step": 1, "min": 20, "max": 40, "unit": "psi",
+                    "action": { "call": "input_number.set_value", "target": "input_number.tyre_low_limit", "data": { "value": "$limit" } } },
+                  { "type": "notice", "tone": "warn", "text": "A tyre is under the warning level.", "show": "=min(fl, fr, rl, rr) < limit" }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "trip-cost",
+      "name": "Trip cost calculator",
+      "icon": "calc",
+      "blurb": "Work out fuel cost for a drive, split between the people in the car.",
+      "outcome": "build",
+      "prompt": "Trip cost calculator: distance, my mpg, the price of gas, tolls and how many of us are going, and show what it costs each.",
+      "reply": "A calculator that needs nothing from your home, so it reads nothing, calls nothing and has no internet. Type the distance, your car's miles per gallon, the price of gas, any tolls and the number of people. Switch between one way and a round trip.",
+      "access": {
+        "reads": [],
+        "calls": []
+      },
+      "checks": [
+        { "when": "240 miles at 32 mpg, 3.85 dollars a gallon, 12 dollars tolls, 3 people, one way", "then": "Fuel costs 28.88 dollars, the total is 40.88 and each person pays 13.63" },
+        { "when": "Switch to Round trip", "then": "Distance and tolls double, and the total is 81.75" },
+        { "when": "Enter 0 miles per gallon", "then": "No error shows and the fuel cost reads 0" },
+        { "when": "Enter 0 people", "then": "The per person result reads 0, not an error" },
+        { "when": "Any time", "then": "The app asks for no home access", "forbid": "notify.mobile_app_phone" }
+      ],
+      "preview": {
+        "state": { "dist": 240, "mpg": 32, "price": 3.85, "tolls": 12, "people": 3, "trips": 1 },
+        "cards": [
+          {
+            "title": "Trip",
+            "widgets": [
+              { "type": "choice", "bind": "trips", "options": [{ "value": 1, "label": "One way" }, { "value": 2, "label": "Round trip" }], "action": { "toast": "Trip updated" } },
+              {
+                "type": "compute",
+                "inputs": [
+                  { "label": "Distance one way", "bind": "dist", "unit": "mi", "step": 10 },
+                  { "label": "Fuel economy", "bind": "mpg", "unit": "mpg", "step": 1 },
+                  { "label": "Gas price", "bind": "price", "unit": "$/gal", "step": 0.05 },
+                  { "label": "Tolls one way", "bind": "tolls", "unit": "$", "step": 1 },
+                  { "label": "People", "bind": "people", "step": 1 }
+                ],
+                "outputs": [
+                  { "label": "Gas needed", "expr": "mpg > 0 ? dist * trips / mpg : 0", "unit": "gal", "digits": 1 },
+                  { "label": "Fuel cost", "expr": "mpg > 0 ? dist * trips / mpg * price : 0", "unit": "$", "digits": 2 },
+                  { "label": "Total with tolls", "expr": "(mpg > 0 ? dist * trips / mpg * price : 0) + tolls * trips", "unit": "$", "digits": 2 },
+                  { "label": "Each person", "expr": "people > 0 ? ((mpg > 0 ? dist * trips / mpg * price : 0) + tolls * trips) / people : 0", "unit": "$", "digits": 2 }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Keep a list of trips I have costed",
+          "prompt": "Let me save trips with a name so I can look at them later, like the cabin or Grandma's.",
+          "reply": "Added storage. Each saved trip keeps its name, distance and total in the app's own storage, per user, so you see your list and nobody else's. Still no home access and no internet.",
+          "access": {
+            "reads": [],
+            "calls": [],
+            "stores": [{ "what": "saved trips", "scope": "user" }]
+          },
+          "checks": [
+            { "when": "Name the trip Cabin and press Save trip", "then": "Cabin appears in the saved list with 240 mi and 40.88 dollars" },
+            { "when": "Reload the page", "then": "The saved trips are still listed" },
+            { "when": "Another user opens the app", "then": "They do not see your trips" },
+            { "when": "Any time", "then": "The app asks for no home access", "forbid": "notify.mobile_app_phone" }
+          ],
+          "preview": {
+            "state": { "dist": 240, "mpg": 32, "price": 3.85, "tolls": 12, "people": 3, "trips": 1, "name": "Cabin" },
+            "cards": [
+              {
+                "title": "Trip",
+                "widgets": [
+                  {
+                    "type": "compute",
+                    "inputs": [
+                      { "label": "Distance one way", "bind": "dist", "unit": "mi", "step": 10 },
+                      { "label": "Fuel economy", "bind": "mpg", "unit": "mpg", "step": 1 },
+                      { "label": "Gas price", "bind": "price", "unit": "$/gal", "step": 0.05 },
+                      { "label": "Tolls one way", "bind": "tolls", "unit": "$", "step": 1 },
+                      { "label": "People", "bind": "people", "step": 1 }
+                    ],
+                    "outputs": [
+                      { "label": "Total with tolls", "expr": "(mpg > 0 ? dist * trips / mpg * price : 0) + tolls * trips", "unit": "$", "digits": 2 },
+                      { "label": "Each person", "expr": "people > 0 ? ((mpg > 0 ? dist * trips / mpg * price : 0) + tolls * trips) / people : 0", "unit": "$", "digits": 2 }
+                    ]
+                  },
+                  { "type": "form", "fields": [{ "label": "Trip name", "bind": "name", "kind": "text" }], "submit": { "label": "Save trip", "action": { "toast": "Saved {name}" } } }
+                ]
+              },
+              {
+                "title": "Saved trips",
+                "widgets": [
+                  {
+                    "type": "table",
+                    "columns": ["Trip", "Distance", "Total USD", "Each USD"],
+                    "rows": [["Cabin", "240 mi", "40.88", "13.63"], ["Grandma's", "118 mi", "17.30", "8.65"], ["Airport", "46 mi", "9.10", "4.55"]]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ebike-battery",
+      "name": "E-bike battery",
+      "icon": "battery",
+      "blurb": "The e-bike's charge on a ring, and the charger switched off at 80 percent to spare the battery.",
+      "outcome": "build",
+      "prompt": "My e-bike sits on a smart plug overnight and I read that stopping at 80 percent is better for the battery. Show the charge and cut the power at 80.",
+      "reply": "Found <code>sensor.ebike_battery</code> and <code>switch.ebike_charger</code>. When the battery reaches 80 percent while the plug is on, the automation the app owns, <code>automation.ebike_charge_stop</code>, switches the plug off and tells your phone once. It works with the page closed. The app calls <code>switch.turn_off</code> only: it can stop a charge but never start one.",
+      "access": {
+        "reads": ["sensor.ebike_battery", "switch.ebike_charger"],
+        "calls": ["switch.turn_off", "notify.mobile_app_phone"],
+        "owns": ["automation.ebike_charge_stop"],
+        "sensitive": ["notify.mobile_app_phone"]
+      },
+      "grant": {
+        "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+        "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+      },
+      "checks": [
+        { "when": "The battery is at 72 percent and charging", "then": "The ring shows 72 percent and the page reads Charging" },
+        { "when": "The battery reaches 80 percent with the plug on", "then": "The plug switches off", "call": "switch.turn_off", "target": "switch.ebike_charger" },
+        { "when": "The battery reaches 80 percent", "then": "The phone gets \"E-bike charged to 80%\" once", "call": "notify.mobile_app_phone" },
+        { "when": "The battery is at 79 percent", "then": "The plug stays on" },
+        { "when": "Tap Stop charging", "then": "The plug switches off straight away", "call": "switch.turn_off", "target": "switch.ebike_charger" },
+        { "when": "Any time", "then": "The app never switches the plug on", "forbid": "switch.turn_on" }
+      ],
+      "preview": {
+        "state": { "level": 72, "charging": true },
+        "cards": [
+          {
+            "title": "E-bike",
+            "widgets": [
+              { "type": "rings", "show": "$charging", "items": [{ "label": "Battery", "value": "$level", "max": 100, "unit": "%", "sub": "Charging, stops at 80%", "tone": "info" }] },
+              { "type": "rings", "show": "!$charging", "items": [{ "label": "Battery", "value": "$level", "max": 100, "unit": "%", "sub": "Not charging", "tone": "info" }] },
+              { "type": "stats", "items": [{ "label": "Range", "value": "{=round(level * 0.55)}", "unit": "mi" }, { "label": "Plug", "value": "{charging|onoff}" }] },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Stop charging",
+                  "icon": "power",
+                  "style": "danger",
+                  "show": "$charging",
+                  "action": { "call": "switch.turn_off", "target": "switch.ebike_charger", "do": [{ "set": "charging", "to": false }] }
+                }
+              ] }
+            ]
+          },
+          {
+            "title": "Tonight's charge",
+            "widgets": [{ "type": "chart", "kind": "line", "labels": ["18:00", "18:30", "19:00", "19:30", "20:00", "20:30"], "values": [24, 36, 49, 61, 72, 80], "unit": "%", "now": 4 }]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Charge to 100 before a long ride",
+          "prompt": "Add a switch for a full charge before a long ride, and put it back to 80 afterwards.",
+          "reply": "Added <code>input_boolean.ebike_full_charge</code>, a helper the app owns. While it is on, the automation stops at 100 percent instead of 80. It turns itself off once the charge has stopped, so the next night is back to 80. The app still never switches the plug on.",
+          "access": {
+            "reads": ["sensor.ebike_battery", "switch.ebike_charger"],
+            "calls": ["switch.turn_off", "notify.mobile_app_phone", "input_boolean.turn_on", "input_boolean.turn_off"],
+            "owns": ["automation.ebike_charge_stop", "input_boolean.ebike_full_charge"],
+            "sensitive": ["notify.mobile_app_phone"]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            { "when": "Full charge is on and the battery passes 80 percent", "then": "The plug stays on" },
+            { "when": "Full charge is on and the battery reaches 100 percent", "then": "The plug switches off", "call": "switch.turn_off", "target": "switch.ebike_charger" },
+            { "when": "Tap Full charge tonight", "then": "The helper turns on", "call": "input_boolean.turn_on", "target": "input_boolean.ebike_full_charge" },
+            { "when": "Tap Back to 80%", "then": "The helper turns off", "call": "input_boolean.turn_off", "target": "input_boolean.ebike_full_charge" },
+            { "when": "The charge has stopped at 100 percent", "then": "The phone is told once", "call": "notify.mobile_app_phone" },
+            { "when": "Any time", "then": "The app never switches the plug on", "forbid": "switch.turn_on" }
+          ],
+          "preview": {
+            "state": { "level": 72, "charging": true, "full": false },
+            "cards": [
+              {
+                "title": "E-bike",
+                "widgets": [
+                  { "type": "rings", "items": [{ "label": "Battery", "value": "$level", "max": 100, "unit": "%", "sub": "Charging", "tone": "info" }] },
+                  { "type": "stats", "items": [{ "label": "Range", "value": "{=round(level * 0.55)}", "unit": "mi" }, { "label": "Stops at", "value": "{=full ? 100 : 80}", "unit": "%" }] },
+                  { "type": "buttons", "items": [
+                    {
+                      "label": "Full charge tonight",
+                      "icon": "battery",
+                      "style": "primary",
+                      "show": "!$full",
+                      "action": { "call": "input_boolean.turn_on", "target": "input_boolean.ebike_full_charge", "do": [{ "set": "full", "to": true }] }
+                    },
+                    {
+                      "label": "Back to 80%",
+                      "icon": "battery",
+                      "style": "plain",
+                      "show": "$full",
+                      "action": { "call": "input_boolean.turn_off", "target": "input_boolean.ebike_full_charge", "do": [{ "set": "full", "to": false }] }
+                    },
+                    {
+                      "label": "Stop charging",
+                      "icon": "power",
+                      "style": "danger",
+                      "show": "$charging",
+                      "action": { "call": "switch.turn_off", "target": "switch.ebike_charger", "do": [{ "set": "charging", "to": false }] }
+                    }
+                  ] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

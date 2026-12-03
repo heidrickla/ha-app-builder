@@ -1,0 +1,4020 @@
+{
+  "category": {
+    "id": "family",
+    "name": "Family",
+    "icon": "heart"
+  },
+  "samples": [
+    {
+      "id": "family-board",
+      "name": "Family board",
+      "icon": "cal",
+      "blurb": "The time, today's weather and the family calendar, for a wall tablet.",
+      "chip": "Family board for a wall tablet",
+      "outcome": "build",
+      "prompt": "A board for the kitchen tablet: the time, the weather now and today's family calendar.",
+      "reply": "Reads <code>weather.home</code> and <code>calendar.family</code>. Give the kitchen tablet's user access and it opens without an admin login. It only reads: the agenda comes from <code>calendar.get_events</code> and the forecast from <code>weather.get_forecasts</code>, and it changes nothing. The calendar is a day timeline with a line for now; switch to Week or List to see the days ahead, with a colour for each calendar.",
+      "access": {
+        "reads": [
+          "weather.home",
+          "calendar.family"
+        ],
+        "calls": [
+          "calendar.get_events",
+          "weather.get_forecasts"
+        ]
+      },
+      "checks": [
+        {
+          "when": "Open on a tablet in landscape",
+          "then": "The clock, the weather and today's events fit without scrolling"
+        },
+        {
+          "when": "Open the app at 09:15",
+          "then": "The day view shows a line at now, each event in its calendar colour and the next ones with the time left"
+        },
+        {
+          "when": "Press Week",
+          "then": "Seven day columns show the events of the coming days, or a list on a narrow screen"
+        },
+        {
+          "when": "An event is added to the family calendar",
+          "then": "It appears within a minute"
+        },
+        {
+          "when": "The tablet's user opens it",
+          "then": "It loads without admin rights"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never changes the calendar",
+          "forbid": "calendar.create_event"
+        },
+        {
+          "when": "Open the page",
+          "then": "Today and the next days show the family agenda",
+          "call": "calendar.get_events",
+          "target": "calendar.family"
+        },
+        {
+          "when": "Open the page",
+          "then": "The daily forecast strip shows the coming days",
+          "call": "weather.get_forecasts",
+          "target": "weather.home"
+        }
+      ],
+      "preview": {
+        "state": {
+          "temp": 14,
+          "sky": "partlycloudy"
+        },
+        "cards": [
+          {
+            "widgets": [
+              {
+                "type": "clock",
+                "format": "datetime"
+              },
+              {
+                "type": "weather",
+                "condition": "$sky",
+                "temp": "$temp",
+                "unit": "°C",
+                "sub": "Feels like 12 °C, light wind",
+                "forecast": [
+                  {
+                    "day": "Tue",
+                    "condition": "rainy",
+                    "hi": 13,
+                    "lo": 8
+                  },
+                  {
+                    "day": "Wed",
+                    "condition": "cloudy",
+                    "hi": 15,
+                    "lo": 9
+                  },
+                  {
+                    "day": "Thu",
+                    "condition": "sunny",
+                    "hi": 18,
+                    "lo": 10
+                  },
+                  {
+                    "day": "Fri",
+                    "condition": "partlycloudy",
+                    "hi": 17,
+                    "lo": 11
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Family calendar",
+            "widgets": [
+              {
+                "type": "calendar",
+                "view": "day",
+                "now": "09:15",
+                "calendars": [
+                  {
+                    "id": "family",
+                    "label": "Family",
+                    "color": "blue",
+                    "icon": "home"
+                  },
+                  {
+                    "id": "school",
+                    "label": "School",
+                    "color": "aqua",
+                    "icon": "school"
+                  },
+                  {
+                    "id": "kids",
+                    "label": "Activities",
+                    "color": "orange",
+                    "icon": "pool"
+                  }
+                ],
+                "events": [
+                  {
+                    "title": "School run",
+                    "calendar": "school",
+                    "start": "07:45",
+                    "end": "08:30",
+                    "sub": "Sam"
+                  },
+                  {
+                    "title": "Parents meeting",
+                    "calendar": "school",
+                    "start": "10:00",
+                    "end": "10:45",
+                    "sub": "Alex"
+                  },
+                  {
+                    "title": "Swimming",
+                    "calendar": "kids",
+                    "start": "16:00",
+                    "end": "17:00",
+                    "sub": "Riley"
+                  },
+                  {
+                    "title": "Dinner with grandparents",
+                    "calendar": "family",
+                    "start": "18:30",
+                    "end": "20:30",
+                    "sub": "Everyone"
+                  },
+                  {
+                    "title": "Football practice",
+                    "calendar": "kids",
+                    "day": 1,
+                    "start": "17:30",
+                    "end": "18:30",
+                    "sub": "Sam"
+                  },
+                  {
+                    "title": "Book day",
+                    "calendar": "school",
+                    "day": 2,
+                    "all_day": true,
+                    "sub": "Dress as a character"
+                  },
+                  {
+                    "title": "Movie night",
+                    "calendar": "family",
+                    "day": 3,
+                    "start": "19:00",
+                    "end": "21:00"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "shopping-list",
+      "name": "Shopping list",
+      "icon": "cart",
+      "blurb": "Add, tick off and clear items on the shared list.",
+      "outcome": "build",
+      "prompt": "A shopping list we can all add to and tick off.",
+      "reply": "Uses your existing <code>todo.shopping_list</code>, so it matches the list in the companion app. Adding, ticking and clearing call the to-do services. It reads the items with <code>todo.get_items</code>.",
+      "access": {
+        "reads": [
+          "todo.shopping_list"
+        ],
+        "calls": [
+          "todo.add_item",
+          "todo.update_item",
+          "todo.remove_completed_items",
+          "todo.get_items"
+        ]
+      },
+      "checks": [
+        {
+          "when": "Type Bread and press Enter",
+          "then": "Bread is added to the list",
+          "call": "todo.add_item",
+          "target": "todo.shopping_list"
+        },
+        {
+          "when": "Tick Milk",
+          "then": "Milk is marked done in the companion app too",
+          "call": "todo.update_item",
+          "target": "todo.shopping_list"
+        },
+        {
+          "when": "Press Clear done",
+          "then": "Ticked items are removed",
+          "call": "todo.remove_completed_items",
+          "target": "todo.shopping_list"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never deletes an unticked item",
+          "forbid": "todo.remove_item"
+        },
+        {
+          "when": "Open the page",
+          "then": "The list shows each item with its ticked state",
+          "call": "todo.get_items",
+          "target": "todo.shopping_list"
+        }
+      ],
+      "preview": {
+        "state": {
+          "items": [
+            {
+              "text": "Milk",
+              "done": false
+            },
+            {
+              "text": "Eggs",
+              "done": false
+            },
+            {
+              "text": "Coffee beans",
+              "done": true
+            },
+            {
+              "text": "Tomatoes",
+              "done": false
+            }
+          ]
+        },
+        "cards": [
+          {
+            "title": "Shopping list",
+            "widgets": [
+              {
+                "type": "checklist",
+                "bind": "items",
+                "add": {
+                  "placeholder": "Add an item",
+                  "action": {
+                    "call": "todo.add_item",
+                    "target": "todo.shopping_list",
+                    "data": {
+                      "item": "$input"
+                    }
+                  }
+                },
+                "toggle_action": {
+                  "call": "todo.update_item",
+                  "target": "todo.shopping_list",
+                  "data": {
+                    "item": "$item",
+                    "status": "completed"
+                  }
+                },
+                "clear": {
+                  "label": "Clear done",
+                  "action": {
+                    "call": "todo.remove_completed_items",
+                    "target": "todo.shopping_list"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "chore-chart",
+      "name": "Chore chart",
+      "icon": "trophy",
+      "blurb": "Today's chores to tick off, and points for each child that carry across the week.",
+      "chip": "Chore chart with points",
+      "outcome": "build",
+      "prompt": "Chore chart for Sam, Riley and Jordan. Chores come from our chores list, and each child gets points that add up for the week.",
+      "reply": "Reads your <code>todo.chores</code> list, so chores you add in the companion app show up here. Built three counters the app owns, <code>counter.sam_points</code>, <code>counter.riley_points</code> and <code>counter.jordan_points</code>, so the totals survive a closed page. Ticking calls <code>todo.update_item</code> and awarding a point calls <code>counter.increment</code>. Nothing can lower a count or delete a chore. It reads the chores with <code>todo.get_items</code>.",
+      "access": {
+        "reads": [
+          "todo.chores"
+        ],
+        "calls": [
+          "counter.increment",
+          "todo.update_item",
+          "todo.get_items"
+        ],
+        "owns": [
+          "counter.sam_points",
+          "counter.riley_points",
+          "counter.jordan_points"
+        ]
+      },
+      "checks": [
+        {
+          "when": "Tick Dishes on the chore list",
+          "then": "The item is marked done in the list",
+          "call": "todo.update_item",
+          "target": "todo.chores"
+        },
+        {
+          "when": "Press Give Sam a point",
+          "then": "Sam's total goes from 14 to 15 and the bar grows",
+          "call": "counter.increment",
+          "target": "counter.sam_points"
+        },
+        {
+          "when": "Press Give Riley a point twice",
+          "then": "Riley's total goes from 9 to 11",
+          "call": "counter.increment",
+          "target": "counter.riley_points"
+        },
+        {
+          "when": "Reload the page",
+          "then": "The totals are the same, because they live in counters"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never edits a chore's text or removes one",
+          "forbid": "todo.remove_item"
+        },
+        {
+          "when": "Open the page",
+          "then": "The chores show with their ticked state",
+          "call": "todo.get_items",
+          "target": "todo.chores"
+        }
+      ],
+      "preview": {
+        "state": {
+          "items": [
+            {
+              "text": "Dishes (2 points)",
+              "done": true
+            },
+            {
+              "text": "Feed the dog (1 point)",
+              "done": true
+            },
+            {
+              "text": "Tidy bedroom (2 points)",
+              "done": false
+            },
+            {
+              "text": "Take out the recycling (3 points)",
+              "done": false
+            },
+            {
+              "text": "Set the table (1 point)",
+              "done": false
+            }
+          ],
+          "sam": 14,
+          "riley": 9,
+          "jordan": 11
+        },
+        "cards": [
+          {
+            "title": "Chores today",
+            "widgets": [
+              {
+                "type": "checklist",
+                "bind": "items",
+                "toggle_action": {
+                  "call": "todo.update_item",
+                  "target": "todo.chores",
+                  "data": {
+                    "item": "$item",
+                    "status": "completed"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "title": "Points this week",
+            "widgets": [
+              {
+                "type": "bars",
+                "sort": "desc",
+                "items": [
+                  {
+                    "label": "Sam",
+                    "value": "$sam",
+                    "max": 20,
+                    "unit": "pts"
+                  },
+                  {
+                    "label": "Jordan",
+                    "value": "$jordan",
+                    "max": 20,
+                    "unit": "pts"
+                  },
+                  {
+                    "label": "Riley",
+                    "value": "$riley",
+                    "max": 20,
+                    "unit": "pts"
+                  }
+                ]
+              },
+              {
+                "type": "rows",
+                "items": [
+                  {
+                    "icon": "star",
+                    "name": "Give Sam a point",
+                    "state": "{sam}",
+                    "action": {
+                      "call": "counter.increment",
+                      "target": "counter.sam_points",
+                      "do": [
+                        {
+                          "add": "sam",
+                          "by": 1,
+                          "max": 20
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "icon": "star",
+                    "name": "Give Riley a point",
+                    "state": "{riley}",
+                    "action": {
+                      "call": "counter.increment",
+                      "target": "counter.riley_points",
+                      "do": [
+                        {
+                          "add": "riley",
+                          "by": 1,
+                          "max": 20
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "icon": "star",
+                    "name": "Give Jordan a point",
+                    "state": "{jordan}",
+                    "action": {
+                      "call": "counter.increment",
+                      "target": "counter.jordan_points",
+                      "do": [
+                        {
+                          "add": "jordan",
+                          "by": 1,
+                          "max": 20
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Reset Sunday and name the winner",
+          "prompt": "On Sunday evening tell my phone who has the most points, then start everyone back at zero.",
+          "reply": "Added an automation the app owns, <code>automation.chores_weekly_winner</code>, which runs Sunday at 19:00 whether or not the page is open. It sends the leader's name to <code>notify.alex_phone</code> and then calls <code>counter.reset</code> on each counter. The reset is the only way a total ever goes down.",
+          "access": {
+            "reads": [
+              "todo.chores",
+              "notify.alex_phone"
+            ],
+            "calls": [
+              "counter.increment",
+              "counter.reset",
+              "todo.update_item",
+              "notify.send_message",
+              "todo.get_items"
+            ],
+            "owns": [
+              "counter.sam_points",
+              "counter.riley_points",
+              "counter.jordan_points",
+              "automation.chores_weekly_winner"
+            ]
+          },
+          "checks": [
+            {
+              "when": "Sunday 19:00 with Sam on 14, Jordan on 11, Riley on 9",
+              "then": "Your phone gets a message naming Sam and 14 points",
+              "call": "notify.send_message",
+              "target": "notify.alex_phone"
+            },
+            {
+              "when": "Sunday 19:00",
+              "then": "All three counters go back to 0",
+              "call": "counter.reset",
+              "target": "counter.sam_points"
+            },
+            {
+              "when": "Sunday 19:00 with a tie for first",
+              "then": "The message names both children"
+            },
+            {
+              "when": "Press Give Jordan a point",
+              "then": "Jordan goes from 11 to 12",
+              "call": "counter.increment",
+              "target": "counter.jordan_points"
+            },
+            {
+              "when": "Tick Dishes",
+              "then": "The item is marked done",
+              "call": "todo.update_item",
+              "target": "todo.chores"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never sets a total by hand",
+              "forbid": "counter.set_value"
+            },
+            {
+              "when": "Open the page",
+              "then": "The chores show with their ticked state",
+              "call": "todo.get_items",
+              "target": "todo.chores"
+            }
+          ],
+          "preview": {
+            "state": {
+              "items": [
+                {
+                  "text": "Dishes (2 points)",
+                  "done": true
+                },
+                {
+                  "text": "Feed the dog (1 point)",
+                  "done": true
+                },
+                {
+                  "text": "Tidy bedroom (2 points)",
+                  "done": false
+                },
+                {
+                  "text": "Take out the recycling (3 points)",
+                  "done": false
+                },
+                {
+                  "text": "Set the table (1 point)",
+                  "done": false
+                }
+              ],
+              "sam": 14,
+              "riley": 9,
+              "jordan": 11
+            },
+            "cards": [
+              {
+                "title": "Chores today",
+                "widgets": [
+                  {
+                    "type": "checklist",
+                    "bind": "items",
+                    "toggle_action": {
+                      "call": "todo.update_item",
+                      "target": "todo.chores",
+                      "data": {
+                        "item": "$item",
+                        "status": "completed"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "title": "Points this week",
+                "widgets": [
+                  {
+                    "type": "bars",
+                    "sort": "desc",
+                    "items": [
+                      {
+                        "label": "Sam",
+                        "value": "$sam",
+                        "max": 20,
+                        "unit": "pts"
+                      },
+                      {
+                        "label": "Jordan",
+                        "value": "$jordan",
+                        "max": 20,
+                        "unit": "pts"
+                      },
+                      {
+                        "label": "Riley",
+                        "value": "$riley",
+                        "max": 20,
+                        "unit": "pts"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "rows",
+                    "items": [
+                      {
+                        "icon": "star",
+                        "name": "Give Sam a point",
+                        "state": "{sam}",
+                        "action": {
+                          "call": "counter.increment",
+                          "target": "counter.sam_points",
+                          "do": [
+                            {
+                              "add": "sam",
+                              "by": 1,
+                              "max": 20
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "icon": "star",
+                        "name": "Give Riley a point",
+                        "state": "{riley}",
+                        "action": {
+                          "call": "counter.increment",
+                          "target": "counter.riley_points",
+                          "do": [
+                            {
+                              "add": "riley",
+                              "by": 1,
+                              "max": 20
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "icon": "star",
+                        "name": "Give Jordan a point",
+                        "state": "{jordan}",
+                        "action": {
+                          "call": "counter.increment",
+                          "target": "counter.jordan_points",
+                          "do": [
+                            {
+                              "add": "jordan",
+                              "by": 1,
+                              "max": 20
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "widgets": [
+                  {
+                    "type": "notice",
+                    "tone": "info",
+                    "text": "Every Sunday at 19:00 your phone is told who leads, then the points reset."
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Send the winner now",
+                        "icon": "send",
+                        "action": {
+                          "call": "notify.send_message",
+                          "target": "notify.alex_phone",
+                          "data": {
+                            "message": "Sam leads with 14 points"
+                          }
+                        }
+                      },
+                      {
+                        "label": "Reset Sam",
+                        "icon": "swap",
+                        "style": "danger",
+                        "action": {
+                          "call": "counter.reset",
+                          "target": "counter.sam_points",
+                          "do": [
+                            {
+                              "set": "sam",
+                              "to": 0
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "allowance-tracker",
+      "name": "Allowance tracker",
+      "icon": "coin",
+      "blurb": "Weekly pocket money for Sam and Riley, with balances and a running history.",
+      "chip": "Allowance tracker",
+      "outcome": "build",
+      "prompt": "Track pocket money for Sam and Riley. $5 each every Saturday morning, and I want to take money off when they spend it.",
+      "reply": "Built a balance for each child and one for the weekly amount, all <code>input_number</code> helpers the app owns, plus <code>automation.allowance_payday</code>, which adds the weekly amount on Saturday at 08:00 even with the page closed. Paying and spending both call <code>input_number.set_value</code>, and a balance cannot go under 0. It reads no other device.",
+      "access": {
+        "calls": [
+          "input_number.set_value"
+        ],
+        "owns": [
+          "input_number.sam_balance",
+          "input_number.riley_balance",
+          "input_number.weekly_allowance",
+          "automation.allowance_payday"
+        ]
+      },
+      "checks": [
+        {
+          "when": "Press Pay Sam $5 with Sam on $18.50",
+          "then": "Sam's balance reads $23.50",
+          "call": "input_number.set_value",
+          "target": "input_number.sam_balance"
+        },
+        {
+          "when": "Press Riley spends $1 with Riley on $12.00",
+          "then": "Riley's balance reads $11.00",
+          "call": "input_number.set_value",
+          "target": "input_number.riley_balance"
+        },
+        {
+          "when": "Riley is on $0.50 and spends $1",
+          "then": "The balance stops at $0.00 and never shows a negative"
+        },
+        {
+          "when": "Saturday 08:00 with the page closed",
+          "then": "Both balances rise by the weekly amount of $5"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never touches a light, lock or other device",
+          "forbid": "homeassistant.turn_off"
+        }
+      ],
+      "preview": {
+        "state": {
+          "sam": 18.5,
+          "riley": 12
+        },
+        "cards": [
+          {
+            "title": "Balances",
+            "widgets": [
+              {
+                "type": "stats",
+                "items": [
+                  {
+                    "label": "Sam",
+                    "value": "{sam|fixed2}",
+                    "unit": "$"
+                  },
+                  {
+                    "label": "Riley",
+                    "value": "{riley|fixed2}",
+                    "unit": "$"
+                  }
+                ]
+              },
+              {
+                "type": "chart",
+                "kind": "line",
+                "labels": [
+                  "Wk 1",
+                  "Wk 2",
+                  "Wk 3",
+                  "Wk 4",
+                  "Wk 5",
+                  "Wk 6"
+                ],
+                "values": [
+                  4,
+                  9,
+                  7,
+                  12,
+                  15,
+                  18.5
+                ],
+                "unit": "$",
+                "now": 5
+              }
+            ]
+          },
+          {
+            "title": "Pocket money",
+            "widgets": [
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Pay Sam $5",
+                    "icon": "coin",
+                    "style": "primary",
+                    "action": {
+                      "call": "input_number.set_value",
+                      "target": "input_number.sam_balance",
+                      "data": {
+                        "value": "=sam + 5"
+                      },
+                      "do": [
+                        {
+                          "add": "sam",
+                          "by": 5,
+                          "max": 100
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Pay Riley $5",
+                    "icon": "coin",
+                    "style": "primary",
+                    "action": {
+                      "call": "input_number.set_value",
+                      "target": "input_number.riley_balance",
+                      "data": {
+                        "value": "=riley + 5"
+                      },
+                      "do": [
+                        {
+                          "add": "riley",
+                          "by": 5,
+                          "max": 100
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Sam spends $1",
+                    "icon": "cart",
+                    "action": {
+                      "call": "input_number.set_value",
+                      "target": "input_number.sam_balance",
+                      "data": {
+                        "value": "=sam - 1"
+                      },
+                      "do": [
+                        {
+                          "add": "sam",
+                          "by": -1,
+                          "min": 0
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Riley spends $1",
+                    "icon": "cart",
+                    "action": {
+                      "call": "input_number.set_value",
+                      "target": "input_number.riley_balance",
+                      "data": {
+                        "value": "=riley - 1"
+                      },
+                      "do": [
+                        {
+                          "add": "riley",
+                          "by": -1,
+                          "min": 0
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": "Pocket money of $5 each is paid on Saturday at 08:00."
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Add savings goals",
+          "prompt": "Let each child have a savings goal and show how close they are.",
+          "reply": "Added a ring for each child showing the balance against a goal: Sam's bike lights at $60 and Riley's art set at $25. The goals are stored with the app, so the access is unchanged apart from that storage.",
+          "access": {
+            "calls": [
+              "input_number.set_value"
+            ],
+            "owns": [
+              "input_number.sam_balance",
+              "input_number.riley_balance",
+              "input_number.weekly_allowance",
+              "automation.allowance_payday"
+            ],
+            "stores": [
+              {
+                "what": "savings goals",
+                "scope": "shared"
+              }
+            ]
+          },
+          "checks": [
+            {
+              "when": "Open the app with Sam on $18.50",
+              "then": "Sam's ring is a third full and says of $60"
+            },
+            {
+              "when": "Press Pay Sam $5",
+              "then": "Sam's balance and ring both rise",
+              "call": "input_number.set_value",
+              "target": "input_number.sam_balance"
+            },
+            {
+              "when": "Riley reaches $25",
+              "then": "Her ring is full",
+              "call": "input_number.set_value",
+              "target": "input_number.riley_balance"
+            },
+            {
+              "when": "Any time",
+              "then": "A goal never changes a balance on its own",
+              "forbid": "input_number.increment"
+            }
+          ],
+          "preview": {
+            "state": {
+              "sam": 18.5,
+              "riley": 12
+            },
+            "cards": [
+              {
+                "title": "Balances",
+                "widgets": [
+                  {
+                    "type": "stats",
+                    "items": [
+                      {
+                        "label": "Sam",
+                        "value": "{sam|fixed2}",
+                        "unit": "$"
+                      },
+                      {
+                        "label": "Riley",
+                        "value": "{riley|fixed2}",
+                        "unit": "$"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "chart",
+                    "kind": "line",
+                    "labels": [
+                      "Wk 1",
+                      "Wk 2",
+                      "Wk 3",
+                      "Wk 4",
+                      "Wk 5",
+                      "Wk 6"
+                    ],
+                    "values": [
+                      4,
+                      9,
+                      7,
+                      12,
+                      15,
+                      18.5
+                    ],
+                    "unit": "$",
+                    "now": 5
+                  }
+                ]
+              },
+              {
+                "title": "Saving for",
+                "widgets": [
+                  {
+                    "type": "rings",
+                    "items": [
+                      {
+                        "label": "Sam: bike lights",
+                        "value": "$sam",
+                        "max": 60,
+                        "unit": "$",
+                        "sub": "of $60",
+                        "tone": "ok"
+                      },
+                      {
+                        "label": "Riley: art set",
+                        "value": "$riley",
+                        "max": 25,
+                        "unit": "$",
+                        "sub": "of $25",
+                        "tone": "info"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "title": "Pocket money",
+                "widgets": [
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Pay Sam $5",
+                        "icon": "coin",
+                        "style": "primary",
+                        "action": {
+                          "call": "input_number.set_value",
+                          "target": "input_number.sam_balance",
+                          "data": {
+                            "value": "=sam + 5"
+                          },
+                          "do": [
+                            {
+                              "add": "sam",
+                              "by": 5,
+                              "max": 100
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Pay Riley $5",
+                        "icon": "coin",
+                        "style": "primary",
+                        "action": {
+                          "call": "input_number.set_value",
+                          "target": "input_number.riley_balance",
+                          "data": {
+                            "value": "=riley + 5"
+                          },
+                          "do": [
+                            {
+                              "add": "riley",
+                              "by": 5,
+                              "max": 100
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Sam spends $1",
+                        "icon": "cart",
+                        "action": {
+                          "call": "input_number.set_value",
+                          "target": "input_number.sam_balance",
+                          "data": {
+                            "value": "=sam - 1"
+                          },
+                          "do": [
+                            {
+                              "add": "sam",
+                              "by": -1,
+                              "min": 0
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Riley spends $1",
+                        "icon": "cart",
+                        "action": {
+                          "call": "input_number.set_value",
+                          "target": "input_number.riley_balance",
+                          "data": {
+                            "value": "=riley - 1"
+                          },
+                          "do": [
+                            {
+                              "add": "riley",
+                              "by": -1,
+                              "min": 0
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "Pocket money of $5 each is paid on Saturday at 08:00."
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "screens-off-bedtime",
+      "name": "Screens off at bedtime",
+      "icon": "moon",
+      "blurb": "The kids' TVs and games console switch off at bedtime, and the time can be changed here.",
+      "chip": "Screens off at bedtime",
+      "outcome": "build",
+      "prompt": "Turn off the kids' TV, the playroom TV and the games console plug at 20:30 on school nights. I want to be able to move the time.",
+      "reply": "Reads <code>media_player.kids_tv</code>, <code>media_player.playroom_tv</code> and <code>switch.games_console</code>, plus two screen time sensors for the rings. The bedtime is <code>input_datetime.screens_off</code> and <code>automation.screens_off_at_bedtime</code> does the switching at that time, both owned by the app so it works with the page closed. It only ever turns things off: no <code>turn_on</code> is granted.",
+      "access": {
+        "reads": [
+          "media_player.kids_tv",
+          "media_player.playroom_tv",
+          "switch.games_console",
+          "sensor.kids_tv_screen_time",
+          "sensor.console_screen_time"
+        ],
+        "calls": [
+          "media_player.turn_off",
+          "switch.turn_off",
+          "input_datetime.set_datetime"
+        ],
+        "owns": [
+          "input_datetime.screens_off",
+          "automation.screens_off_at_bedtime"
+        ]
+      },
+      "checks": [
+        {
+          "when": "20:30 on a school night with the kids' TV on",
+          "then": "The TV is turned off",
+          "call": "media_player.turn_off",
+          "target": "media_player.kids_tv"
+        },
+        {
+          "when": "20:30 with the games console plug on",
+          "then": "The plug is turned off",
+          "call": "switch.turn_off",
+          "target": "switch.games_console"
+        },
+        {
+          "when": "Set screens off to 20:45",
+          "then": "The automation fires at 20:45 instead",
+          "call": "input_datetime.set_datetime",
+          "target": "input_datetime.screens_off"
+        },
+        {
+          "when": "Friday and Saturday evenings",
+          "then": "Nothing is switched off, because they are not school nights"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never switches a screen on",
+          "forbid": "media_player.turn_on"
+        }
+      ],
+      "preview": {
+        "state": {
+          "tv": true,
+          "ptv": false,
+          "console": true,
+          "bed": 90
+        },
+        "cards": [
+          {
+            "title": "Screens",
+            "widgets": [
+              {
+                "type": "rows",
+                "items": [
+                  {
+                    "icon": "tv",
+                    "name": "Kids' TV",
+                    "sub": "Living room",
+                    "toggle": "$tv",
+                    "action": {
+                      "call": "media_player.turn_off",
+                      "target": "media_player.kids_tv",
+                      "do": [
+                        {
+                          "set": "tv",
+                          "to": false
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "icon": "tv",
+                    "name": "Playroom TV",
+                    "toggle": "$ptv",
+                    "action": {
+                      "call": "media_player.turn_off",
+                      "target": "media_player.playroom_tv",
+                      "do": [
+                        {
+                          "set": "ptv",
+                          "to": false
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "icon": "gamepad",
+                    "name": "Games console",
+                    "sub": "Playroom plug",
+                    "toggle": "$console",
+                    "action": {
+                      "call": "switch.turn_off",
+                      "target": "switch.games_console",
+                      "do": [
+                        {
+                          "set": "console",
+                          "to": false
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "rings",
+                "items": [
+                  {
+                    "label": "TV today",
+                    "value": 95,
+                    "max": 120,
+                    "unit": "min",
+                    "tone": "warn",
+                    "sub": "Limit 2 h"
+                  },
+                  {
+                    "label": "Console today",
+                    "value": 40,
+                    "max": 120,
+                    "unit": "min",
+                    "tone": "ok",
+                    "sub": "Limit 2 h"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Bedtime",
+            "widgets": [
+              {
+                "type": "stepper",
+                "label": "Screens off at (minutes past 19:00)",
+                "bind": "bed",
+                "step": 15,
+                "min": 0,
+                "max": 120,
+                "unit": "min",
+                "action": {
+                  "call": "input_datetime.set_datetime",
+                  "target": "input_datetime.screens_off",
+                  "data": {
+                    "time": "$bed"
+                  }
+                }
+              },
+              {
+                "type": "text",
+                "text": "Everything above switches off at 20:30 on school nights, even with the page closed."
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Add a 30 minute extension",
+          "prompt": "Let me give them 30 more minutes on a special night without changing the time.",
+          "reply": "Added a timer the app owns, <code>timer.screens_extension</code>. Starting it for 30 minutes holds off tonight's switch-off; when it ends the automation turns everything off as before. Cancelling it brings bedtime back at once. Nothing else changed in what the app can reach.",
+          "access": {
+            "reads": [
+              "media_player.kids_tv",
+              "media_player.playroom_tv",
+              "switch.games_console",
+              "sensor.kids_tv_screen_time",
+              "sensor.console_screen_time"
+            ],
+            "calls": [
+              "media_player.turn_off",
+              "switch.turn_off",
+              "input_datetime.set_datetime",
+              "timer.start",
+              "timer.cancel"
+            ],
+            "owns": [
+              "input_datetime.screens_off",
+              "automation.screens_off_at_bedtime",
+              "timer.screens_extension"
+            ]
+          },
+          "checks": [
+            {
+              "when": "Start the 30 minute extension at 20:20",
+              "then": "The 20:30 switch-off waits until 20:50",
+              "call": "timer.start",
+              "target": "timer.screens_extension"
+            },
+            {
+              "when": "The extension ends",
+              "then": "The TVs and console are turned off",
+              "call": "media_player.turn_off",
+              "target": "media_player.kids_tv"
+            },
+            {
+              "when": "Cancel the extension at 20:40",
+              "then": "Screens are switched off straight away",
+              "call": "timer.cancel",
+              "target": "timer.screens_extension"
+            },
+            {
+              "when": "Set bedtime to 20:45",
+              "then": "The time is saved",
+              "call": "input_datetime.set_datetime",
+              "target": "input_datetime.screens_off"
+            },
+            {
+              "when": "Switch the console off from the page",
+              "then": "The plug turns off",
+              "call": "switch.turn_off",
+              "target": "switch.games_console"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never switches a screen on",
+              "forbid": "switch.turn_on"
+            }
+          ],
+          "preview": {
+            "state": {
+              "tv": true,
+              "ptv": false,
+              "console": true,
+              "bed": 90,
+              "ext": 0
+            },
+            "cards": [
+              {
+                "title": "Screens",
+                "widgets": [
+                  {
+                    "type": "rows",
+                    "items": [
+                      {
+                        "icon": "tv",
+                        "name": "Kids' TV",
+                        "sub": "Living room",
+                        "toggle": "$tv",
+                        "action": {
+                          "call": "media_player.turn_off",
+                          "target": "media_player.kids_tv",
+                          "do": [
+                            {
+                              "set": "tv",
+                              "to": false
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "icon": "tv",
+                        "name": "Playroom TV",
+                        "toggle": "$ptv",
+                        "action": {
+                          "call": "media_player.turn_off",
+                          "target": "media_player.playroom_tv",
+                          "do": [
+                            {
+                              "set": "ptv",
+                              "to": false
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "icon": "gamepad",
+                        "name": "Games console",
+                        "sub": "Playroom plug",
+                        "toggle": "$console",
+                        "action": {
+                          "call": "switch.turn_off",
+                          "target": "switch.games_console",
+                          "do": [
+                            {
+                              "set": "console",
+                              "to": false
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "rings",
+                    "items": [
+                      {
+                        "label": "TV today",
+                        "value": 95,
+                        "max": 120,
+                        "unit": "min",
+                        "tone": "warn",
+                        "sub": "Limit 2 h"
+                      },
+                      {
+                        "label": "Console today",
+                        "value": 40,
+                        "max": 120,
+                        "unit": "min",
+                        "tone": "ok",
+                        "sub": "Limit 2 h"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "title": "Bedtime",
+                "widgets": [
+                  {
+                    "type": "stepper",
+                    "label": "Screens off at (minutes past 19:00)",
+                    "bind": "bed",
+                    "step": 15,
+                    "min": 0,
+                    "max": 120,
+                    "unit": "min",
+                    "action": {
+                      "call": "input_datetime.set_datetime",
+                      "target": "input_datetime.screens_off",
+                      "data": {
+                        "time": "$bed"
+                      }
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": "Everything above switches off at 20:30 on school nights, even with the page closed."
+                  }
+                ]
+              },
+              {
+                "title": "Extension",
+                "widgets": [
+                  {
+                    "type": "timer",
+                    "label": "Extra time",
+                    "bind": "ext",
+                    "seconds": 1800,
+                    "start": {
+                      "call": "timer.start",
+                      "target": "timer.screens_extension",
+                      "data": {
+                        "duration": "00:30:00"
+                      }
+                    },
+                    "cancel": {
+                      "call": "timer.cancel",
+                      "target": "timer.screens_extension"
+                    }
+                  }
+                ]
+              }
+            ],
+            "tick": {
+              "ext": -1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-morning",
+      "name": "School morning checklist",
+      "icon": "school",
+      "blurb": "A checklist that starts fresh each school day, with a countdown to the bus.",
+      "chip": "School morning checklist",
+      "outcome": "build",
+      "prompt": "A morning checklist for the kids: get dressed, breakfast, teeth, bag, shoes. It should start fresh every school day, and a countdown to when we leave would help.",
+      "reply": "Reads <code>todo.school_morning</code>, so you can edit the steps in the companion app. <code>automation.school_checklist_reset</code>, which the app owns, marks every item not done at 05:30 on school days, so it is ready without anyone opening the page. The countdown is <code>timer.leave_house</code>, also owned, set to 25 minutes. Ticking calls <code>todo.update_item</code>. It reads the steps with <code>todo.get_items</code>. It also reads <code>calendar.school</code> with <code>calendar.get_events</code> to show the bus time, assembly and kit days on a timeline.",
+      "access": {
+        "reads": [
+          "todo.school_morning",
+          "calendar.school"
+        ],
+        "calls": [
+          "todo.update_item",
+          "timer.start",
+          "timer.cancel",
+          "todo.get_items",
+          "calendar.get_events"
+        ],
+        "owns": [
+          "timer.leave_house",
+          "automation.school_checklist_reset"
+        ]
+      },
+      "checks": [
+        {
+          "when": "Tick Brush teeth",
+          "then": "The item shows done and stays done after a reload",
+          "call": "todo.update_item",
+          "target": "todo.school_morning"
+        },
+        {
+          "when": "Monday 05:30 after a fully ticked Friday",
+          "then": "Every item is back to not done"
+        },
+        {
+          "when": "Press Start the clock",
+          "then": "The ring counts down from 25:00",
+          "call": "timer.start",
+          "target": "timer.leave_house"
+        },
+        {
+          "when": "Press Stop",
+          "then": "The countdown ends and the ring empties",
+          "call": "timer.cancel",
+          "target": "timer.leave_house"
+        },
+        {
+          "when": "Saturday 05:30",
+          "then": "The list is not reset, because it is not a school day"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never adds or removes list items",
+          "forbid": "todo.remove_item"
+        },
+        {
+          "when": "Open the page",
+          "then": "The steps show with their ticked state",
+          "call": "todo.get_items",
+          "target": "todo.school_morning"
+        },
+        {
+          "when": "Open the page",
+          "then": "Today's school events show on the timeline",
+          "call": "calendar.get_events",
+          "target": "calendar.school"
+        }
+      ],
+      "preview": {
+        "state": {
+          "left": 1500,
+          "items": [
+            {
+              "text": "Get dressed",
+              "done": true
+            },
+            {
+              "text": "Breakfast",
+              "done": true
+            },
+            {
+              "text": "Brush teeth",
+              "done": false
+            },
+            {
+              "text": "Pack the school bag",
+              "done": false
+            },
+            {
+              "text": "Shoes and coat",
+              "done": false
+            }
+          ]
+        },
+        "tick": {
+          "left": -1
+        },
+        "cards": [
+          {
+            "title": "Getting ready",
+            "widgets": [
+              {
+                "type": "rings",
+                "items": [
+                  {
+                    "label": "Bus in",
+                    "value": "=left / 60",
+                    "max": 25,
+                    "unit": "min",
+                    "sub": "{left|mmss} left",
+                    "tone": "info"
+                  }
+                ]
+              },
+              {
+                "type": "checklist",
+                "bind": "items",
+                "toggle_action": {
+                  "call": "todo.update_item",
+                  "target": "todo.school_morning",
+                  "data": {
+                    "item": "$item",
+                    "status": "completed"
+                  }
+                }
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Start the clock",
+                    "icon": "timer",
+                    "style": "primary",
+                    "action": {
+                      "call": "timer.start",
+                      "target": "timer.leave_house",
+                      "data": {
+                        "duration": "00:25:00"
+                      },
+                      "do": [
+                        {
+                          "set": "left",
+                          "to": 1500
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Stop",
+                    "icon": "power",
+                    "action": {
+                      "call": "timer.cancel",
+                      "target": "timer.leave_house",
+                      "do": [
+                        {
+                          "set": "left",
+                          "to": 0
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Today at school",
+            "widgets": [
+              {
+                "type": "calendar",
+                "view": "day",
+                "now": "07:20",
+                "calendars": [
+                  {
+                    "id": "school",
+                    "label": "School",
+                    "color": "aqua",
+                    "icon": "school"
+                  }
+                ],
+                "events": [
+                  {
+                    "title": "Bus leaves",
+                    "calendar": "school",
+                    "start": "08:05",
+                    "end": "08:20",
+                    "sub": "Be at the stop by 08:00"
+                  },
+                  {
+                    "title": "Assembly",
+                    "calendar": "school",
+                    "start": "08:50",
+                    "end": "09:15"
+                  },
+                  {
+                    "title": "PE kit day",
+                    "calendar": "school",
+                    "all_day": true,
+                    "sub": "Trainers in the bag"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Nudge me if it is not done",
+          "prompt": "If it is 07:40 and things are still not ticked, tell my phone.",
+          "reply": "Added <code>automation.school_nudge</code>, owned by the app. On school days at 07:40 it looks at the list and, if any item is open, sends one message to <code>notify.alex_phone</code>. It sends nothing when everything is done.",
+          "access": {
+            "reads": [
+              "todo.school_morning",
+              "notify.alex_phone",
+              "calendar.school"
+            ],
+            "calls": [
+              "todo.update_item",
+              "timer.start",
+              "timer.cancel",
+              "notify.send_message",
+              "todo.get_items",
+              "calendar.get_events"
+            ],
+            "owns": [
+              "timer.leave_house",
+              "automation.school_checklist_reset",
+              "automation.school_nudge"
+            ]
+          },
+          "checks": [
+            {
+              "when": "07:40 on a school day with Shoes and coat unticked",
+              "then": "Alex's phone gets one message naming it",
+              "call": "notify.send_message",
+              "target": "notify.alex_phone"
+            },
+            {
+              "when": "07:40 with everything ticked",
+              "then": "No message is sent"
+            },
+            {
+              "when": "Tick Pack the school bag",
+              "then": "The item is marked done",
+              "call": "todo.update_item",
+              "target": "todo.school_morning"
+            },
+            {
+              "when": "Press Start the clock",
+              "then": "The countdown starts at 25:00",
+              "call": "timer.start",
+              "target": "timer.leave_house"
+            },
+            {
+              "when": "Press Stop",
+              "then": "The countdown ends",
+              "call": "timer.cancel",
+              "target": "timer.leave_house"
+            },
+            {
+              "when": "Open the page",
+              "then": "The unfinished steps show",
+              "call": "todo.get_items",
+              "target": "todo.school_morning"
+            },
+            {
+              "when": "Open the page",
+              "then": "Today's school events show on the timeline",
+              "call": "calendar.get_events",
+              "target": "calendar.school"
+            }
+          ],
+          "preview": {
+            "state": {
+              "left": 1500,
+              "items": [
+                {
+                  "text": "Get dressed",
+                  "done": true
+                },
+                {
+                  "text": "Breakfast",
+                  "done": true
+                },
+                {
+                  "text": "Brush teeth",
+                  "done": false
+                },
+                {
+                  "text": "Pack the school bag",
+                  "done": false
+                },
+                {
+                  "text": "Shoes and coat",
+                  "done": false
+                }
+              ]
+            },
+            "tick": {
+              "left": -1
+            },
+            "cards": [
+              {
+                "title": "Getting ready",
+                "widgets": [
+                  {
+                    "type": "rings",
+                    "items": [
+                      {
+                        "label": "Bus in",
+                        "value": "=left / 60",
+                        "max": 25,
+                        "unit": "min",
+                        "sub": "{left|mmss} left",
+                        "tone": "info"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "checklist",
+                    "bind": "items",
+                    "toggle_action": {
+                      "call": "todo.update_item",
+                      "target": "todo.school_morning",
+                      "data": {
+                        "item": "$item",
+                        "status": "completed"
+                      }
+                    }
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Start the clock",
+                        "icon": "timer",
+                        "style": "primary",
+                        "action": {
+                          "call": "timer.start",
+                          "target": "timer.leave_house",
+                          "data": {
+                            "duration": "00:25:00"
+                          },
+                          "do": [
+                            {
+                              "set": "left",
+                              "to": 1500
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Stop",
+                        "icon": "power",
+                        "action": {
+                          "call": "timer.cancel",
+                          "target": "timer.leave_house",
+                          "do": [
+                            {
+                              "set": "left",
+                              "to": 0
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Test the nudge",
+                        "icon": "bell",
+                        "action": {
+                          "call": "notify.send_message",
+                          "target": "notify.alex_phone",
+                          "data": {
+                            "message": "Sam still has two items to do before the bus"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "At 07:40 on school days Alex's phone is told if anything is still unticked."
+                  }
+                ]
+              },
+              {
+                "title": "Today at school",
+                "widgets": [
+                  {
+                    "type": "calendar",
+                    "view": "day",
+                    "now": "07:20",
+                    "calendars": [
+                      {
+                        "id": "school",
+                        "label": "School",
+                        "color": "aqua",
+                        "icon": "school"
+                      }
+                    ],
+                    "events": [
+                      {
+                        "title": "Bus leaves",
+                        "calendar": "school",
+                        "start": "08:05",
+                        "end": "08:20",
+                        "sub": "Be at the stop by 08:00"
+                      },
+                      {
+                        "title": "Assembly",
+                        "calendar": "school",
+                        "start": "08:50",
+                        "end": "09:15"
+                      },
+                      {
+                        "title": "PE kit day",
+                        "calendar": "school",
+                        "all_day": true,
+                        "sub": "Trainers in the bag"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "homework-timer",
+      "name": "Homework timer",
+      "icon": "timer",
+      "blurb": "Twenty-five minute focus blocks with short breaks, and a count of sessions each day.",
+      "chip": "Homework timer",
+      "outcome": "build",
+      "prompt": "Homework timer: 25 minutes of work then a 5 minute break, count how many blocks they do, and make sure the desk light is bright while they work.",
+      "reply": "Built two timers the app owns, <code>timer.homework</code> for 25 minutes and <code>timer.homework_break</code> for 5, and <code>counter.homework_sessions</code> for today's count. <code>automation.homework_session_end</code> counts a block and starts the break when the focus timer ends, so it works with the page closed. Starting a block sets <code>light.study_desk</code> to full brightness; that is the only device it touches. Sessions per day are stored with the app for the weekly chart.",
+      "access": {
+        "reads": [
+          "light.study_desk"
+        ],
+        "calls": [
+          "timer.start",
+          "timer.cancel",
+          "counter.increment",
+          "light.turn_on"
+        ],
+        "owns": [
+          "timer.homework",
+          "timer.homework_break",
+          "counter.homework_sessions",
+          "automation.homework_session_end"
+        ],
+        "stores": [
+          {
+            "what": "sessions per day",
+            "scope": "shared"
+          }
+        ]
+      },
+      "checks": [
+        {
+          "when": "Press Start on Homework",
+          "then": "A 25:00 countdown begins",
+          "call": "timer.start",
+          "target": "timer.homework"
+        },
+        {
+          "when": "The focus timer reaches 00:00",
+          "then": "The count rises by 1 and the 5:00 break starts",
+          "call": "counter.increment",
+          "target": "counter.homework_sessions"
+        },
+        {
+          "when": "Press Start on Break",
+          "then": "A 5:00 countdown begins",
+          "call": "timer.start",
+          "target": "timer.homework_break"
+        },
+        {
+          "when": "Press Cancel during a block",
+          "then": "The countdown stops and the count does not rise",
+          "call": "timer.cancel",
+          "target": "timer.homework"
+        },
+        {
+          "when": "Press Desk light full",
+          "then": "The study desk light goes to 100%",
+          "call": "light.turn_on",
+          "target": "light.study_desk"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never turns the desk light off",
+          "forbid": "light.turn_off"
+        }
+      ],
+      "preview": {
+        "state": {
+          "focus": 1500,
+          "brk": 300,
+          "done": 2
+        },
+        "cards": [
+          {
+            "title": "Focus",
+            "widgets": [
+              {
+                "type": "timer",
+                "label": "Homework",
+                "bind": "focus",
+                "seconds": 1500,
+                "start": {
+                  "call": "timer.start",
+                  "target": "timer.homework",
+                  "data": {
+                    "duration": "00:25:00"
+                  }
+                },
+                "cancel": {
+                  "call": "timer.cancel",
+                  "target": "timer.homework"
+                },
+                "style": "bar"
+              },
+              {
+                "type": "timer",
+                "label": "Break",
+                "bind": "brk",
+                "seconds": 300,
+                "start": {
+                  "call": "timer.start",
+                  "target": "timer.homework_break",
+                  "data": {
+                    "duration": "00:05:00"
+                  }
+                },
+                "cancel": {
+                  "call": "timer.cancel",
+                  "target": "timer.homework_break"
+                },
+                "style": "bar"
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Desk light full",
+                    "icon": "bulb",
+                    "action": {
+                      "call": "light.turn_on",
+                      "target": "light.study_desk",
+                      "data": {
+                        "brightness_pct": 100
+                      }
+                    }
+                  },
+                  {
+                    "label": "Log a session",
+                    "icon": "check",
+                    "style": "primary",
+                    "action": {
+                      "call": "counter.increment",
+                      "target": "counter.homework_sessions",
+                      "do": [
+                        {
+                          "add": "done",
+                          "by": 1,
+                          "max": 8
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "This week",
+            "widgets": [
+              {
+                "type": "stats",
+                "items": [
+                  {
+                    "label": "Sessions today",
+                    "value": "{done}"
+                  },
+                  {
+                    "label": "Minutes today",
+                    "value": "{=done * 25}"
+                  }
+                ]
+              },
+              {
+                "type": "chart",
+                "kind": "bars",
+                "labels": [
+                  "Mon",
+                  "Tue",
+                  "Wed",
+                  "Thu",
+                  "Fri",
+                  "Sat",
+                  "Sun"
+                ],
+                "values": [
+                  3,
+                  2,
+                  4,
+                  1,
+                  3,
+                  0,
+                  0
+                ],
+                "unit": "sessions",
+                "now": 4
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Add a daily goal of four",
+          "prompt": "Set a goal of four blocks a day and show progress, and reset the count each morning.",
+          "reply": "Added a ring against a goal of four blocks. <code>counter.reset</code> is now called by a new automation the app owns, <code>automation.homework_new_day</code>, at 04:00 so each day starts at zero. The weekly chart keeps the totals it stored before the reset.",
+          "access": {
+            "reads": [
+              "light.study_desk"
+            ],
+            "calls": [
+              "timer.start",
+              "timer.cancel",
+              "counter.increment",
+              "light.turn_on",
+              "counter.reset"
+            ],
+            "owns": [
+              "timer.homework",
+              "timer.homework_break",
+              "counter.homework_sessions",
+              "automation.homework_session_end",
+              "automation.homework_new_day"
+            ],
+            "stores": [
+              {
+                "what": "sessions per day",
+                "scope": "shared"
+              }
+            ]
+          },
+          "checks": [
+            {
+              "when": "Two blocks done today",
+              "then": "The ring reads 2 of 4 and is half full"
+            },
+            {
+              "when": "04:00 the next day",
+              "then": "The count goes back to 0",
+              "call": "counter.reset",
+              "target": "counter.homework_sessions"
+            },
+            {
+              "when": "The fourth block ends",
+              "then": "The ring is full",
+              "call": "counter.increment",
+              "target": "counter.homework_sessions"
+            },
+            {
+              "when": "Press Start on Homework",
+              "then": "The countdown starts",
+              "call": "timer.start",
+              "target": "timer.homework"
+            },
+            {
+              "when": "Press Cancel",
+              "then": "The countdown stops",
+              "call": "timer.cancel",
+              "target": "timer.homework"
+            },
+            {
+              "when": "Press Desk light full",
+              "then": "The desk light goes to 100%",
+              "call": "light.turn_on",
+              "target": "light.study_desk"
+            }
+          ],
+          "preview": {
+            "state": {
+              "focus": 1500,
+              "brk": 300,
+              "done": 2
+            },
+            "cards": [
+              {
+                "title": "Focus",
+                "widgets": [
+                  {
+                    "type": "timer",
+                    "label": "Homework",
+                    "bind": "focus",
+                    "seconds": 1500,
+                    "start": {
+                      "call": "timer.start",
+                      "target": "timer.homework",
+                      "data": {
+                        "duration": "00:25:00"
+                      }
+                    },
+                    "cancel": {
+                      "call": "timer.cancel",
+                      "target": "timer.homework"
+                    },
+                    "style": "bar"
+                  },
+                  {
+                    "type": "timer",
+                    "label": "Break",
+                    "bind": "brk",
+                    "seconds": 300,
+                    "start": {
+                      "call": "timer.start",
+                      "target": "timer.homework_break",
+                      "data": {
+                        "duration": "00:05:00"
+                      }
+                    },
+                    "cancel": {
+                      "call": "timer.cancel",
+                      "target": "timer.homework_break"
+                    },
+                    "style": "bar"
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Desk light full",
+                        "icon": "bulb",
+                        "action": {
+                          "call": "light.turn_on",
+                          "target": "light.study_desk",
+                          "data": {
+                            "brightness_pct": 100
+                          }
+                        }
+                      },
+                      {
+                        "label": "Log a session",
+                        "icon": "check",
+                        "style": "primary",
+                        "action": {
+                          "call": "counter.increment",
+                          "target": "counter.homework_sessions",
+                          "do": [
+                            {
+                              "add": "done",
+                              "by": 1,
+                              "max": 8
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "title": "This week",
+                "widgets": [
+                  {
+                    "type": "rings",
+                    "items": [
+                      {
+                        "label": "Daily goal",
+                        "value": "$done",
+                        "max": 4,
+                        "unit": "of 4",
+                        "tone": "ok"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "stats",
+                    "items": [
+                      {
+                        "label": "Sessions today",
+                        "value": "{done}"
+                      },
+                      {
+                        "label": "Minutes today",
+                        "value": "{=done * 25}"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "chart",
+                    "kind": "bars",
+                    "labels": [
+                      "Mon",
+                      "Tue",
+                      "Wed",
+                      "Thu",
+                      "Fri",
+                      "Sat",
+                      "Sun"
+                    ],
+                    "values": [
+                      3,
+                      2,
+                      4,
+                      1,
+                      3,
+                      0,
+                      0
+                    ],
+                    "unit": "sessions",
+                    "now": 4
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "meal-planner",
+      "name": "Weekly meal planner",
+      "icon": "fork",
+      "blurb": "Plan dinners for the week and send what you need to the shopping list.",
+      "chip": "Weekly meal planner",
+      "outcome": "build",
+      "prompt": "Weekly meal planner",
+      "reply": "A seven day plan, shared by everyone who opens the app, with a meal on each of the next seven days, shown in a week calendar and a tally of what you cook most. Adding a meal to the list calls <code>todo.add_item</code> on <code>todo.shopping_list</code>; it never removes or ticks anything there. The plan itself is stored with the app, so no helper is needed.",
+      "access": {
+        "reads": [
+          "todo.shopping_list"
+        ],
+        "calls": [
+          "todo.add_item"
+        ],
+        "stores": [
+          {
+            "what": "weekly meal plan",
+            "scope": "shared"
+          }
+        ]
+      },
+      "checks": [
+        {
+          "when": "Type Veggie chilli and tap In 2 days",
+          "then": "In 2 days shows Veggie chilli for everyone using the app"
+        },
+        {
+          "when": "Plan a week of dinners",
+          "then": "The week view shows each dinner on its own day, and a day with no meal is left empty"
+        },
+        {
+          "when": "Press Add to shopping list with Veggie chilli typed",
+          "then": "It appears on the shopping list in the companion app",
+          "call": "todo.add_item",
+          "target": "todo.shopping_list"
+        },
+        {
+          "when": "Reload the page",
+          "then": "The plan is unchanged"
+        },
+        {
+          "when": "Tap Tonight with nothing typed",
+          "then": "Tonight is cleared"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never removes an item already on the shopping list",
+          "forbid": "todo.remove_item"
+        }
+      ],
+      "preview": {
+        "state": {
+          "meal": "",
+          "d0": "Pasta bake",
+          "d1": "Chicken and rice",
+          "d2": "Veggie chilli",
+          "d3": "Fish fingers and peas",
+          "d4": "Homemade pizza",
+          "d5": "Out for dinner",
+          "d6": "Roast chicken"
+        },
+        "cards": [
+          {
+            "title": "Plan for the week",
+            "widgets": [
+              {
+                "type": "form",
+                "fields": [
+                  {
+                    "label": "Meal to plan",
+                    "bind": "meal",
+                    "kind": "text"
+                  }
+                ],
+                "submit": {
+                  "label": "Add to shopping list",
+                  "action": {
+                    "call": "todo.add_item",
+                    "target": "todo.shopping_list",
+                    "data": {
+                      "item": "$meal"
+                    }
+                  }
+                }
+              },
+              {
+                "type": "text",
+                "text": "Type a meal, then tap a day to put it there."
+              },
+              {
+                "type": "rows",
+                "items": [
+                  {
+                    "icon": "fork",
+                    "name": "Tonight",
+                    "sub": "{d0}",
+                    "action": {
+                      "do": [
+                        {
+                          "set": "d0",
+                          "to": "$meal"
+                        }
+                      ],
+                      "toast": "Planned"
+                    }
+                  },
+                  {
+                    "icon": "fork",
+                    "name": "Tomorrow",
+                    "sub": "{d1}",
+                    "action": {
+                      "do": [
+                        {
+                          "set": "d1",
+                          "to": "$meal"
+                        }
+                      ],
+                      "toast": "Planned"
+                    }
+                  },
+                  {
+                    "icon": "fork",
+                    "name": "In 2 days",
+                    "sub": "{d2}",
+                    "action": {
+                      "do": [
+                        {
+                          "set": "d2",
+                          "to": "$meal"
+                        }
+                      ],
+                      "toast": "Planned"
+                    }
+                  },
+                  {
+                    "icon": "fork",
+                    "name": "In 3 days",
+                    "sub": "{d3}",
+                    "action": {
+                      "do": [
+                        {
+                          "set": "d3",
+                          "to": "$meal"
+                        }
+                      ],
+                      "toast": "Planned"
+                    }
+                  },
+                  {
+                    "icon": "fork",
+                    "name": "In 4 days",
+                    "sub": "{d4}",
+                    "action": {
+                      "do": [
+                        {
+                          "set": "d4",
+                          "to": "$meal"
+                        }
+                      ],
+                      "toast": "Planned"
+                    }
+                  },
+                  {
+                    "icon": "fork",
+                    "name": "In 5 days",
+                    "sub": "{d5}",
+                    "action": {
+                      "do": [
+                        {
+                          "set": "d5",
+                          "to": "$meal"
+                        }
+                      ],
+                      "toast": "Planned"
+                    }
+                  },
+                  {
+                    "icon": "fork",
+                    "name": "In 6 days",
+                    "sub": "{d6}",
+                    "action": {
+                      "do": [
+                        {
+                          "set": "d6",
+                          "to": "$meal"
+                        }
+                      ],
+                      "toast": "Planned"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "calendar",
+                "view": "week",
+                "calendars": [
+                  {
+                    "id": "dinner",
+                    "label": "Dinner",
+                    "color": "orange",
+                    "icon": "fork"
+                  }
+                ],
+                "events": [
+                  {
+                    "title": "{d0}",
+                    "calendar": "dinner",
+                    "day": 0,
+                    "all_day": true,
+                    "show": "$d0"
+                  },
+                  {
+                    "title": "{d1}",
+                    "calendar": "dinner",
+                    "day": 1,
+                    "all_day": true,
+                    "show": "$d1"
+                  },
+                  {
+                    "title": "{d2}",
+                    "calendar": "dinner",
+                    "day": 2,
+                    "all_day": true,
+                    "show": "$d2"
+                  },
+                  {
+                    "title": "{d3}",
+                    "calendar": "dinner",
+                    "day": 3,
+                    "all_day": true,
+                    "show": "$d3"
+                  },
+                  {
+                    "title": "{d4}",
+                    "calendar": "dinner",
+                    "day": 4,
+                    "all_day": true,
+                    "show": "$d4"
+                  },
+                  {
+                    "title": "{d5}",
+                    "calendar": "dinner",
+                    "day": 5,
+                    "all_day": true,
+                    "show": "$d5"
+                  },
+                  {
+                    "title": "{d6}",
+                    "calendar": "dinner",
+                    "day": 6,
+                    "all_day": true,
+                    "show": "$d6"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Most planned this month",
+            "widgets": [
+              {
+                "type": "bars",
+                "sort": "desc",
+                "items": [
+                  {
+                    "label": "Pasta",
+                    "value": 6,
+                    "max": 8
+                  },
+                  {
+                    "label": "Chicken",
+                    "value": 5,
+                    "max": 8
+                  },
+                  {
+                    "label": "Pizza",
+                    "value": 4,
+                    "max": 8
+                  },
+                  {
+                    "label": "Fish",
+                    "value": 3,
+                    "max": 8
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Tell me tonight's dinner at 16:00",
+          "prompt": "At 4pm each day send me a message with what is for dinner.",
+          "reply": "Added <code>automation.dinner_reminder</code>, owned by the app. At 16:00 it reads today's entry from the plan and sends it to <code>notify.alex_phone</code>. If a day has no meal it sends nothing.",
+          "access": {
+            "reads": [
+              "todo.shopping_list",
+              "notify.alex_phone"
+            ],
+            "calls": [
+              "todo.add_item",
+              "notify.send_message"
+            ],
+            "stores": [
+              {
+                "what": "weekly meal plan",
+                "scope": "shared"
+              }
+            ],
+            "owns": [
+              "automation.dinner_reminder"
+            ]
+          },
+          "checks": [
+            {
+              "when": "16:00 on a day planned as Veggie chilli",
+              "then": "Alex's phone gets a message saying Tonight: Veggie chilli",
+              "call": "notify.send_message",
+              "target": "notify.alex_phone"
+            },
+            {
+              "when": "16:00 on a day with no meal planned",
+              "then": "No message is sent"
+            },
+            {
+              "when": "Press Add to shopping list with Fish fingers typed",
+              "then": "The item is added",
+              "call": "todo.add_item",
+              "target": "todo.shopping_list"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never removes a shopping list item",
+              "forbid": "todo.remove_item"
+            }
+          ],
+          "preview": {
+            "state": {
+              "meal": "",
+              "d0": "Pasta bake",
+              "d1": "Chicken and rice",
+              "d2": "Veggie chilli",
+              "d3": "Fish fingers and peas",
+              "d4": "Homemade pizza",
+              "d5": "Out for dinner",
+              "d6": "Roast chicken"
+            },
+            "cards": [
+              {
+                "title": "Plan for the week",
+                "widgets": [
+                  {
+                    "type": "form",
+                    "fields": [
+                      {
+                        "label": "Meal to plan",
+                        "bind": "meal",
+                        "kind": "text"
+                      }
+                    ],
+                    "submit": {
+                      "label": "Add to shopping list",
+                      "action": {
+                        "call": "todo.add_item",
+                        "target": "todo.shopping_list",
+                        "data": {
+                          "item": "$meal"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": "Type a meal, then tap a day to put it there."
+                  },
+                  {
+                    "type": "rows",
+                    "items": [
+                      {
+                        "icon": "fork",
+                        "name": "Tonight",
+                        "sub": "{d0}",
+                        "action": {
+                          "do": [
+                            {
+                              "set": "d0",
+                              "to": "$meal"
+                            }
+                          ],
+                          "toast": "Planned"
+                        }
+                      },
+                      {
+                        "icon": "fork",
+                        "name": "Tomorrow",
+                        "sub": "{d1}",
+                        "action": {
+                          "do": [
+                            {
+                              "set": "d1",
+                              "to": "$meal"
+                            }
+                          ],
+                          "toast": "Planned"
+                        }
+                      },
+                      {
+                        "icon": "fork",
+                        "name": "In 2 days",
+                        "sub": "{d2}",
+                        "action": {
+                          "do": [
+                            {
+                              "set": "d2",
+                              "to": "$meal"
+                            }
+                          ],
+                          "toast": "Planned"
+                        }
+                      },
+                      {
+                        "icon": "fork",
+                        "name": "In 3 days",
+                        "sub": "{d3}",
+                        "action": {
+                          "do": [
+                            {
+                              "set": "d3",
+                              "to": "$meal"
+                            }
+                          ],
+                          "toast": "Planned"
+                        }
+                      },
+                      {
+                        "icon": "fork",
+                        "name": "In 4 days",
+                        "sub": "{d4}",
+                        "action": {
+                          "do": [
+                            {
+                              "set": "d4",
+                              "to": "$meal"
+                            }
+                          ],
+                          "toast": "Planned"
+                        }
+                      },
+                      {
+                        "icon": "fork",
+                        "name": "In 5 days",
+                        "sub": "{d5}",
+                        "action": {
+                          "do": [
+                            {
+                              "set": "d5",
+                              "to": "$meal"
+                            }
+                          ],
+                          "toast": "Planned"
+                        }
+                      },
+                      {
+                        "icon": "fork",
+                        "name": "In 6 days",
+                        "sub": "{d6}",
+                        "action": {
+                          "do": [
+                            {
+                              "set": "d6",
+                              "to": "$meal"
+                            }
+                          ],
+                          "toast": "Planned"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "calendar",
+                    "view": "week",
+                    "calendars": [
+                      {
+                        "id": "dinner",
+                        "label": "Dinner",
+                        "color": "orange",
+                        "icon": "fork"
+                      }
+                    ],
+                    "events": [
+                      {
+                        "title": "{d0}",
+                        "calendar": "dinner",
+                        "day": 0,
+                        "all_day": true,
+                        "show": "$d0"
+                      },
+                      {
+                        "title": "{d1}",
+                        "calendar": "dinner",
+                        "day": 1,
+                        "all_day": true,
+                        "show": "$d1"
+                      },
+                      {
+                        "title": "{d2}",
+                        "calendar": "dinner",
+                        "day": 2,
+                        "all_day": true,
+                        "show": "$d2"
+                      },
+                      {
+                        "title": "{d3}",
+                        "calendar": "dinner",
+                        "day": 3,
+                        "all_day": true,
+                        "show": "$d3"
+                      },
+                      {
+                        "title": "{d4}",
+                        "calendar": "dinner",
+                        "day": 4,
+                        "all_day": true,
+                        "show": "$d4"
+                      },
+                      {
+                        "title": "{d5}",
+                        "calendar": "dinner",
+                        "day": 5,
+                        "all_day": true,
+                        "show": "$d5"
+                      },
+                      {
+                        "title": "{d6}",
+                        "calendar": "dinner",
+                        "day": 6,
+                        "all_day": true,
+                        "show": "$d6"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "title": "Most planned this month",
+                "widgets": [
+                  {
+                    "type": "bars",
+                    "sort": "desc",
+                    "items": [
+                      {
+                        "label": "Pasta",
+                        "value": 6,
+                        "max": 8
+                      },
+                      {
+                        "label": "Chicken",
+                        "value": 5,
+                        "max": 8
+                      },
+                      {
+                        "label": "Pizza",
+                        "value": 4,
+                        "max": 8
+                      },
+                      {
+                        "label": "Fish",
+                        "value": 3,
+                        "max": 8
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "widgets": [
+                  {
+                    "type": "notice",
+                    "tone": "info",
+                    "text": "Every day at 16:00 Alex's phone gets tonight's dinner."
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Send tonight's dinner",
+                        "icon": "send",
+                        "action": {
+                          "call": "notify.send_message",
+                          "target": "notify.alex_phone",
+                          "data": {
+                            "message": "Tonight: Veggie chilli"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "family-messages",
+      "name": "Family message board",
+      "icon": "note",
+      "blurb": "Leave short notes for each other, with who is home shown above.",
+      "chip": "Family message board",
+      "outcome": "build",
+      "prompt": "A little message board the whole family can use from their phones, to say things like running late or dinner is ready. Show who's home too, so we know who will see it.",
+      "reply": "Reads every <code>person</code>, so a new family member appears without a rebuild, and shows who is home. Posting writes the latest note to <code>input_text.family_message</code>, which the app owns; other dashboards and automations can read that helper too. The last three notes are stored with the app. No notifications are sent unless you ask for them.",
+      "access": {
+        "reads": [
+          "person.*"
+        ],
+        "calls": [
+          "input_text.set_value"
+        ],
+        "owns": [
+          "input_text.family_message"
+        ],
+        "stores": [
+          {
+            "what": "recent messages",
+            "scope": "shared"
+          }
+        ]
+      },
+      "checks": [
+        {
+          "when": "Sam types Need a lift at 5 and presses Post",
+          "then": "It appears at the top for everyone within a few seconds",
+          "call": "input_text.set_value",
+          "target": "input_text.family_message"
+        },
+        {
+          "when": "Press the Running late button",
+          "then": "The note Running late is posted at once",
+          "call": "input_text.set_value",
+          "target": "input_text.family_message"
+        },
+        {
+          "when": "Post a fourth note",
+          "then": "The oldest of the three is dropped"
+        },
+        {
+          "when": "Riley leaves for school",
+          "then": "Her initial moves from Home to School"
+        },
+        {
+          "when": "Any time",
+          "then": "No phone gets a push message from this app",
+          "forbid": "notify.send_message"
+        }
+      ],
+      "preview": {
+        "state": {
+          "m1": "Back by 6, dinner at 6:30",
+          "m2": "Need a lift to football at 5",
+          "m3": "Bins go out tonight",
+          "draft": ""
+        },
+        "cards": [
+          {
+            "widgets": [
+              {
+                "type": "zones",
+                "items": [
+                  {
+                    "name": "Home",
+                    "icon": "home",
+                    "people": [
+                      "Alex",
+                      "Riley"
+                    ]
+                  },
+                  {
+                    "name": "School",
+                    "icon": "school",
+                    "people": [
+                      "Sam"
+                    ]
+                  },
+                  {
+                    "name": "Away",
+                    "icon": "map",
+                    "people": [
+                      "Jordan"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "rows",
+                "items": [
+                  {
+                    "icon": "note",
+                    "name": "{m1}",
+                    "sub": "Alex, 17:05"
+                  },
+                  {
+                    "icon": "note",
+                    "name": "{m2}",
+                    "sub": "Sam, 15:40"
+                  },
+                  {
+                    "icon": "note",
+                    "name": "{m3}",
+                    "sub": "Jordan, yesterday"
+                  }
+                ]
+              },
+              {
+                "type": "form",
+                "fields": [
+                  {
+                    "label": "Message",
+                    "bind": "draft",
+                    "kind": "text"
+                  }
+                ],
+                "submit": {
+                  "label": "Post",
+                  "action": {
+                    "call": "input_text.set_value",
+                    "target": "input_text.family_message",
+                    "data": {
+                      "value": "$draft"
+                    },
+                    "do": [
+                      {
+                        "set": "m3",
+                        "to": "$m2"
+                      },
+                      {
+                        "set": "m2",
+                        "to": "$m1"
+                      },
+                      {
+                        "set": "m1",
+                        "to": "$draft"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Running late",
+                    "icon": "clock",
+                    "action": {
+                      "call": "input_text.set_value",
+                      "target": "input_text.family_message",
+                      "data": {
+                        "value": "Running late"
+                      },
+                      "do": [
+                        {
+                          "set": "m3",
+                          "to": "$m2"
+                        },
+                        {
+                          "set": "m2",
+                          "to": "$m1"
+                        },
+                        {
+                          "set": "m1",
+                          "to": "Running late"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Dinner is ready",
+                    "icon": "fork",
+                    "action": {
+                      "call": "input_text.set_value",
+                      "target": "input_text.family_message",
+                      "data": {
+                        "value": "Dinner is ready"
+                      },
+                      "do": [
+                        {
+                          "set": "m3",
+                          "to": "$m2"
+                        },
+                        {
+                          "set": "m2",
+                          "to": "$m1"
+                        },
+                        {
+                          "set": "m1",
+                          "to": "Dinner is ready"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Send urgent notes to phones",
+          "prompt": "Add a button that also pushes the latest note to Alex's phone.",
+          "reply": "Added a Tell all phones button. It sends the latest note to <code>notify.alex_phone</code> with <code>notify.send_message</code>. Normal posts still stay on the board; only a press of that button sends a push.",
+          "access": {
+            "reads": [
+              "person.*",
+              "notify.alex_phone"
+            ],
+            "calls": [
+              "input_text.set_value",
+              "notify.send_message"
+            ],
+            "owns": [
+              "input_text.family_message"
+            ],
+            "stores": [
+              {
+                "what": "recent messages",
+                "scope": "shared"
+              }
+            ]
+          },
+          "checks": [
+            {
+              "when": "Press Tell all phones with the latest note Dinner is ready",
+              "then": "Alex's phone shows Dinner is ready",
+              "call": "notify.send_message",
+              "target": "notify.alex_phone"
+            },
+            {
+              "when": "Press Post",
+              "then": "The note is added to the board only",
+              "call": "input_text.set_value",
+              "target": "input_text.family_message"
+            },
+            {
+              "when": "Press Tell all phones with the board empty",
+              "then": "Nothing is sent"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never sends a push without a button press"
+            }
+          ],
+          "preview": {
+            "state": {
+              "m1": "Back by 6, dinner at 6:30",
+              "m2": "Need a lift to football at 5",
+              "m3": "Bins go out tonight",
+              "draft": ""
+            },
+            "cards": [
+              {
+                "widgets": [
+                  {
+                    "type": "zones",
+                    "items": [
+                      {
+                        "name": "Home",
+                        "icon": "home",
+                        "people": [
+                          "Alex",
+                          "Riley"
+                        ]
+                      },
+                      {
+                        "name": "School",
+                        "icon": "school",
+                        "people": [
+                          "Sam"
+                        ]
+                      },
+                      {
+                        "name": "Away",
+                        "icon": "map",
+                        "people": [
+                          "Jordan"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "rows",
+                    "items": [
+                      {
+                        "icon": "note",
+                        "name": "{m1}",
+                        "sub": "Alex, 17:05"
+                      },
+                      {
+                        "icon": "note",
+                        "name": "{m2}",
+                        "sub": "Sam, 15:40"
+                      },
+                      {
+                        "icon": "note",
+                        "name": "{m3}",
+                        "sub": "Jordan, yesterday"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "form",
+                    "fields": [
+                      {
+                        "label": "Message",
+                        "bind": "draft",
+                        "kind": "text"
+                      }
+                    ],
+                    "submit": {
+                      "label": "Post",
+                      "action": {
+                        "call": "input_text.set_value",
+                        "target": "input_text.family_message",
+                        "data": {
+                          "value": "$draft"
+                        },
+                        "do": [
+                          {
+                            "set": "m3",
+                            "to": "$m2"
+                          },
+                          {
+                            "set": "m2",
+                            "to": "$m1"
+                          },
+                          {
+                            "set": "m1",
+                            "to": "$draft"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Running late",
+                        "icon": "clock",
+                        "action": {
+                          "call": "input_text.set_value",
+                          "target": "input_text.family_message",
+                          "data": {
+                            "value": "Running late"
+                          },
+                          "do": [
+                            {
+                              "set": "m3",
+                              "to": "$m2"
+                            },
+                            {
+                              "set": "m2",
+                              "to": "$m1"
+                            },
+                            {
+                              "set": "m1",
+                              "to": "Running late"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Dinner is ready",
+                        "icon": "fork",
+                        "action": {
+                          "call": "input_text.set_value",
+                          "target": "input_text.family_message",
+                          "data": {
+                            "value": "Dinner is ready"
+                          },
+                          "do": [
+                            {
+                              "set": "m3",
+                              "to": "$m2"
+                            },
+                            {
+                              "set": "m2",
+                              "to": "$m1"
+                            },
+                            {
+                              "set": "m1",
+                              "to": "Dinner is ready"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Tell all phones",
+                        "icon": "bell",
+                        "style": "primary",
+                        "action": {
+                          "call": "notify.send_message",
+                          "target": "notify.alex_phone",
+                          "data": {
+                            "message": "$m1"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "birthdays",
+      "name": "Upcoming birthdays",
+      "icon": "gift",
+      "blurb": "Days left to each family birthday, and a reminder a week before.",
+      "chip": "Upcoming birthdays",
+      "outcome": "build",
+      "prompt": "I always forget birthdays. Count down to the next few from our birthdays calendar and remind my phone a week before each one so there is time to buy a card.",
+      "reply": "Reads <code>calendar.birthdays</code> and counts the days to each upcoming date. <code>automation.birthday_week_ahead</code> is owned by the app and runs every morning at 09:00 with the page closed: when a birthday is seven days away it sends one message to <code>notify.alex_phone</code>. It never writes to the calendar. It reads the upcoming dates with <code>calendar.get_events</code>.",
+      "access": {
+        "reads": [
+          "calendar.birthdays",
+          "notify.alex_phone"
+        ],
+        "calls": [
+          "notify.send_message",
+          "calendar.get_events"
+        ],
+        "owns": [
+          "automation.birthday_week_ahead"
+        ]
+      },
+      "checks": [
+        {
+          "when": "Riley's birthday is 7 days away at 09:00",
+          "then": "Alex's phone gets a message naming Riley",
+          "call": "notify.send_message",
+          "target": "notify.alex_phone"
+        },
+        {
+          "when": "Open the app",
+          "then": "The list shows the next birthdays with the days left, and the countdown shows all of them"
+        },
+        {
+          "when": "Riley's birthday is 8 days away",
+          "then": "No message is sent"
+        },
+        {
+          "when": "A birthday is added to the calendar",
+          "then": "It appears in the countdown after the next refresh"
+        },
+        {
+          "when": "Two birthdays fall on the same day",
+          "then": "One message names both"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never adds, edits or deletes a calendar event",
+          "forbid": "calendar.create_event"
+        },
+        {
+          "when": "Open the page",
+          "then": "The upcoming birthdays and days left show",
+          "call": "calendar.get_events",
+          "target": "calendar.birthdays"
+        }
+      ],
+      "preview": {
+        "state": {
+          "dates": [
+            {
+              "name": "Riley",
+              "date": "2026-11-14"
+            },
+            {
+              "name": "Grandma",
+              "date": "2026-12-03"
+            },
+            {
+              "name": "Sam",
+              "date": "2027-01-21"
+            },
+            {
+              "name": "Jordan",
+              "date": "2027-03-08"
+            }
+          ],
+          "gifts": [
+            {
+              "text": "Riley: paint set",
+              "done": false
+            },
+            {
+              "text": "Grandma: photo book",
+              "done": false
+            }
+          ]
+        },
+        "cards": [
+          {
+            "title": "Coming up",
+            "widgets": [
+              {
+                "type": "countdown",
+                "bind": "dates"
+              },
+              {
+                "type": "calendar",
+                "view": "list",
+                "calendars": [
+                  {
+                    "id": "birthdays",
+                    "label": "Birthdays",
+                    "color": "magenta",
+                    "icon": "gift"
+                  }
+                ],
+                "events": [
+                  {
+                    "title": "Riley turns 9",
+                    "calendar": "birthdays",
+                    "day": 19,
+                    "all_day": true,
+                    "sub": "Saturday"
+                  },
+                  {
+                    "title": "Grandma's birthday",
+                    "calendar": "birthdays",
+                    "day": 38,
+                    "all_day": true,
+                    "sub": "Card by Nov 26"
+                  }
+                ]
+              },
+              {
+                "type": "notice",
+                "tone": "info",
+                "text": "A week before each birthday, Alex's phone gets a reminder."
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Send a test reminder",
+                    "icon": "bell",
+                    "action": {
+                      "call": "notify.send_message",
+                      "target": "notify.alex_phone",
+                      "data": {
+                        "message": "Riley's birthday is in 7 days"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Add a gift ideas list",
+          "prompt": "Add a gift ideas list I can jot into when I think of something.",
+          "reply": "Added a list under the countdown that uses your <code>todo.gift_ideas</code>, so ideas added here also appear in the companion app. It adds items only; it never removes or ticks one. It lists the ideas with <code>todo.get_items</code>.",
+          "access": {
+            "reads": [
+              "calendar.birthdays",
+              "notify.alex_phone",
+              "todo.gift_ideas"
+            ],
+            "calls": [
+              "notify.send_message",
+              "todo.add_item",
+              "calendar.get_events",
+              "todo.get_items"
+            ],
+            "owns": [
+              "automation.birthday_week_ahead"
+            ]
+          },
+          "checks": [
+            {
+              "when": "Type Grandma: photo book and press Enter",
+              "then": "It is added to the gift ideas list",
+              "call": "todo.add_item",
+              "target": "todo.gift_ideas"
+            },
+            {
+              "when": "Open the companion app",
+              "then": "The same idea is on todo.gift_ideas"
+            },
+            {
+              "when": "Press Send a test reminder",
+              "then": "Alex's phone gets a message",
+              "call": "notify.send_message",
+              "target": "notify.alex_phone"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never removes a gift idea",
+              "forbid": "todo.remove_item"
+            },
+            {
+              "when": "Open the page",
+              "then": "The upcoming birthdays and days left show",
+              "call": "calendar.get_events",
+              "target": "calendar.birthdays"
+            },
+            {
+              "when": "Open the page",
+              "then": "The gift ideas show with their ticked state",
+              "call": "todo.get_items",
+              "target": "todo.gift_ideas"
+            }
+          ],
+          "preview": {
+            "state": {
+              "dates": [
+                {
+                  "name": "Riley",
+                  "date": "2026-11-14"
+                },
+                {
+                  "name": "Grandma",
+                  "date": "2026-12-03"
+                },
+                {
+                  "name": "Sam",
+                  "date": "2027-01-21"
+                },
+                {
+                  "name": "Jordan",
+                  "date": "2027-03-08"
+                }
+              ],
+              "gifts": [
+                {
+                  "text": "Riley: paint set",
+                  "done": false
+                },
+                {
+                  "text": "Grandma: photo book",
+                  "done": false
+                }
+              ]
+            },
+            "cards": [
+              {
+                "title": "Coming up",
+                "widgets": [
+                  {
+                    "type": "countdown",
+                    "bind": "dates"
+                  },
+                  {
+                    "type": "calendar",
+                    "view": "list",
+                    "calendars": [
+                      {
+                        "id": "birthdays",
+                        "label": "Birthdays",
+                        "color": "magenta",
+                        "icon": "gift"
+                      }
+                    ],
+                    "events": [
+                      {
+                        "title": "Riley turns 9",
+                        "calendar": "birthdays",
+                        "day": 19,
+                        "all_day": true,
+                        "sub": "Saturday"
+                      },
+                      {
+                        "title": "Grandma's birthday",
+                        "calendar": "birthdays",
+                        "day": 38,
+                        "all_day": true,
+                        "sub": "Card by Nov 26"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "notice",
+                    "tone": "info",
+                    "text": "A week before each birthday, Alex's phone gets a reminder."
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Send a test reminder",
+                        "icon": "bell",
+                        "action": {
+                          "call": "notify.send_message",
+                          "target": "notify.alex_phone",
+                          "data": {
+                            "message": "Riley's birthday is in 7 days"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "title": "Gift ideas",
+                "widgets": [
+                  {
+                    "type": "checklist",
+                    "bind": "gifts",
+                    "add": {
+                      "placeholder": "Add an idea",
+                      "action": {
+                        "call": "todo.add_item",
+                        "target": "todo.gift_ideas",
+                        "data": {
+                          "item": "$input"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "family-calendar",
+      "name": "Family calendar",
+      "icon": "cal",
+      "blurb": "Everyone's events in one calendar: today by the hour, the week ahead or a list, a colour per person.",
+      "chip": "Family calendar with a colour for each person",
+      "outcome": "build",
+      "prompt": "A shared calendar page for the family. Today by the hour with a line for now, the week ahead, a list, and a colour for each of us. Show what is next for each person.",
+      "reply": "Reads the calendars <code>calendar.alex</code>, <code>calendar.sam</code>, <code>calendar.riley</code> and <code>calendar.family</code> with <code>calendar.get_events</code>. Each person has a colour and a line saying what is next for them. Day shows today by the hour with a line for now and a bar for the event in progress, Week shows seven day columns (a list on a narrow screen) and List shows the days ahead. It only reads and never changes a calendar.",
+      "access": {
+        "reads": [
+          "calendar.alex",
+          "calendar.sam",
+          "calendar.riley",
+          "calendar.family"
+        ],
+        "calls": [
+          "calendar.get_events"
+        ]
+      },
+      "checks": [
+        {
+          "when": "Open the page",
+          "then": "The events of all four calendars load",
+          "call": "calendar.get_events",
+          "target": "calendar.family"
+        },
+        {
+          "when": "It is 17:45 and Sam has football from 17:30 to 18:30",
+          "then": "The event is marked in progress with 45 minutes left"
+        },
+        {
+          "when": "Press Week",
+          "then": "Seven columns show the events by day, with each person in their own colour"
+        },
+        {
+          "when": "A new event is added to the Riley calendar",
+          "then": "It appears within a minute in aqua"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never adds, edits or deletes an event",
+          "forbid": "calendar.create_event"
+        }
+      ],
+      "preview": {
+        "state": {},
+        "cards": [
+          {
+            "title": "Calendar",
+            "widgets": [
+              {
+                "type": "calendar",
+                "view": "day",
+                "now": "17:45",
+                "next": true,
+                "calendars": [
+                  {
+                    "id": "alex",
+                    "label": "Alex",
+                    "color": "blue",
+                    "icon": "person"
+                  },
+                  {
+                    "id": "sam",
+                    "label": "Sam",
+                    "color": "orange",
+                    "icon": "person"
+                  },
+                  {
+                    "id": "riley",
+                    "label": "Riley",
+                    "color": "aqua",
+                    "icon": "person"
+                  },
+                  {
+                    "id": "family",
+                    "label": "Family",
+                    "color": "green",
+                    "icon": "home"
+                  }
+                ],
+                "events": [
+                  {
+                    "title": "Work call",
+                    "calendar": "alex",
+                    "start": "09:00",
+                    "end": "10:00"
+                  },
+                  {
+                    "title": "School run",
+                    "calendar": "sam",
+                    "start": "07:45",
+                    "end": "08:30",
+                    "sub": "Riley too"
+                  },
+                  {
+                    "title": "Dentist",
+                    "calendar": "riley",
+                    "start": "15:30",
+                    "end": "16:15",
+                    "sub": "Main Street"
+                  },
+                  {
+                    "title": "Football",
+                    "calendar": "sam",
+                    "start": "17:30",
+                    "end": "18:30"
+                  },
+                  {
+                    "title": "Dinner out",
+                    "calendar": "family",
+                    "start": "19:00",
+                    "end": "21:00"
+                  },
+                  {
+                    "title": "Swimming",
+                    "calendar": "riley",
+                    "day": 1,
+                    "start": "16:00",
+                    "end": "17:00"
+                  },
+                  {
+                    "title": "Parents evening",
+                    "calendar": "alex",
+                    "day": 2,
+                    "start": "18:00",
+                    "end": "19:30"
+                  },
+                  {
+                    "title": "Granny visits",
+                    "calendar": "family",
+                    "day": 3,
+                    "all_day": true
+                  },
+                  {
+                    "title": "Sleepover",
+                    "calendar": "sam",
+                    "day": 4,
+                    "start": "17:00",
+                    "end": "20:00"
+                  },
+                  {
+                    "title": "Hike",
+                    "calendar": "family",
+                    "day": 5,
+                    "start": "10:00",
+                    "end": "14:00"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Remind me before my events",
+          "prompt": "Message my phone 30 minutes before any event on my calendar.",
+          "reply": "Added <code>automation.calendar_reminder</code>, owned by the app. It looks at <code>calendar.alex</code> every few minutes and sends one message to Alex's phone 30 minutes before each event, with the title and time. It never edits the calendar.",
+          "access": {
+            "reads": [
+              "calendar.alex",
+              "calendar.sam",
+              "calendar.riley",
+              "calendar.family"
+            ],
+            "calls": [
+              "calendar.get_events",
+              "notify.mobile_app_alex_phone"
+            ],
+            "owns": [
+              "automation.calendar_reminder"
+            ],
+            "sensitive": [
+              "notify.mobile_app_alex_phone"
+            ]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_alex_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            {
+              "when": "An event on Alex's calendar starts at 09:00",
+              "then": "The phone gets Work call at 09:00 at 08:30",
+              "call": "notify.mobile_app_alex_phone"
+            },
+            {
+              "when": "Sam has football at 17:30",
+              "then": "No message is sent, because it is not on Alex's calendar"
+            },
+            {
+              "when": "Open the page",
+              "then": "The events load",
+              "call": "calendar.get_events",
+              "target": "calendar.family"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never changes a calendar",
+              "forbid": "calendar.create_event"
+            }
+          ],
+          "preview": {
+            "state": {},
+            "cards": [
+              {
+                "title": "Calendar",
+                "widgets": [
+                  {
+                    "type": "calendar",
+                    "view": "day",
+                    "now": "08:35",
+                    "next": true,
+                    "calendars": [
+                      {
+                        "id": "alex",
+                        "label": "Alex",
+                        "color": "blue",
+                        "icon": "person"
+                      },
+                      {
+                        "id": "sam",
+                        "label": "Sam",
+                        "color": "orange",
+                        "icon": "person"
+                      },
+                      {
+                        "id": "riley",
+                        "label": "Riley",
+                        "color": "aqua",
+                        "icon": "person"
+                      },
+                      {
+                        "id": "family",
+                        "label": "Family",
+                        "color": "green",
+                        "icon": "home"
+                      }
+                    ],
+                    "events": [
+                      {
+                        "title": "Work call",
+                        "calendar": "alex",
+                        "start": "09:00",
+                        "end": "10:00"
+                      },
+                      {
+                        "title": "School run",
+                        "calendar": "sam",
+                        "start": "07:45",
+                        "end": "08:30",
+                        "sub": "Riley too"
+                      },
+                      {
+                        "title": "Dentist",
+                        "calendar": "riley",
+                        "start": "15:30",
+                        "end": "16:15",
+                        "sub": "Main Street"
+                      },
+                      {
+                        "title": "Football",
+                        "calendar": "sam",
+                        "start": "17:30",
+                        "end": "18:30"
+                      },
+                      {
+                        "title": "Dinner out",
+                        "calendar": "family",
+                        "start": "19:00",
+                        "end": "21:00"
+                      },
+                      {
+                        "title": "Swimming",
+                        "calendar": "riley",
+                        "day": 1,
+                        "start": "16:00",
+                        "end": "17:00"
+                      },
+                      {
+                        "title": "Parents evening",
+                        "calendar": "alex",
+                        "day": 2,
+                        "start": "18:00",
+                        "end": "19:30"
+                      },
+                      {
+                        "title": "Granny visits",
+                        "calendar": "family",
+                        "day": 3,
+                        "all_day": true
+                      },
+                      {
+                        "title": "Sleepover",
+                        "calendar": "sam",
+                        "day": 4,
+                        "start": "17:00",
+                        "end": "20:00"
+                      },
+                      {
+                        "title": "Hike",
+                        "calendar": "family",
+                        "day": 5,
+                        "start": "10:00",
+                        "end": "14:00"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "title": "Reminders",
+                "widgets": [
+                  {
+                    "type": "notice",
+                    "tone": "info",
+                    "text": "Alex's phone is messaged 30 minutes before each of Alex's events."
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Send a test reminder",
+                        "icon": "bell",
+                        "style": "plain",
+                        "action": {
+                          "call": "notify.mobile_app_alex_phone",
+                          "data": {
+                            "message": "Work call at 09:00"
+                          },
+                          "toast": "Reminder sent"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

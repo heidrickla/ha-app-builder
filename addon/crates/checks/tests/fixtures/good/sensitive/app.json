@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "door-watch",
+  "name": "Door watch",
+  "icon": "mdi:door",
+  "access": {
+    "reads": [
+      "lock.front_door",
+      "camera.porch",
+      "cover.garage_door"
+    ],
+    "calls": [
+      "lock.lock",
+      "camera.turn_on",
+      "cover.open_cover",
+      "homeassistant.restart"
+    ],
+    "owns": [
+      "automation.ab_door_watch_night"
+    ],
+    "sensitive": [
+      "lock.front_door",
+      "camera.porch",
+      "cover.garage_door",
+      "homeassistant.restart"
+    ]
+  },
+  "grant": {
+    "text": "Locks the front door and restarts Home Assistant.",
+    "err": "Without it the app cannot lock the door."
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "fixtures": {
+    "states": [
+      {
+        "entity_id": "sensor.solar_power",
+        "state": "3.4",
+        "attributes": {
+          "friendly_name": "Solar power",
+          "unit_of_measurement": "kW"
+        }
+      },
+      {
+        "entity_id": "sensor.home_power",
+        "state": "2.1",
+        "attributes": {
+          "friendly_name": "Home power",
+          "unit_of_measurement": "kW"
+        }
+      },
+      {
+        "entity_id": "sensor.grid_power",
+        "state": "-0.4",
+        "attributes": {
+          "friendly_name": "Grid power",
+          "unit_of_measurement": "kW"
+        }
+      },
+      {
+        "entity_id": "sensor.battery_power",
+        "state": "0.9",
+        "attributes": {
+          "friendly_name": "Battery power",
+          "unit_of_measurement": "kW"
+        }
+      },
+      {
+        "entity_id": "sensor.battery_level",
+        "state": "80",
+        "attributes": {
+          "friendly_name": "Battery level",
+          "unit_of_measurement": "%"
+        }
+      },
+      {
+        "entity_id": "sensor.heat_pump_power",
+        "state": "850",
+        "attributes": {
+          "friendly_name": "Heat pump power",
+          "unit_of_measurement": "W"
+        }
+      },
+      {
+        "entity_id": "sensor.hot_water_power",
+        "state": "0",
+        "attributes": {
+          "friendly_name": "Hot water power",
+          "unit_of_measurement": "W"
+        }
+      },
+      {
+        "entity_id": "sensor.ev_charger_power",
+        "state": "0",
+        "attributes": {
+          "friendly_name": "Ev charger power",
+          "unit_of_measurement": "W"
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "name": "shows each flow and calls nothing",
+      "checks": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "viewports": [
+        "phone",
+        "desktop"
+      ],
+      "steps": [
+        {
+          "expect_text": "Solar"
+        },
+        {
+          "wait_text": "3.4 kW"
+        },
+        {
+          "expect_text": "850 W"
+        }
+      ],
+      "expect": {
+        "calls": [],
+        "forbid": [
+          "switch.turn_off"
+        ]
+      }
+    }
+  ]
+}

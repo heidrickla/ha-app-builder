@@ -1,0 +1,2724 @@
+{
+  "category": {
+    "id": "climate",
+    "name": "Climate",
+    "icon": "thermo"
+  },
+  "samples": [
+    {
+      "id": "heating-schedule",
+      "name": "Heating schedule",
+      "icon": "thermo",
+      "blurb": "The living room thermostat on a dial, and a weekday schedule that runs on its own.",
+      "outcome": "build",
+      "prompt": "Living room heating: the current temperature, a target I can change, and a weekday schedule.",
+      "reply": "Uses <code>climate.living_room</code>. The schedule is a schedule helper the app owns, and an automation the app owns sets the target at each change, so it runs with the page closed. Changing the target on the dial calls <code>climate.set_temperature</code>. The dial says whether it is heating, Comfort, Eco and Away set the target in one press, and the two comfort slots are edited on the card; outside them the automation lowers the target to 17 °C.",
+      "access": {
+        "reads": [
+          "climate.living_room"
+        ],
+        "calls": [
+          "climate.set_temperature"
+        ],
+        "owns": [
+          "schedule.heating_weekdays",
+          "automation.heating_schedule"
+        ]
+      },
+      "checks": [
+        {
+          "when": "Open the app",
+          "then": "The dial shows the room at 20.5 °C and the target at 21 °C"
+        },
+        {
+          "when": "Press plus once",
+          "then": "The target becomes 21.5 °C",
+          "call": "climate.set_temperature",
+          "target": "climate.living_room"
+        },
+        {
+          "when": "Press Eco",
+          "then": "The target becomes 18 °C",
+          "call": "climate.set_temperature",
+          "target": "climate.living_room"
+        },
+        {
+          "when": "Drag the Evening off handle to 23:00",
+          "then": "The owned schedule ends at 23:00 and the page lists the new hours"
+        },
+        {
+          "when": "A weekday reaches 17:00",
+          "then": "The owned automation sets the target to 21 °C with the page closed",
+          "call": "climate.set_temperature"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never turns the heating off",
+          "forbid": "climate.turn_off"
+        }
+      ],
+      "preview": {
+        "state": {
+          "current": 20.5,
+          "target": 21,
+          "mode": "heat",
+          "slots": [
+            {
+              "days": [
+                "mon",
+                "tue",
+                "wed",
+                "thu",
+                "fri"
+              ],
+              "from": "06:30",
+              "to": "08:30",
+              "on": true,
+              "name": "Morning"
+            },
+            {
+              "days": [
+                "mon",
+                "tue",
+                "wed",
+                "thu",
+                "fri"
+              ],
+              "from": "17:00",
+              "to": "22:30",
+              "on": true,
+              "name": "Evening"
+            }
+          ],
+          "hvac": "heating"
+        },
+        "cards": [
+          {
+            "title": "Living room",
+            "widgets": [
+              {
+                "type": "thermostat",
+                "label": "Living room",
+                "current": "$current",
+                "bind": "target",
+                "min": 7,
+                "max": 30,
+                "step": 0.5,
+                "unit": "°C",
+                "mode": "$mode",
+                "action": {
+                  "call": "climate.set_temperature",
+                  "target": "climate.living_room",
+                  "data": {
+                    "temperature": "$target"
+                  }
+                },
+                "hvac": "heating",
+                "sub": "Comfort until 08:30",
+                "presets": {
+                  "bind": "target",
+                  "options": [
+                    {
+                      "value": 21,
+                      "label": "Comfort"
+                    },
+                    {
+                      "value": 18,
+                      "label": "Eco"
+                    },
+                    {
+                      "value": 16,
+                      "label": "Away"
+                    }
+                  ],
+                  "action": {
+                    "call": "climate.set_temperature",
+                    "target": "climate.living_room",
+                    "data": {
+                      "temperature": "$target"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "title": "Weekday comfort hours",
+            "widgets": [
+              {
+                "type": "schedule",
+                "bind": "slots",
+                "sunrise": "07:12",
+                "sunset": "17:41",
+                "action": {
+                  "toast": "Schedule saved"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "all-thermostats",
+      "name": "All thermostats",
+      "icon": "thermo",
+      "blurb": "Every thermostat in the home on one plan, with one tap to set them all.",
+      "outcome": "build",
+      "prompt": "One page with all my thermostats: what each room is at, what it's aiming for, and a way to set them all at once.",
+      "reply": "Reads every <code>climate</code> entity, so a new thermostat appears without a rebuild. The plan shows each room's reading, each room's tile shows the target, whether it is heating and a 24 hour trend, and the two buttons set every thermostat to one temperature. The only service called is <code>climate.set_temperature</code>; the app never changes a mode.",
+      "access": {
+        "reads": [
+          "climate.*"
+        ],
+        "calls": [
+          "climate.set_temperature"
+        ]
+      },
+      "checks": [
+        {
+          "when": "Open the app",
+          "then": "The plan shows living room 20.5, kitchen 19.8, bedroom 18.2 and office 21.4 degrees"
+        },
+        {
+          "when": "Open the app",
+          "then": "Each room tile shows its target, whether it is heating and the last 24 hours of its temperature"
+        },
+        {
+          "when": "Press Home 21 °C",
+          "then": "Every thermostat target becomes 21 °C",
+          "call": "climate.set_temperature",
+          "target": "climate.living_room"
+        },
+        {
+          "when": "Press Away 17 °C",
+          "then": "Every thermostat target becomes 17 °C and the rows show 17",
+          "call": "climate.set_temperature",
+          "target": "climate.bedroom"
+        },
+        {
+          "when": "A thermostat is added in Home Assistant",
+          "then": "It appears in the rows without a rebuild"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never switches a thermostat off",
+          "forbid": "climate.turn_off"
+        }
+      ],
+      "preview": {
+        "state": {
+          "living": 20.5,
+          "kitchen": 19.8,
+          "bedroom": 18.2,
+          "office": 21.4,
+          "target": 21
+        },
+        "cards": [
+          {
+            "title": "Rooms now",
+            "widgets": [
+              {
+                "type": "floorplan",
+                "rooms": [
+                  {
+                    "name": "Living room",
+                    "x": 0,
+                    "y": 0,
+                    "w": 6,
+                    "h": 5,
+                    "on": true,
+                    "value": "{living|fixed1}"
+                  },
+                  {
+                    "name": "Kitchen",
+                    "x": 6,
+                    "y": 0,
+                    "w": 6,
+                    "h": 3,
+                    "on": true,
+                    "value": "{kitchen|fixed1}"
+                  },
+                  {
+                    "name": "Office",
+                    "x": 6,
+                    "y": 3,
+                    "w": 6,
+                    "h": 5,
+                    "on": true,
+                    "value": "{office|fixed1}"
+                  },
+                  {
+                    "name": "Bedroom",
+                    "x": 0,
+                    "y": 5,
+                    "w": 6,
+                    "h": 3,
+                    "on": false,
+                    "value": "{bedroom|fixed1}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Targets",
+            "widgets": [
+              {
+                "type": "tile",
+                "icon": "thermo",
+                "name": "Living room",
+                "state": "Heating to {target|fixed1} °C",
+                "on": true,
+                "tone": "warn",
+                "feature": {
+                  "kind": "trend",
+                  "values": [
+                    19.2,
+                    19.1,
+                    19.0,
+                    18.9,
+                    18.9,
+                    19.4,
+                    20.1,
+                    20.6,
+                    20.8,
+                    20.6,
+                    20.3,
+                    20.1,
+                    20.0,
+                    20.1,
+                    20.2,
+                    20.0,
+                    20.4,
+                    20.9,
+                    21.0,
+                    20.8,
+                    20.6,
+                    20.5,
+                    20.5,
+                    20.5
+                  ],
+                  "unit": "°C"
+                }
+              },
+              {
+                "type": "tile",
+                "icon": "thermo",
+                "name": "Kitchen",
+                "state": "Heating to {target|fixed1} °C",
+                "on": true,
+                "tone": "warn",
+                "feature": {
+                  "kind": "trend",
+                  "values": [
+                    18.8,
+                    18.6,
+                    18.5,
+                    18.4,
+                    18.4,
+                    18.9,
+                    19.5,
+                    20.2,
+                    20.4,
+                    20.0,
+                    19.7,
+                    19.5,
+                    19.4,
+                    19.3,
+                    19.5,
+                    19.6,
+                    20.1,
+                    20.4,
+                    20.2,
+                    20.0,
+                    19.9,
+                    19.8,
+                    19.8,
+                    19.8
+                  ],
+                  "unit": "°C"
+                }
+              },
+              {
+                "type": "tile",
+                "icon": "thermo",
+                "name": "Office",
+                "state": "Idle at {target|fixed1} °C",
+                "on": false,
+                "feature": {
+                  "kind": "trend",
+                  "values": [
+                    20.6,
+                    20.5,
+                    20.4,
+                    20.3,
+                    20.3,
+                    20.3,
+                    20.4,
+                    20.8,
+                    21.2,
+                    21.5,
+                    21.6,
+                    21.6,
+                    21.5,
+                    21.5,
+                    21.6,
+                    21.5,
+                    21.4,
+                    21.4,
+                    21.3,
+                    21.3,
+                    21.3,
+                    21.4,
+                    21.4,
+                    21.4
+                  ],
+                  "unit": "°C"
+                }
+              },
+              {
+                "type": "tile",
+                "icon": "thermo",
+                "name": "Bedroom",
+                "state": "Heating to {target|fixed1} °C",
+                "on": true,
+                "tone": "warn",
+                "feature": {
+                  "kind": "trend",
+                  "values": [
+                    17.6,
+                    17.4,
+                    17.3,
+                    17.2,
+                    17.2,
+                    17.3,
+                    17.8,
+                    18.4,
+                    18.6,
+                    18.5,
+                    18.3,
+                    18.2,
+                    18.2,
+                    18.1,
+                    18.2,
+                    18.2,
+                    18.3,
+                    18.4,
+                    18.4,
+                    18.3,
+                    18.2,
+                    18.2,
+                    18.2,
+                    18.2
+                  ],
+                  "unit": "°C"
+                }
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Home 21 °C",
+                    "icon": "home",
+                    "style": "primary",
+                    "action": {
+                      "call": "climate.set_temperature",
+                      "target": [
+                        "climate.living_room",
+                        "climate.kitchen",
+                        "climate.office",
+                        "climate.bedroom"
+                      ],
+                      "data": {
+                        "temperature": 21
+                      },
+                      "do": [
+                        {
+                          "set": "target",
+                          "to": 21
+                        }
+                      ],
+                      "toast": "All thermostats set to 21 °C"
+                    }
+                  },
+                  {
+                    "label": "Away 17 °C",
+                    "icon": "moon",
+                    "action": {
+                      "call": "climate.set_temperature",
+                      "target": [
+                        "climate.living_room",
+                        "climate.kitchen",
+                        "climate.office",
+                        "climate.bedroom"
+                      ],
+                      "data": {
+                        "temperature": 17
+                      },
+                      "do": [
+                        {
+                          "set": "target",
+                          "to": 17
+                        }
+                      ],
+                      "toast": "All thermostats set to 17 °C"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "fan-speeds",
+      "name": "Fan speeds",
+      "icon": "fan",
+      "blurb": "Speed control for the ceiling and room fans, with an all-off button.",
+      "outcome": "build",
+      "prompt": "Control for my fans. Off, low, medium, high for each, and one button to turn them all off before bed.",
+      "reply": "Reads every <code>fan</code> so new fans show up on their own. Each fan has Off, Low, Medium and High, which call <code>fan.set_percentage</code> with 0, 33, 66 and 100 percent, and All off calls <code>fan.turn_off</code>. The app never turns a fan on at a speed you did not pick. Each fan is a tile whose icon spins up with its speed chips under it.",
+      "access": {
+        "reads": [
+          "fan.*"
+        ],
+        "calls": [
+          "fan.set_percentage",
+          "fan.turn_off"
+        ]
+      },
+      "checks": [
+        {
+          "when": "Open the app",
+          "then": "Bedroom ceiling shows Low, living room ceiling shows Off, office shows Medium"
+        },
+        {
+          "when": "Choose High for the living room ceiling",
+          "then": "The fan is set to 100 percent",
+          "call": "fan.set_percentage",
+          "target": "fan.living_room_ceiling"
+        },
+        {
+          "when": "Press All off",
+          "then": "All three fans show Off",
+          "call": "fan.turn_off",
+          "target": "fan.bedroom_ceiling"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never switches a fan on without a speed",
+          "forbid": "fan.turn_on"
+        }
+      ],
+      "preview": {
+        "state": {
+          "bedroom": 33,
+          "living": 0,
+          "office": 66
+        },
+        "cards": [
+          {
+            "title": "Fans",
+            "widgets": [
+              {
+                "type": "tile",
+                "icon": "fan",
+                "name": "Bedroom ceiling",
+                "state": "{bedroom}%",
+                "on": "=bedroom > 0",
+                "feature": {
+                  "kind": "modes",
+                  "bind": "bedroom",
+                  "options": [
+                    {
+                      "value": 0,
+                      "label": "Off"
+                    },
+                    {
+                      "value": 33,
+                      "label": "Low"
+                    },
+                    {
+                      "value": 66,
+                      "label": "Medium"
+                    },
+                    {
+                      "value": 100,
+                      "label": "High"
+                    }
+                  ],
+                  "action": {
+                    "call": "fan.set_percentage",
+                    "target": "fan.bedroom_ceiling",
+                    "data": {
+                      "percentage": "$bedroom"
+                    }
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "icon": "fan",
+                "name": "Living room ceiling",
+                "state": "{living}%",
+                "on": "=living > 0",
+                "feature": {
+                  "kind": "modes",
+                  "bind": "living",
+                  "options": [
+                    {
+                      "value": 0,
+                      "label": "Off"
+                    },
+                    {
+                      "value": 33,
+                      "label": "Low"
+                    },
+                    {
+                      "value": 66,
+                      "label": "Medium"
+                    },
+                    {
+                      "value": 100,
+                      "label": "High"
+                    }
+                  ],
+                  "action": {
+                    "call": "fan.set_percentage",
+                    "target": "fan.living_room_ceiling",
+                    "data": {
+                      "percentage": "$living"
+                    }
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "icon": "fan",
+                "name": "Office desk fan",
+                "state": "{office}%",
+                "on": "=office > 0",
+                "feature": {
+                  "kind": "modes",
+                  "bind": "office",
+                  "options": [
+                    {
+                      "value": 0,
+                      "label": "Off"
+                    },
+                    {
+                      "value": 33,
+                      "label": "Low"
+                    },
+                    {
+                      "value": 66,
+                      "label": "Medium"
+                    },
+                    {
+                      "value": 100,
+                      "label": "High"
+                    }
+                  ],
+                  "action": {
+                    "call": "fan.set_percentage",
+                    "target": "fan.office_desk",
+                    "data": {
+                      "percentage": "$office"
+                    }
+                  }
+                }
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "All off",
+                    "icon": "power",
+                    "style": "danger",
+                    "action": {
+                      "call": "fan.turn_off",
+                      "target": [
+                        "fan.bedroom_ceiling",
+                        "fan.living_room_ceiling",
+                        "fan.office_desk"
+                      ],
+                      "do": [
+                        {
+                          "set": "bedroom",
+                          "to": 0
+                        },
+                        {
+                          "set": "living",
+                          "to": 0
+                        },
+                        {
+                          "set": "office",
+                          "to": 0
+                        }
+                      ],
+                      "toast": "All fans off"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "humidity-target",
+      "name": "Humidity target",
+      "icon": "drop",
+      "blurb": "Humidity by room, and a target the dehumidifier works towards.",
+      "outcome": "build",
+      "prompt": "I want to see the humidity in each room and set a target for the basement dehumidifier. It should be easy to switch it on and off.",
+      "reply": "Reads every humidity sensor by device class, so a new one appears on its own, and the basement dehumidifier. The gauge, a 24 hour trend and the bars show the readings, and the target is a slider on the dehumidifier tile. Moving the target calls <code>humidifier.set_humidity</code>, and the switch calls <code>humidifier.turn_on</code> or <code>humidifier.turn_off</code>. The app has no other control over the humidifier.",
+      "access": {
+        "reads": [
+          "sensor.*[humidity]",
+          "humidifier.basement_dehumidifier"
+        ],
+        "calls": [
+          "humidifier.set_humidity",
+          "humidifier.turn_on",
+          "humidifier.turn_off"
+        ]
+      },
+      "checks": [
+        {
+          "when": "Open the app",
+          "then": "The gauge shows the basement at 68 percent and the tile shows the target at 50 percent"
+        },
+        {
+          "when": "Drag the target slider to 40",
+          "then": "The target becomes 40 percent",
+          "call": "humidifier.set_humidity",
+          "target": "humidifier.basement_dehumidifier"
+        },
+        {
+          "when": "Press Turn on",
+          "then": "The dehumidifier turns on",
+          "call": "humidifier.turn_on",
+          "target": "humidifier.basement_dehumidifier"
+        },
+        {
+          "when": "Press Turn off",
+          "then": "The dehumidifier turns off",
+          "call": "humidifier.turn_off",
+          "target": "humidifier.basement_dehumidifier"
+        },
+        {
+          "when": "Any time",
+          "then": "The target stays between 30 and 70 percent"
+        }
+      ],
+      "preview": {
+        "state": {
+          "target": 50,
+          "running": false,
+          "basement": 68
+        },
+        "cards": [
+          {
+            "title": "Basement",
+            "widgets": [
+              {
+                "type": "gauge",
+                "label": "Basement humidity",
+                "value": "$basement",
+                "min": 0,
+                "max": 100,
+                "unit": "%"
+              },
+              {
+                "type": "tile",
+                "icon": "drop",
+                "name": "Basement humidity",
+                "state": "{basement}%",
+                "on": false,
+                "feature": {
+                  "kind": "trend",
+                  "values": [
+                    58,
+                    57,
+                    57,
+                    58,
+                    59,
+                    60,
+                    61,
+                    62,
+                    62,
+                    63,
+                    64,
+                    64,
+                    65,
+                    65,
+                    66,
+                    66,
+                    67,
+                    67,
+                    68,
+                    68,
+                    68,
+                    69,
+                    68,
+                    68
+                  ],
+                  "unit": "%"
+                }
+              },
+              {
+                "type": "tile",
+                "icon": "air",
+                "name": "Dehumidifier",
+                "state": "Target {target}%",
+                "on": "$running",
+                "feature": {
+                  "kind": "slider",
+                  "bind": "target",
+                  "min": 30,
+                  "max": 70,
+                  "step": 5,
+                  "unit": "%",
+                  "action": {
+                    "call": "humidifier.set_humidity",
+                    "target": "humidifier.basement_dehumidifier",
+                    "data": {
+                      "humidity": "$target"
+                    }
+                  }
+                }
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Turn on",
+                    "icon": "power",
+                    "style": "primary",
+                    "show": "!$running",
+                    "action": {
+                      "call": "humidifier.turn_on",
+                      "target": "humidifier.basement_dehumidifier",
+                      "do": [
+                        {
+                          "set": "running",
+                          "to": true
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Turn off",
+                    "icon": "power",
+                    "show": "$running",
+                    "action": {
+                      "call": "humidifier.turn_off",
+                      "target": "humidifier.basement_dehumidifier",
+                      "do": [
+                        {
+                          "set": "running",
+                          "to": false
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Rooms",
+            "widgets": [
+              {
+                "type": "bars",
+                "items": [
+                  {
+                    "label": "Basement",
+                    "value": 68,
+                    "max": 100,
+                    "unit": "%"
+                  },
+                  {
+                    "label": "Bathroom",
+                    "value": 61,
+                    "max": 100,
+                    "unit": "%"
+                  },
+                  {
+                    "label": "Kitchen",
+                    "value": 48,
+                    "max": 100,
+                    "unit": "%"
+                  },
+                  {
+                    "label": "Bedroom",
+                    "value": 42,
+                    "max": 100,
+                    "unit": "%"
+                  },
+                  {
+                    "label": "Living room",
+                    "value": 39,
+                    "max": 100,
+                    "unit": "%"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Alert me when it stays damp",
+          "prompt": "Tell me on my phone if the basement is over 65 percent for an hour.",
+          "reply": "Adds an automation the app owns, <code>automation.basement_damp</code>, that fires when the basement humidity stays above 65 percent for an hour and sends one message to your phone. It runs with the page closed. It needs the phone notify service and nothing else new.",
+          "access": {
+            "reads": [
+              "sensor.*[humidity]",
+              "humidifier.basement_dehumidifier"
+            ],
+            "calls": [
+              "humidifier.set_humidity",
+              "humidifier.turn_on",
+              "humidifier.turn_off",
+              "notify.mobile_app_phone"
+            ],
+            "owns": [
+              "automation.basement_damp"
+            ],
+            "sensitive": [
+              "notify.mobile_app_phone"
+            ]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            {
+              "when": "Basement humidity is above 65 percent for 60 minutes",
+              "then": "The phone gets \"Basement is at 68 percent\" once",
+              "call": "notify.mobile_app_phone"
+            },
+            {
+              "when": "Humidity drops under 65 percent and rises again",
+              "then": "The hour starts again before the next message"
+            },
+            {
+              "when": "Press minus on the target",
+              "then": "The target drops by 5 percent",
+              "call": "humidifier.set_humidity",
+              "target": "humidifier.basement_dehumidifier"
+            },
+            {
+              "when": "Press Turn on",
+              "then": "The dehumidifier turns on",
+              "call": "humidifier.turn_on",
+              "target": "humidifier.basement_dehumidifier"
+            },
+            {
+              "when": "Press Turn off",
+              "then": "The dehumidifier turns off",
+              "call": "humidifier.turn_off",
+              "target": "humidifier.basement_dehumidifier"
+            }
+          ],
+          "preview": {
+            "state": {
+              "target": 50,
+              "running": false,
+              "basement": 68
+            },
+            "cards": [
+              {
+                "title": "Basement",
+                "widgets": [
+                  {
+                    "type": "gauge",
+                    "label": "Basement humidity",
+                    "value": "$basement",
+                    "min": 0,
+                    "max": 100,
+                    "unit": "%"
+                  },
+                  {
+                    "type": "tile",
+                    "icon": "drop",
+                    "name": "Basement humidity",
+                    "state": "{basement}%",
+                    "on": false,
+                    "feature": {
+                      "kind": "trend",
+                      "values": [
+                        58,
+                        57,
+                        57,
+                        58,
+                        59,
+                        60,
+                        61,
+                        62,
+                        62,
+                        63,
+                        64,
+                        64,
+                        65,
+                        65,
+                        66,
+                        66,
+                        67,
+                        67,
+                        68,
+                        68,
+                        68,
+                        69,
+                        68,
+                        68
+                      ],
+                      "unit": "%"
+                    }
+                  },
+                  {
+                    "type": "tile",
+                    "icon": "air",
+                    "name": "Dehumidifier",
+                    "state": "Target {target}%",
+                    "on": "$running",
+                    "feature": {
+                      "kind": "slider",
+                      "bind": "target",
+                      "min": 30,
+                      "max": 70,
+                      "step": 5,
+                      "unit": "%",
+                      "action": {
+                        "call": "humidifier.set_humidity",
+                        "target": "humidifier.basement_dehumidifier",
+                        "data": {
+                          "humidity": "$target"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Turn on",
+                        "icon": "power",
+                        "style": "primary",
+                        "show": "!$running",
+                        "action": {
+                          "call": "humidifier.turn_on",
+                          "target": "humidifier.basement_dehumidifier",
+                          "do": [
+                            {
+                              "set": "running",
+                              "to": true
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Turn off",
+                        "icon": "power",
+                        "show": "$running",
+                        "action": {
+                          "call": "humidifier.turn_off",
+                          "target": "humidifier.basement_dehumidifier",
+                          "do": [
+                            {
+                              "set": "running",
+                              "to": false
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "title": "Alert",
+                "widgets": [
+                  {
+                    "type": "rows",
+                    "items": [
+                      {
+                        "icon": "bell",
+                        "name": "Basement damp",
+                        "sub": "Over 65 percent for an hour, to your phone",
+                        "state": "On",
+                        "tone": "ok"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "air-quality-alert",
+      "name": "Air quality alert",
+      "icon": "air",
+      "blurb": "CO2 and fine dust in each room, and a message to open a window when the air is stale.",
+      "outcome": "build",
+      "prompt": "I work from the spare room and it gets stuffy. Show CO2 and PM2.5 and ping my phone to open a window when CO2 is over 1000.",
+      "reply": "Reads CO2 and PM2.5 sensors by device class, so a new sensor appears without a rebuild. The rings show the spare room now and the line shows the last 12 hours. The alert is an automation the app owns, <code>automation.open_a_window</code>: when CO2 stays over 1000 ppm for 10 minutes it sends one message to your phone through <code>notify.mobile_app_phone</code>, even with the page closed. The app cannot control anything in the home.",
+      "access": {
+        "reads": [
+          "sensor.*[carbon_dioxide]",
+          "sensor.*[pm25]"
+        ],
+        "calls": [
+          "notify.mobile_app_phone"
+        ],
+        "owns": [
+          "automation.open_a_window"
+        ],
+        "sensitive": [
+          "notify.mobile_app_phone"
+        ]
+      },
+      "grant": {
+        "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+        "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+      },
+      "checks": [
+        {
+          "when": "Open the app",
+          "then": "The rings show CO2 at 1180 ppm and PM2.5 at 9 micrograms"
+        },
+        {
+          "when": "CO2 passes 1000 ppm",
+          "then": "The line crosses the marked limit and the points above it turn to the warning colour"
+        },
+        {
+          "when": "CO2 in the spare room stays over 1000 ppm for 10 minutes",
+          "then": "The phone gets \"Spare room CO2 is 1180 ppm, open a window\" once",
+          "call": "notify.mobile_app_phone"
+        },
+        {
+          "when": "CO2 falls under 800 ppm",
+          "then": "The alert can fire again on the next rise"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never controls a fan or a window",
+          "forbid": "fan.turn_on"
+        }
+      ],
+      "preview": {
+        "state": {},
+        "cards": [
+          {
+            "title": "Spare room now",
+            "widgets": [
+              {
+                "type": "rings",
+                "items": [
+                  {
+                    "label": "CO2",
+                    "value": 1180,
+                    "max": 2000,
+                    "unit": "ppm",
+                    "sub": "Stale",
+                    "tone": "warn"
+                  },
+                  {
+                    "label": "PM2.5",
+                    "value": 9,
+                    "max": 35,
+                    "unit": "µg/m³",
+                    "sub": "Good"
+                  }
+                ]
+              },
+              {
+                "type": "notice",
+                "tone": "warn",
+                "text": "CO2 has been over 1000 ppm for 24 minutes. Open a window."
+              }
+            ]
+          },
+          {
+            "title": "CO2, last 12 hours",
+            "widgets": [
+              {
+                "type": "chart",
+                "kind": "line",
+                "labels": [
+                  "08",
+                  "09",
+                  "10",
+                  "11",
+                  "12",
+                  "13",
+                  "14",
+                  "15",
+                  "16",
+                  "17",
+                  "18",
+                  "19"
+                ],
+                "values": [
+                  520,
+                  640,
+                  810,
+                  1010,
+                  1160,
+                  560,
+                  700,
+                  880,
+                  1040,
+                  1120,
+                  1180,
+                  1180
+                ],
+                "unit": "ppm",
+                "now": 11,
+                "ref": {
+                  "value": 1000,
+                  "label": "Open a window"
+                },
+                "bands": [
+                  {
+                    "from": 1000,
+                    "tone": "warn"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Alert",
+            "widgets": [
+              {
+                "type": "rows",
+                "items": [
+                  {
+                    "icon": "bell",
+                    "name": "Open a window",
+                    "sub": "Over 1000 ppm for 10 minutes, to your phone",
+                    "state": "On",
+                    "tone": "ok"
+                  }
+                ]
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Send a test message",
+                    "icon": "send",
+                    "action": {
+                      "call": "notify.mobile_app_phone",
+                      "data": {
+                        "message": "Spare room CO2 is 1180 ppm, open a window"
+                      },
+                      "toast": "Test message sent"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Run the purifier too",
+          "prompt": "Also turn the purifier on when PM2.5 goes over 25 and off when it is back under 10.",
+          "reply": "Adds <code>fan.spare_room_purifier</code> with <code>fan.turn_on</code> and <code>fan.turn_off</code>, driven by a second owned automation, <code>automation.purifier_on_dust</code>. The dust level uses the same PM2.5 sensors already read. The CO2 alert is unchanged.",
+          "access": {
+            "reads": [
+              "sensor.*[carbon_dioxide]",
+              "sensor.*[pm25]",
+              "fan.spare_room_purifier"
+            ],
+            "calls": [
+              "notify.mobile_app_phone",
+              "fan.turn_on",
+              "fan.turn_off"
+            ],
+            "owns": [
+              "automation.open_a_window",
+              "automation.purifier_on_dust"
+            ],
+            "sensitive": [
+              "notify.mobile_app_phone"
+            ]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            {
+              "when": "PM2.5 goes over 25 micrograms",
+              "then": "The purifier turns on",
+              "call": "fan.turn_on",
+              "target": "fan.spare_room_purifier"
+            },
+            {
+              "when": "PM2.5 falls under 10 micrograms",
+              "then": "The purifier turns off",
+              "call": "fan.turn_off",
+              "target": "fan.spare_room_purifier"
+            },
+            {
+              "when": "CO2 stays over 1000 ppm for 10 minutes",
+              "then": "The phone still gets one message",
+              "call": "notify.mobile_app_phone"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never changes a fan speed",
+              "forbid": "fan.set_percentage"
+            }
+          ],
+          "preview": {
+            "state": {
+              "purifier": true
+            },
+            "cards": [
+              {
+                "title": "Spare room now",
+                "widgets": [
+                  {
+                    "type": "rings",
+                    "items": [
+                      {
+                        "label": "CO2",
+                        "value": 1180,
+                        "max": 2000,
+                        "unit": "ppm",
+                        "sub": "Stale",
+                        "tone": "warn"
+                      },
+                      {
+                        "label": "PM2.5",
+                        "value": 9,
+                        "max": 35,
+                        "unit": "µg/m³",
+                        "sub": "Good"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "title": "Purifier",
+                "widgets": [
+                  {
+                    "type": "rows",
+                    "items": [
+                      {
+                        "icon": "fan",
+                        "name": "Spare room purifier",
+                        "sub": "On over 25, off under 10 µg/m³",
+                        "toggle": "$purifier"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Purifier on",
+                        "icon": "fan",
+                        "style": "primary",
+                        "show": "!$purifier",
+                        "action": {
+                          "call": "fan.turn_on",
+                          "target": "fan.spare_room_purifier",
+                          "do": [
+                            {
+                              "set": "purifier",
+                              "to": true
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Purifier off",
+                        "icon": "power",
+                        "show": "$purifier",
+                        "action": {
+                          "call": "fan.turn_off",
+                          "target": "fan.spare_room_purifier",
+                          "do": [
+                            {
+                              "set": "purifier",
+                              "to": false
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Send a test message",
+                        "icon": "send",
+                        "action": {
+                          "call": "notify.mobile_app_phone",
+                          "data": {
+                            "message": "Spare room CO2 is 1180 ppm, open a window"
+                          },
+                          "toast": "Test message sent"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "window-pauses-heating",
+      "name": "Window pauses heating",
+      "icon": "window",
+      "blurb": "Turns a room's heating off while a window is open and back on when it closes.",
+      "outcome": "build",
+      "prompt": "Heating keeps running when we air out the rooms. Stop it while a window is open and put it back after.",
+      "reply": "Reads every window sensor and every <code>climate</code>. Two automations the app owns do the work with the page closed: <code>automation.window_pause</code> sets the room's thermostat to off 2 minutes after a window opens, and <code>automation.window_resume</code> sets it back to heat when the window closes. <code>input_boolean.paused_by_window</code> records that the app paused it, so a thermostat you turned off yourself stays off. The app calls only <code>climate.set_hvac_mode</code>.",
+      "access": {
+        "reads": [
+          "binary_sensor.*[window]",
+          "climate.*"
+        ],
+        "calls": [
+          "climate.set_hvac_mode"
+        ],
+        "owns": [
+          "automation.window_pause",
+          "automation.window_resume",
+          "input_boolean.paused_by_window"
+        ]
+      },
+      "checks": [
+        {
+          "when": "The bedroom window is open for 2 minutes",
+          "then": "The bedroom thermostat is set to off",
+          "call": "climate.set_hvac_mode",
+          "target": "climate.bedroom"
+        },
+        {
+          "when": "The bedroom window closes",
+          "then": "The thermostat is set back to heat",
+          "call": "climate.set_hvac_mode",
+          "target": "climate.bedroom"
+        },
+        {
+          "when": "A thermostat was off before the window opened",
+          "then": "It stays off after the window closes"
+        },
+        {
+          "when": "A window opens for under 2 minutes",
+          "then": "The heating is not touched"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never changes a target temperature",
+          "forbid": "climate.set_temperature"
+        }
+      ],
+      "preview": {
+        "state": {
+          "bedroom_open": true,
+          "living_open": false
+        },
+        "cards": [
+          {
+            "title": "Windows",
+            "widgets": [
+              {
+                "type": "rows",
+                "items": [
+                  {
+                    "icon": "window",
+                    "name": "Bedroom window",
+                    "sub": "Switch to mock opening or closing",
+                    "toggle": "$bedroom_open",
+                    "action": {
+                      "do": [
+                        {
+                          "toggle": "bedroom_open"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "icon": "window",
+                    "name": "Living room window",
+                    "sub": "Switch to mock opening or closing",
+                    "toggle": "$living_open",
+                    "action": {
+                      "do": [
+                        {
+                          "toggle": "living_open"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Heating",
+            "widgets": [
+              {
+                "type": "tile",
+                "icon": "thermo",
+                "name": "Bedroom",
+                "state": "Paused, window open",
+                "on": false,
+                "tone": "warn",
+                "show": "$bedroom_open"
+              },
+              {
+                "type": "tile",
+                "icon": "thermo",
+                "name": "Bedroom",
+                "state": "Heating to 19 °C",
+                "on": true,
+                "show": "!$bedroom_open"
+              },
+              {
+                "type": "tile",
+                "icon": "thermo",
+                "name": "Living room",
+                "state": "Paused, window open",
+                "on": false,
+                "tone": "warn",
+                "show": "$living_open"
+              },
+              {
+                "type": "tile",
+                "icon": "thermo",
+                "name": "Living room",
+                "state": "Heating to 21 °C",
+                "on": true,
+                "show": "!$living_open"
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Pause bedroom now",
+                    "icon": "power",
+                    "show": "!$bedroom_open",
+                    "action": {
+                      "call": "climate.set_hvac_mode",
+                      "target": "climate.bedroom",
+                      "data": {
+                        "hvac_mode": "off"
+                      },
+                      "do": [
+                        {
+                          "set": "bedroom_open",
+                          "to": true
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Resume bedroom",
+                    "icon": "fire",
+                    "style": "primary",
+                    "show": "$bedroom_open",
+                    "action": {
+                      "call": "climate.set_hvac_mode",
+                      "target": "climate.bedroom",
+                      "data": {
+                        "hvac_mode": "heat"
+                      },
+                      "do": [
+                        {
+                          "set": "bedroom_open",
+                          "to": false
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": "Pausing and resuming run on their own with the page closed."
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Tell me if it stays open",
+          "prompt": "If a window has been open for 30 minutes with the heating on, message me.",
+          "reply": "Adds <code>automation.window_left_open</code>, an automation the app owns. It sends one message to your phone when a window has been open 30 minutes, with the page closed. The pause and resume automations are unchanged.",
+          "access": {
+            "reads": [
+              "binary_sensor.*[window]",
+              "climate.*"
+            ],
+            "calls": [
+              "climate.set_hvac_mode",
+              "notify.mobile_app_phone"
+            ],
+            "owns": [
+              "automation.window_pause",
+              "automation.window_resume",
+              "input_boolean.paused_by_window",
+              "automation.window_left_open"
+            ],
+            "sensitive": [
+              "notify.mobile_app_phone"
+            ]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            {
+              "when": "The bedroom window is open for 30 minutes",
+              "then": "The phone gets \"Bedroom window has been open 30 minutes\" once",
+              "call": "notify.mobile_app_phone"
+            },
+            {
+              "when": "The window is open for 2 minutes",
+              "then": "The bedroom thermostat is set to off",
+              "call": "climate.set_hvac_mode",
+              "target": "climate.bedroom"
+            },
+            {
+              "when": "The window closes",
+              "then": "The thermostat returns to heat and no message is sent"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never changes a target temperature",
+              "forbid": "climate.set_temperature"
+            }
+          ],
+          "preview": {
+            "state": {
+              "bedroom_open": true
+            },
+            "cards": [
+              {
+                "title": "Bedroom",
+                "widgets": [
+                  {
+                    "type": "rows",
+                    "items": [
+                      {
+                        "icon": "window",
+                        "name": "Bedroom window",
+                        "sub": "Switch to mock opening or closing",
+                        "toggle": "$bedroom_open",
+                        "action": {
+                          "do": [
+                            {
+                              "toggle": "bedroom_open"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tile",
+                    "icon": "thermo",
+                    "name": "Bedroom",
+                    "state": "Paused, window open",
+                    "on": false,
+                    "tone": "warn",
+                    "show": "$bedroom_open"
+                  },
+                  {
+                    "type": "tile",
+                    "icon": "thermo",
+                    "name": "Bedroom",
+                    "state": "Heating to 19 °C",
+                    "on": true,
+                    "show": "!$bedroom_open"
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Pause bedroom now",
+                        "icon": "power",
+                        "show": "!$bedroom_open",
+                        "action": {
+                          "call": "climate.set_hvac_mode",
+                          "target": "climate.bedroom",
+                          "data": {
+                            "hvac_mode": "off"
+                          },
+                          "do": [
+                            {
+                              "set": "bedroom_open",
+                              "to": true
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Resume bedroom",
+                        "icon": "fire",
+                        "style": "primary",
+                        "show": "$bedroom_open",
+                        "action": {
+                          "call": "climate.set_hvac_mode",
+                          "target": "climate.bedroom",
+                          "data": {
+                            "hvac_mode": "heat"
+                          },
+                          "do": [
+                            {
+                              "set": "bedroom_open",
+                              "to": false
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Send a test message",
+                        "icon": "send",
+                        "action": {
+                          "call": "notify.mobile_app_phone",
+                          "data": {
+                            "message": "Bedroom window has been open 30 minutes"
+                          },
+                          "toast": "Test message sent"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "eco-when-away",
+      "name": "Eco when away",
+      "icon": "leaf",
+      "blurb": "Lowers every thermostat when nobody is home and restores it on the first arrival.",
+      "outcome": "build",
+      "prompt": "When we're all out, drop the heating to 16 degrees, and bring it back to normal when anyone gets home. Let me change the away temperature.",
+      "reply": "Reads every <code>person</code> and every <code>climate</code>. Two automations the app owns work with the page closed: <code>automation.eco_away</code> lowers each thermostat to the away temperature when the last person leaves, and <code>automation.comfort_return</code> sets the home temperature when the first person arrives. <code>input_number.away_temperature</code> and <code>input_number.home_temperature</code> hold the two values. Both are changed from the page with <code>input_number.set_value</code>, and the thermostats are changed with <code>climate.set_temperature</code>.",
+      "access": {
+        "reads": [
+          "person.*",
+          "climate.*"
+        ],
+        "calls": [
+          "climate.set_temperature",
+          "input_number.set_value"
+        ],
+        "owns": [
+          "automation.eco_away",
+          "automation.comfort_return",
+          "input_number.away_temperature",
+          "input_number.home_temperature"
+        ]
+      },
+      "checks": [
+        {
+          "when": "Alex, Sam and Riley are all away",
+          "then": "Every thermostat target becomes the away temperature, 16 °C",
+          "call": "climate.set_temperature",
+          "target": "climate.living_room"
+        },
+        {
+          "when": "Sam arrives home",
+          "then": "Every thermostat target becomes the home temperature, 21 °C",
+          "call": "climate.set_temperature",
+          "target": "climate.bedroom"
+        },
+        {
+          "when": "Press minus on the away temperature",
+          "then": "It becomes 15.5 °C and is stored",
+          "call": "input_number.set_value",
+          "target": "input_number.away_temperature"
+        },
+        {
+          "when": "Only one of three people leaves",
+          "then": "Nothing changes"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never turns a thermostat off",
+          "forbid": "climate.turn_off"
+        }
+      ],
+      "preview": {
+        "state": {
+          "away": 16,
+          "home": 21
+        },
+        "cards": [
+          {
+            "title": "Who is home",
+            "widgets": [
+              {
+                "type": "zones",
+                "items": [
+                  {
+                    "name": "Home",
+                    "icon": "home",
+                    "people": [
+                      "Alex",
+                      "Riley"
+                    ]
+                  },
+                  {
+                    "name": "Away",
+                    "icon": "map",
+                    "people": [
+                      "Sam"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "notice",
+                "tone": "info",
+                "text": "Two of three are home, so the thermostats stay at the home temperature."
+              }
+            ]
+          },
+          {
+            "title": "Temperatures",
+            "widgets": [
+              {
+                "type": "stepper",
+                "label": "Home",
+                "bind": "home",
+                "step": 0.5,
+                "min": 16,
+                "max": 25,
+                "unit": "°C",
+                "action": {
+                  "call": "input_number.set_value",
+                  "target": "input_number.home_temperature",
+                  "data": {
+                    "value": "$home"
+                  }
+                }
+              },
+              {
+                "type": "stepper",
+                "label": "Away",
+                "bind": "away",
+                "step": 0.5,
+                "min": 10,
+                "max": 20,
+                "unit": "°C",
+                "action": {
+                  "call": "input_number.set_value",
+                  "target": "input_number.away_temperature",
+                  "data": {
+                    "value": "$away"
+                  }
+                }
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Apply home now",
+                    "icon": "home",
+                    "style": "primary",
+                    "action": {
+                      "call": "climate.set_temperature",
+                      "target": [
+                        "climate.living_room",
+                        "climate.bedroom"
+                      ],
+                      "data": {
+                        "temperature": "$home"
+                      },
+                      "toast": "Thermostats set to the home temperature"
+                    }
+                  },
+                  {
+                    "label": "Apply away now",
+                    "icon": "leaf",
+                    "action": {
+                      "call": "climate.set_temperature",
+                      "target": [
+                        "climate.living_room",
+                        "climate.bedroom"
+                      ],
+                      "data": {
+                        "temperature": "$away"
+                      },
+                      "toast": "Thermostats set to the away temperature"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Ignore the guest",
+          "prompt": "Casey stays with us sometimes. Only count Alex, Sam and Riley.",
+          "reply": "Narrows the people it reads to <code>person.alex</code>, <code>person.sam</code> and <code>person.riley</code>, so Casey being home or away changes nothing. The two automations and the helpers are unchanged.",
+          "access": {
+            "reads": [
+              "person.alex",
+              "person.sam",
+              "person.riley",
+              "climate.*"
+            ],
+            "calls": [
+              "climate.set_temperature",
+              "input_number.set_value"
+            ],
+            "owns": [
+              "automation.eco_away",
+              "automation.comfort_return",
+              "input_number.away_temperature",
+              "input_number.home_temperature"
+            ]
+          },
+          "checks": [
+            {
+              "when": "Alex, Sam and Riley are away and Casey is home",
+              "then": "Every thermostat target becomes 16 °C",
+              "call": "climate.set_temperature",
+              "target": "climate.living_room"
+            },
+            {
+              "when": "Casey arrives while the others are away",
+              "then": "Nothing changes"
+            },
+            {
+              "when": "Riley arrives",
+              "then": "Every thermostat target becomes 21 °C",
+              "call": "climate.set_temperature",
+              "target": "climate.bedroom"
+            },
+            {
+              "when": "Press plus on the home temperature",
+              "then": "It becomes 21.5 °C and is stored",
+              "call": "input_number.set_value",
+              "target": "input_number.home_temperature"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never turns a thermostat off",
+              "forbid": "climate.turn_off"
+            }
+          ],
+          "preview": {
+            "state": {
+              "away": 16,
+              "home": 21
+            },
+            "cards": [
+              {
+                "title": "Who counts",
+                "widgets": [
+                  {
+                    "type": "zones",
+                    "items": [
+                      {
+                        "name": "Home",
+                        "icon": "home",
+                        "people": [
+                          "Alex",
+                          "Riley"
+                        ]
+                      },
+                      {
+                        "name": "Away",
+                        "icon": "map",
+                        "people": [
+                          "Sam"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "Casey is not counted."
+                  }
+                ]
+              },
+              {
+                "title": "Temperatures",
+                "widgets": [
+                  {
+                    "type": "stepper",
+                    "label": "Home",
+                    "bind": "home",
+                    "step": 0.5,
+                    "min": 16,
+                    "max": 25,
+                    "unit": "°C",
+                    "action": {
+                      "call": "input_number.set_value",
+                      "target": "input_number.home_temperature",
+                      "data": {
+                        "value": "$home"
+                      }
+                    }
+                  },
+                  {
+                    "type": "stepper",
+                    "label": "Away",
+                    "bind": "away",
+                    "step": 0.5,
+                    "min": 10,
+                    "max": 20,
+                    "unit": "°C",
+                    "action": {
+                      "call": "input_number.set_value",
+                      "target": "input_number.away_temperature",
+                      "data": {
+                        "value": "$away"
+                      }
+                    }
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Apply home now",
+                        "icon": "home",
+                        "style": "primary",
+                        "action": {
+                          "call": "climate.set_temperature",
+                          "target": [
+                            "climate.living_room",
+                            "climate.bedroom"
+                          ],
+                          "data": {
+                            "temperature": "$home"
+                          },
+                          "toast": "Thermostats set to the home temperature"
+                        }
+                      },
+                      {
+                        "label": "Apply away now",
+                        "icon": "leaf",
+                        "action": {
+                          "call": "climate.set_temperature",
+                          "target": [
+                            "climate.living_room",
+                            "climate.bedroom"
+                          ],
+                          "data": {
+                            "temperature": "$away"
+                          },
+                          "toast": "Thermostats set to the away temperature"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "bedroom-night-cooling",
+      "name": "Bedroom night cooling",
+      "icon": "moon",
+      "blurb": "Cools the bedroom to a set temperature each night and shows how it held overnight.",
+      "outcome": "build",
+      "prompt": "Cool the bedroom to 18 degrees from 22:00 to 07:00 and go back to normal in the morning. I'd like to see how the night went.",
+      "reply": "Uses <code>climate.bedroom</code> and the bedroom temperature sensor. The hours are a schedule helper the app owns, <code>schedule.bedroom_night</code>, and an automation it owns, <code>automation.bedroom_night_cooling</code>, sets cool mode at 18 °C when the schedule turns on and back to auto at 21 °C when it ends, with the page closed. The dial changes tonight's target with <code>climate.set_temperature</code>, and the chart is last night's readings. The dial says it is cooling, the chart marks the 18 degree target, and the hours are edited on the card.",
+      "access": {
+        "reads": [
+          "climate.bedroom",
+          "sensor.bedroom_temperature"
+        ],
+        "calls": [
+          "climate.set_temperature",
+          "climate.set_hvac_mode"
+        ],
+        "owns": [
+          "schedule.bedroom_night",
+          "automation.bedroom_night_cooling"
+        ]
+      },
+      "checks": [
+        {
+          "when": "The schedule turns on at 22:00",
+          "then": "The bedroom is set to cool mode",
+          "call": "climate.set_hvac_mode",
+          "target": "climate.bedroom"
+        },
+        {
+          "when": "The schedule turns on at 22:00",
+          "then": "The target becomes 18 °C",
+          "call": "climate.set_temperature",
+          "target": "climate.bedroom"
+        },
+        {
+          "when": "The schedule ends at 07:00",
+          "then": "The bedroom returns to auto at 21 °C"
+        },
+        {
+          "when": "Drag the off handle to 06:30",
+          "then": "The owned schedule ends at 06:30 and the bedroom returns to auto then"
+        },
+        {
+          "when": "Press minus twice on the dial",
+          "then": "Tonight's target becomes 17 °C"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never turns the bedroom off",
+          "forbid": "climate.turn_off"
+        }
+      ],
+      "preview": {
+        "state": {
+          "current": 19.4,
+          "target": 18,
+          "mode": "cool",
+          "night": [
+            {
+              "days": [
+                "mon",
+                "tue",
+                "wed",
+                "thu",
+                "fri",
+                "sat",
+                "sun"
+              ],
+              "from": "22:00",
+              "to": "07:00",
+              "on": true,
+              "name": "Night cooling"
+            }
+          ]
+        },
+        "cards": [
+          {
+            "title": "Bedroom",
+            "widgets": [
+              {
+                "type": "thermostat",
+                "label": "Bedroom",
+                "current": "$current",
+                "bind": "target",
+                "min": 15,
+                "max": 26,
+                "step": 0.5,
+                "unit": "°C",
+                "mode": "$mode",
+                "action": {
+                  "call": "climate.set_temperature",
+                  "target": "climate.bedroom",
+                  "data": {
+                    "temperature": "$target"
+                  }
+                },
+                "hvac": "cooling",
+                "sub": "Night schedule until 07:00"
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Cool now",
+                    "icon": "snow",
+                    "style": "primary",
+                    "action": {
+                      "call": "climate.set_hvac_mode",
+                      "target": "climate.bedroom",
+                      "data": {
+                        "hvac_mode": "cool"
+                      },
+                      "do": [
+                        {
+                          "set": "mode",
+                          "to": "cool"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Back to auto",
+                    "icon": "thermo",
+                    "action": {
+                      "call": "climate.set_hvac_mode",
+                      "target": "climate.bedroom",
+                      "data": {
+                        "hvac_mode": "auto"
+                      },
+                      "do": [
+                        {
+                          "set": "mode",
+                          "to": "auto"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Last night",
+            "widgets": [
+              {
+                "type": "chart",
+                "kind": "line",
+                "labels": [
+                  "22",
+                  "23",
+                  "00",
+                  "01",
+                  "02",
+                  "03",
+                  "04",
+                  "05",
+                  "06",
+                  "07"
+                ],
+                "values": [
+                  22.1,
+                  20.4,
+                  19.1,
+                  18.3,
+                  18.1,
+                  18.0,
+                  18.2,
+                  18.6,
+                  19.8,
+                  21.0
+                ],
+                "unit": "°C",
+                "now": 9,
+                "ref": {
+                  "value": 18,
+                  "label": "Target"
+                }
+              },
+              {
+                "type": "schedule",
+                "bind": "night",
+                "sunrise": "07:12",
+                "sunset": "17:41",
+                "action": {
+                  "toast": "Schedule saved"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Add the ceiling fan",
+          "prompt": "Run the bedroom ceiling fan on low during the night too.",
+          "reply": "Adds <code>fan.bedroom_ceiling</code>. The same owned automation sets it to 33 percent with <code>fan.set_percentage</code> when the schedule turns on and switches it off with <code>fan.turn_off</code> when it ends. The cooling is unchanged.",
+          "access": {
+            "reads": [
+              "climate.bedroom",
+              "sensor.bedroom_temperature",
+              "fan.bedroom_ceiling"
+            ],
+            "calls": [
+              "climate.set_temperature",
+              "climate.set_hvac_mode",
+              "fan.set_percentage",
+              "fan.turn_off"
+            ],
+            "owns": [
+              "schedule.bedroom_night",
+              "automation.bedroom_night_cooling"
+            ]
+          },
+          "checks": [
+            {
+              "when": "The schedule turns on at 22:00",
+              "then": "The fan is set to 33 percent",
+              "call": "fan.set_percentage",
+              "target": "fan.bedroom_ceiling"
+            },
+            {
+              "when": "The schedule ends at 07:00",
+              "then": "The fan turns off",
+              "call": "fan.turn_off",
+              "target": "fan.bedroom_ceiling"
+            },
+            {
+              "when": "The schedule turns on at 22:00",
+              "then": "The bedroom is set to cool at 18 °C",
+              "call": "climate.set_hvac_mode",
+              "target": "climate.bedroom"
+            },
+            {
+              "when": "Press plus on the dial",
+              "then": "Tonight's target becomes 18.5 °C",
+              "call": "climate.set_temperature",
+              "target": "climate.bedroom"
+            }
+          ],
+          "preview": {
+            "state": {
+              "current": 19.4,
+              "target": 18,
+              "mode": "cool",
+              "fan": 33,
+              "night": [
+                {
+                  "days": [
+                    "mon",
+                    "tue",
+                    "wed",
+                    "thu",
+                    "fri",
+                    "sat",
+                    "sun"
+                  ],
+                  "from": "22:00",
+                  "to": "07:00",
+                  "on": true,
+                  "name": "Night cooling"
+                }
+              ]
+            },
+            "cards": [
+              {
+                "title": "Bedroom",
+                "widgets": [
+                  {
+                    "type": "thermostat",
+                    "label": "Bedroom",
+                    "current": "$current",
+                    "bind": "target",
+                    "min": 15,
+                    "max": 26,
+                    "step": 0.5,
+                    "unit": "°C",
+                    "mode": "$mode",
+                    "action": {
+                      "call": "climate.set_temperature",
+                      "target": "climate.bedroom",
+                      "data": {
+                        "temperature": "$target"
+                      }
+                    },
+                    "hvac": "cooling",
+                    "sub": "Night schedule until 07:00"
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Cool now",
+                        "icon": "snow",
+                        "style": "primary",
+                        "action": {
+                          "call": "climate.set_hvac_mode",
+                          "target": "climate.bedroom",
+                          "data": {
+                            "hvac_mode": "cool"
+                          },
+                          "do": [
+                            {
+                              "set": "mode",
+                              "to": "cool"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Back to auto",
+                        "icon": "thermo",
+                        "action": {
+                          "call": "climate.set_hvac_mode",
+                          "target": "climate.bedroom",
+                          "data": {
+                            "hvac_mode": "auto"
+                          },
+                          "do": [
+                            {
+                              "set": "mode",
+                              "to": "auto"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "title": "Ceiling fan",
+                "widgets": [
+                  {
+                    "type": "tile",
+                    "icon": "fan",
+                    "name": "Ceiling fan",
+                    "state": "{fan}%",
+                    "on": "=fan > 0",
+                    "feature": {
+                      "kind": "modes",
+                      "bind": "fan",
+                      "options": [
+                        {
+                          "value": 0,
+                          "label": "Off"
+                        },
+                        {
+                          "value": 33,
+                          "label": "Low"
+                        },
+                        {
+                          "value": 66,
+                          "label": "Medium"
+                        }
+                      ],
+                      "action": {
+                        "call": "fan.set_percentage",
+                        "target": "fan.bedroom_ceiling",
+                        "data": {
+                          "percentage": "$fan"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Fan off",
+                        "icon": "power",
+                        "action": {
+                          "call": "fan.turn_off",
+                          "target": "fan.bedroom_ceiling",
+                          "do": [
+                            {
+                              "set": "fan",
+                              "to": 0
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "room-temperature-heatmap",
+      "name": "Room temperature heatmap",
+      "icon": "chart",
+      "blurb": "Every room's temperature across the day as a heatmap, plus the warmest and coolest.",
+      "outcome": "build",
+      "prompt": "Which rooms get too hot or too cold, and when? A picture of the day by room.",
+      "reply": "Reads every temperature sensor by device class, so a new room is added without a rebuild. The heatmap shades each room by hour for today. It only reads, so it calls nothing and owns nothing.",
+      "access": {
+        "reads": [
+          "sensor.*[temperature]"
+        ]
+      },
+      "checks": [
+        {
+          "when": "Open the app",
+          "then": "The heatmap shows 4 rooms by 8 time slots, the office warmest at 24.6 °C at 15:00"
+        },
+        {
+          "when": "Look at the stats",
+          "then": "Warmest is Office at 24.6 °C and coolest is Bedroom at 17.1 °C"
+        },
+        {
+          "when": "A new temperature sensor is added",
+          "then": "A new row appears without a rebuild"
+        },
+        {
+          "when": "Any time",
+          "then": "The app cannot change a thermostat",
+          "forbid": "climate.set_temperature"
+        }
+      ],
+      "preview": {
+        "state": {},
+        "cards": [
+          {
+            "title": "Today by room",
+            "widgets": [
+              {
+                "type": "stats",
+                "items": [
+                  {
+                    "label": "Warmest, Office",
+                    "value": "24.6",
+                    "unit": "°C"
+                  },
+                  {
+                    "label": "Coolest, Bedroom",
+                    "value": "17.1",
+                    "unit": "°C"
+                  }
+                ]
+              },
+              {
+                "type": "heatmap",
+                "rows": [
+                  "Office",
+                  "Living room",
+                  "Kitchen",
+                  "Bedroom"
+                ],
+                "columns": [
+                  "00",
+                  "03",
+                  "06",
+                  "09",
+                  "12",
+                  "15",
+                  "18",
+                  "21"
+                ],
+                "values": [
+                  [
+                    19.2,
+                    18.8,
+                    18.9,
+                    21.0,
+                    23.4,
+                    24.6,
+                    23.0,
+                    20.4
+                  ],
+                  [
+                    20.0,
+                    19.4,
+                    19.2,
+                    20.8,
+                    22.0,
+                    22.8,
+                    22.4,
+                    21.2
+                  ],
+                  [
+                    19.0,
+                    18.6,
+                    18.4,
+                    20.2,
+                    21.6,
+                    22.1,
+                    21.4,
+                    19.8
+                  ],
+                  [
+                    18.0,
+                    17.4,
+                    17.1,
+                    18.2,
+                    19.0,
+                    19.8,
+                    19.2,
+                    18.4
+                  ]
+                ],
+                "unit": "°C"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "heating-boost",
+      "name": "Heating boost",
+      "icon": "fire",
+      "blurb": "A button that heats the living room to 23 degrees for 30 minutes, then goes back by itself.",
+      "outcome": "build",
+      "prompt": "A boost button for the living room. Warm it up for half an hour and then put it back to how it was without me doing anything.",
+      "reply": "Uses <code>climate.living_room</code>. Boost saves the current target in <code>input_number.boost_previous_target</code> with <code>input_number.set_value</code>, sets the target to 23 °C with <code>climate.set_temperature</code> and starts <code>timer.heating_boost</code> for 30 minutes with <code>timer.start</code>. When the timer ends, the automation the app owns, <code>automation.boost_end</code>, sets the target back to the saved value. That runs with the page closed. Cancel calls <code>timer.cancel</code>, which ends the boost the same way.",
+      "access": {
+        "reads": [
+          "climate.living_room"
+        ],
+        "calls": [
+          "climate.set_temperature",
+          "timer.start",
+          "timer.cancel",
+          "input_number.set_value"
+        ],
+        "owns": [
+          "timer.heating_boost",
+          "automation.boost_end",
+          "input_number.boost_previous_target"
+        ]
+      },
+      "checks": [
+        {
+          "when": "Press Boost with the target at 21 °C",
+          "then": "21 is saved and the target becomes 23 °C",
+          "call": "climate.set_temperature",
+          "target": "climate.living_room"
+        },
+        {
+          "when": "Press Boost",
+          "then": "The previous target is saved",
+          "call": "input_number.set_value",
+          "target": "input_number.boost_previous_target"
+        },
+        {
+          "when": "Press Boost",
+          "then": "A 30 minute timer starts",
+          "call": "timer.start",
+          "target": "timer.heating_boost"
+        },
+        {
+          "when": "The timer finishes with the page closed",
+          "then": "The target returns to 21 °C"
+        },
+        {
+          "when": "Press Cancel after 10 minutes",
+          "then": "The timer stops and the target returns to 21 °C",
+          "call": "timer.cancel",
+          "target": "timer.heating_boost"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never turns the heating off",
+          "forbid": "climate.turn_off"
+        }
+      ],
+      "preview": {
+        "state": {
+          "current": 20.8,
+          "target": 21,
+          "mode": "heat",
+          "left": 0
+        },
+        "tick": {
+          "left": -1
+        },
+        "cards": [
+          {
+            "title": "Living room",
+            "widgets": [
+              {
+                "type": "thermostat",
+                "label": "Living room",
+                "current": "$current",
+                "bind": "target",
+                "min": 7,
+                "max": 30,
+                "step": 0.5,
+                "unit": "°C",
+                "mode": "$mode",
+                "action": {
+                  "call": "climate.set_temperature",
+                  "target": "climate.living_room",
+                  "data": {
+                    "temperature": "$target"
+                  }
+                }
+              },
+              {
+                "type": "timer",
+                "label": "Boost",
+                "bind": "left",
+                "seconds": 1800,
+                "start": {
+                  "call": "timer.start",
+                  "target": "timer.heating_boost",
+                  "data": {
+                    "duration": "00:30:00"
+                  },
+                  "do": [
+                    {
+                      "set": "target",
+                      "to": 23
+                    }
+                  ],
+                  "toast": "Boost to 23 °C for 30 minutes"
+                },
+                "cancel": {
+                  "call": "timer.cancel",
+                  "target": "timer.heating_boost",
+                  "do": [
+                    {
+                      "set": "target",
+                      "to": 21
+                    }
+                  ],
+                  "toast": "Boost ended, back to 21 °C"
+                }
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Save current target",
+                    "icon": "note",
+                    "action": {
+                      "call": "input_number.set_value",
+                      "target": "input_number.boost_previous_target",
+                      "data": {
+                        "value": "$target"
+                      },
+                      "toast": "Target saved for the end of the boost"
+                    }
+                  },
+                  {
+                    "label": "Heat to 23 °C",
+                    "icon": "fire",
+                    "style": "primary",
+                    "action": {
+                      "call": "climate.set_temperature",
+                      "target": "climate.living_room",
+                      "data": {
+                        "temperature": 23
+                      },
+                      "do": [
+                        {
+                          "set": "target",
+                          "to": 23
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": "When the timer ends the target goes back to what it was, even with this page closed."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

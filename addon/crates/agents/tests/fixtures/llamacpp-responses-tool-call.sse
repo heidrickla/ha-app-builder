@@ -1,0 +1,24 @@
+event: response.created
+data: {"type":"response.created","response":{"id":"resp_1sdBHRDU5d9gOVGqeKzNf7hzMM4NEwCy","object":"response","status":"in_progress"}}
+
+event: response.in_progress
+data: {"type":"response.in_progress","response":{"id":"resp_1sdBHRDU5d9gOVGqeKzNf7hzMM4NEwCy","object":"response","status":"in_progress"}}
+
+event: response.output_item.added
+data: {"type":"response.output_item.added","item":{"id":"fc_feh1q9pP6CdrewMxd8jmX5IFZvqS0wYj","arguments":"","call_id":"call_feh1q9pP6CdrewMxd8jmX5IFZvqS0wYj","name":"apply_patch","type":"function_call","status":"in_progress"}}
+
+event: response.function_call_arguments.delta
+data: {"type":"response.function_call_arguments.delta","delta":"{","item_id":"fc_feh1q9pP6CdrewMxd8jmX5IFZvqS0wYj"}
+
+event: response.function_call_arguments.delta
+data: {"type":"response.function_call_arguments.delta","delta":"\"input\":\"","item_id":"fc_feh1q9pP6CdrewMxd8jmX5IFZvqS0wYj"}
+
+event: response.function_call_arguments.delta
+data: {"type":"response.function_call_arguments.delta","delta":"***","item_id":"fc_feh1q9pP6CdrewMxd8jmX5IFZvqS0wYj"}
+
+event: response.output_item.done
+data: {"type":"response.output_item.done","item":{"id":"fc_feh1q9pP6CdrewMxd8jmX5IFZvqS0wYj","type":"function_call","status":"completed","arguments":"{\"input\":\"*** Begin Patch\\n*** Create File app.js\\nexport const probe = 1;\\n*** End Patch\"}","call_id":"call_feh1q9pP6CdrewMxd8jmX5IFZvqS0wYj","name":"apply_patch"}}
+
+event: response.completed
+data: {"type":"response.completed","response":{"id":"resp_1sdBHRDU5d9gOVGqeKzNf7hzMM4NEwCy","object":"response","created_at":1793439105,"status":"completed","model":"bonsai2-tools","output":[{"id":"fc_feh1q9pP6CdrewMxd8jmX5IFZvqS0wYj","type":"function_call","status":"completed","arguments":"{\"input\":\"*** Begin Patch\\n*** Create File app.js\\nexport const probe = 1;\\n*** End Patch\"}","call_id":"call_feh1q9pP6CdrewMxd8jmX5IFZvqS0wYj","name":"apply_patch"}],"usage":{"input_tokens":6679,"output_tokens":46,"total_tokens":6725,"input_tokens_details":{"cached_tokens":0}}},"timings":{"cache_n":0,"prompt_n":6679,"prompt_ms":14574.592,"prompt_per_token_ms":2.182151819134601,"prompt_per_second":458.26325704349046,"predicted_n":46,"predicted_ms":2198.114,"predicted_per_token_ms":48.84697777777778,"predicted_per_second":20.47209562379385}}
+

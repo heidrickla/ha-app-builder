@@ -1,0 +1,51 @@
+[package]
+name = "agents"
+version.workspace = true
+description = "The agent runners, write approval, MCP server and sign-in of the App Builder add-on"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "fake-claude"
+path = "tests/fakes/fake_claude.rs"
+test = false
+
+[[bin]]
+name = "fake-codex"
+path = "tests/fakes/fake_codex.rs"
+test = false
+
+[dependencies]
+async-trait.workspace = true
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
+base64.workspace = true
+checks = { version = "0.1.0", path = "../checks" }
+futures-util.workspace = true
+getrandom = "0.4"
+ha = { version = "0.1.0", path = "../ha" }
+programs = { version = "0.1.0", path = "../programs" }
+regex = "1"
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider"] }
+rootfs = { version = "0.1.0", path = "../rootfs" }
+supervise = { version = "0.1.0", path = "../supervise" }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rmcp = { version = "3.11.0", default-features = false, features = ["server", "macros", "schemars", "transport-streamable-http-server"] }
+schemars = "1"
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["process", "io-util", "fs"] }
+tokio-util = "0.7"
+tracing.workspace = true
+
+[dev-dependencies]
+# Tests that run as root never sweep the host's real users unless one asks to.
+supervise = { version = "0.1.0", path = "../supervise", features = ["stand-in"] }
+tempfile.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+
+[lints]
+workspace = true

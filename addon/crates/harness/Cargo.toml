@@ -1,0 +1,46 @@
+[package]
+name = "harness"
+version = "0.1.0"
+description = "The App Builder check harness: page composition, a mock home and headless Chromium"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+build = "build.rs"
+
+[[bin]]
+name = "harness-suite"
+path = "src/bin/harness-suite.rs"
+
+[dependencies]
+async-trait.workspace = true
+base64.workspace = true
+checks = { version = "0.1.0", path = "../checks" }
+chromiumoxide.workspace = true
+futures-util.workspace = true
+ha = { version = "0.1.0", path = "../ha" }
+lol_html.workspace = true
+manifest-rules = { version = "0.1.0", path = "../manifest-rules" }
+oxc_allocator.workspace = true
+oxc_ast.workspace = true
+oxc_ast_visit.workspace = true
+oxc_parser.workspace = true
+oxc_span.workspace = true
+programs = { version = "0.1.0", path = "../programs" }
+rootfs = { version = "0.1.0", path = "../rootfs" }
+supervise = { version = "0.1.0", path = "../supervise" }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["io-util", "process"] }
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["connect"] }
+tracing.workspace = true
+
+[dev-dependencies]
+# Tests that run as root never sweep the host's real users unless one asks to.
+supervise = { version = "0.1.0", path = "../supervise", features = ["stand-in"] }
+tempfile.workspace = true
+
+[lints]
+workspace = true

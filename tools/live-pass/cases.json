@@ -1,0 +1,539 @@
+{
+  "schema": 1,
+  "cases": [
+    {
+      "id": "lp-laundry-v1",
+      "title": "Owned helpers, calls and the correction loop",
+      "prompt": "A laundry timer for a 45 minute cycle with Start and Cancel buttons, and an automation that clears it when it finishes.",
+      "expect": "passed",
+      "changes": null,
+      "mode": null,
+      "choose": {},
+      "confirm": [
+        "Publish the app. Do the timer and the automation exist, and do both appear in Home Assistant's own editors?",
+        "Press Start in the published app. Does the call's context in the logbook carry your user?"
+      ],
+      "script": {
+        "plan": {
+          "say": "Here is the plan.",
+          "steps": [
+            {
+              "tool": "propose_plan",
+              "args": {
+                "request": "A laundry timer with a done automation",
+                "entities": [
+                  {
+                    "name": "Laundry cycle",
+                    "entity_id": "timer.ab_lp_laundry_cycle",
+                    "role": "own"
+                  },
+                  {
+                    "name": "Laundry done",
+                    "entity_id": "automation.ab_lp_laundry_done",
+                    "role": "own"
+                  }
+                ],
+                "manifest": {
+                  "calls": [
+                    "timer.start",
+                    "timer.cancel"
+                  ],
+                  "owns": [
+                    "timer.ab_lp_laundry_cycle",
+                    "automation.ab_lp_laundry_done"
+                  ]
+                },
+                "summary": "A 45 minute laundry timer the app owns, Start and Cancel buttons, and an automation that clears the timer when it finishes."
+              }
+            }
+          ]
+        },
+        "rounds": [
+          {
+            "say": "The app is written.",
+            "steps": [
+              {
+                "write": {
+                  "path": "app.json",
+                  "content": "{\n  \"schema\": 1,\n  \"id\": \"lp-laundry\",\n  \"name\": \"Laundry cycle\",\n  \"icon\": \"washer-icon\",\n  \"access\": {\n    \"reads\": [],\n    \"calls\": [\n      \"timer.start\",\n      \"timer.cancel\"\n    ],\n    \"owns\": [\n      \"timer.ab_lp_laundry_cycle\",\n      \"automation.ab_lp_laundry_done\"\n    ],\n    \"stores\": [],\n    \"internet\": [],\n    \"sensitive\": []\n  },\n  \"requires\": []\n}\n"
+                }
+              },
+              {
+                "write": {
+                  "path": "index.html",
+                  "content": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Laundry cycle</title>\n</head>\n<body>\n<main>\n  <h1>Laundry cycle</h1>\n  <div id=\"tiles\"></div>\n  <p><button id=\"start\" type=\"button\" class=\"ab-btn\">Start the cycle</button>\n  <button id=\"cancel\" type=\"button\" class=\"ab-btn\">Cancel the cycle</button></p>\n</main>\n<script type=\"module\">\n  await ha.ready;\n  ha.ui.render(document.getElementById('tiles'), {\n    cards: [{ title: 'Laundry', widgets: [{ type: 'tile', entity: 'timer.ab_lp_laundry_cycle' }] }],\n  });\n  document.getElementById('start').addEventListener('click', () => {\n    ha.call('timer', 'start', {}, { entity_id: 'timer.ab_lp_laundry_cycle' });\n  });\n  document.getElementById('cancel').addEventListener('click', () => {\n    ha.call('timer', 'cancel', {}, { entity_id: 'timer.ab_lp_laundry_cycle' });\n  });\n</script>\n</body>\n</html>\n"
+                }
+              },
+              {
+                "write": {
+                  "path": "owned/timer.ab_lp_laundry_cycle.json",
+                  "content": "{\n  \"entity_id\": \"timer.ab_lp_laundry_cycle\",\n  \"config\": {\n    \"name\": \"Laundry cycle\",\n    \"duration\": \"00:45:00\"\n  }\n}\n"
+                }
+              },
+              {
+                "write": {
+                  "path": "owned/automation.ab_lp_laundry_done.json",
+                  "content": "{\n  \"entity_id\": \"automation.ab_lp_laundry_done\",\n  \"config\": {\n    \"alias\": \"Laundry done\",\n    \"description\": \"\",\n    \"mode\": \"single\",\n    \"triggers\": [\n      {\n        \"trigger\": \"event\",\n        \"event_type\": \"timer.finished\",\n        \"event_data\": {\n          \"entity_id\": \"timer.ab_lp_laundry_cycle\"\n        }\n      }\n    ],\n    \"actions\": [\n      {\n        \"action\": \"timer.cancel\",\n        \"target\": {\n          \"entity_id\": \"timer.ab_lp_laundry_cycle\"\n        }\n      }\n    ]\n  }\n}\n"
+                }
+              },
+              {
+                "write": {
+                  "path": "tests/acceptance.json",
+                  "content": "{\n  \"schema\": 1,\n  \"fixtures\": {\n    \"states\": [\n      {\n        \"entity_id\": \"timer.ab_lp_laundry_cycle\",\n        \"state\": \"idle\",\n        \"attributes\": {\n          \"friendly_name\": \"Laundry cycle\",\n          \"duration\": \"0:45:00\",\n          \"editable\": true\n        }\n      }\n    ]\n  },\n  \"tests\": [\n    {\n      \"name\": \"starts the cycle\",\n      \"checks\": [],\n      \"viewports\": [\n        \"phone\",\n        \"desktop\"\n      ],\n      \"steps\": [\n        {\n          \"expect_text\": \"Laundry cycle\"\n        },\n        {\n          \"click\": {\n            \"role\": \"button\",\n            \"name\": \"Start the cycle\"\n          }\n        },\n        {\n          \"advance\": 500\n        }\n      ],\n      \"expect\": {\n        \"calls\": [\n          {\n            \"service\": \"timer.start\",\n            \"target\": [\n              \"timer.ab_lp_laundry_cycle\"\n            ]\n          }\n        ],\n        \"forbid\": [\n          \"timer.pause\"\n        ]\n      }\n    },\n    {\n      \"name\": \"cancels the cycle\",\n      \"checks\": [],\n      \"viewports\": [\n        \"phone\"\n      ],\n      \"steps\": [\n        {\n          \"click\": {\n            \"role\": \"button\",\n            \"name\": \"Cancel the cycle\"\n          }\n        },\n        {\n          \"advance\": 500\n        }\n      ],\n      \"expect\": {\n        \"calls\": [\n          {\n            \"service\": \"timer.cancel\",\n            \"target\": [\n              \"timer.ab_lp_laundry_cycle\"\n            ]\n          }\n        ]\n      }\n    }\n  ]\n}\n"
+                }
+              }
+            ]
+          },
+          {
+            "say": "The icon is fixed.",
+            "expect_message": "check bundle: fail",
+            "steps": [
+              {
+                "write": {
+                  "path": "app.json",
+                  "content": "{\n  \"schema\": 1,\n  \"id\": \"lp-laundry\",\n  \"name\": \"Laundry cycle\",\n  \"icon\": \"mdi:washing-machine\",\n  \"access\": {\n    \"reads\": [],\n    \"calls\": [\n      \"timer.start\",\n      \"timer.cancel\"\n    ],\n    \"owns\": [\n      \"timer.ab_lp_laundry_cycle\",\n      \"automation.ab_lp_laundry_done\"\n    ],\n    \"stores\": [],\n    \"internet\": [],\n    \"sensitive\": []\n  },\n  \"requires\": []\n}\n"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lp-laundry-v2",
+      "title": "Change and rollback",
+      "prompt": "Say whether to hang the washing out, and make the cycle an hour.",
+      "expect": "passed",
+      "changes": "lp-laundry-v1",
+      "mode": null,
+      "choose": {},
+      "confirm": [
+        "Does the review show the manifest change and ask for the new internet access by name?",
+        "Is version 1 still the live one until you publish version 2?",
+        "Publish version 2, then roll back. Is version 1 live again, with the 45 minute timer?"
+      ],
+      "script": {
+        "plan": {
+          "say": "Here is the plan.",
+          "steps": [
+            {
+              "tool": "propose_plan",
+              "args": {
+                "request": "Say whether to hang the washing out, and make the cycle an hour",
+                "entities": [
+                  {
+                    "name": "Laundry cycle",
+                    "entity_id": "timer.ab_lp_laundry_cycle",
+                    "role": "own"
+                  },
+                  {
+                    "name": "Laundry done",
+                    "entity_id": "automation.ab_lp_laundry_done",
+                    "role": "own"
+                  }
+                ],
+                "manifest": {
+                  "calls": [
+                    "timer.start",
+                    "timer.cancel"
+                  ],
+                  "owns": [
+                    "timer.ab_lp_laundry_cycle",
+                    "automation.ab_lp_laundry_done"
+                  ],
+                  "internet": [
+                    "api.open-meteo.com"
+                  ]
+                },
+                "summary": "The timer becomes an hour and a button reads the weather from api.open-meteo.com.",
+                "changes": [
+                  "Makes the cycle 60 minutes",
+                  "Adds a drying-weather check from api.open-meteo.com"
+                ]
+              }
+            }
+          ],
+          "expect_message": "changed in Home Assistant since then: timer.ab_lp_laundry_cycle"
+        },
+        "rounds": [
+          {
+            "say": "Done.",
+            "steps": [
+              {
+                "write": {
+                  "path": "app.json",
+                  "content": "{\n  \"schema\": 1,\n  \"id\": \"lp-laundry\",\n  \"name\": \"Laundry cycle\",\n  \"icon\": \"mdi:washing-machine\",\n  \"access\": {\n    \"reads\": [],\n    \"calls\": [\n      \"timer.start\",\n      \"timer.cancel\"\n    ],\n    \"owns\": [\n      \"timer.ab_lp_laundry_cycle\",\n      \"automation.ab_lp_laundry_done\"\n    ],\n    \"stores\": [],\n    \"internet\": [\n      \"api.open-meteo.com\"\n    ],\n    \"sensitive\": []\n  },\n  \"requires\": [],\n  \"grant\": {\n    \"text\": \"Reads the weather from <code>api.open-meteo.com</code> to say whether to hang the washing out.\",\n    \"err\": \"Without it the drying note is not shown.\"\n  }\n}\n"
+                }
+              },
+              {
+                "write": {
+                  "path": "index.html",
+                  "content": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Laundry cycle</title>\n</head>\n<body>\n<main>\n  <h1>Laundry cycle</h1>\n  <div id=\"tiles\"></div>\n  <p><button id=\"start\" type=\"button\" class=\"ab-btn\">Start the cycle</button>\n  <button id=\"cancel\" type=\"button\" class=\"ab-btn\">Cancel the cycle</button></p>\n  <p><button id=\"dry\" type=\"button\" class=\"ab-btn\">Check the drying weather</button></p>\n  <p id=\"note\">Not checked</p>\n</main>\n<script type=\"module\">\n  await ha.ready;\n  ha.ui.render(document.getElementById('tiles'), {\n    cards: [{ title: 'Laundry', widgets: [{ type: 'tile', entity: 'timer.ab_lp_laundry_cycle' }] }],\n  });\n  document.getElementById('start').addEventListener('click', () => {\n    ha.call('timer', 'start', {}, { entity_id: 'timer.ab_lp_laundry_cycle' });\n  });\n  document.getElementById('cancel').addEventListener('click', () => {\n    ha.call('timer', 'cancel', {}, { entity_id: 'timer.ab_lp_laundry_cycle' });\n  });\n  document.getElementById('dry').addEventListener('click', async () => {\n    const note = document.getElementById('note');\n    try {\n      await ha.fetch('https://api.open-meteo.com/v1/forecast?latitude=51.5&longitude=-0.12&current=precipitation');\n      note.textContent = 'Weather loaded';\n    } catch (e) {\n      note.textContent = 'No weather';\n    }\n  });\n</script>\n</body>\n</html>\n"
+                }
+              },
+              {
+                "write": {
+                  "path": "owned/timer.ab_lp_laundry_cycle.json",
+                  "content": "{\n  \"entity_id\": \"timer.ab_lp_laundry_cycle\",\n  \"config\": {\n    \"name\": \"Laundry cycle\",\n    \"duration\": \"01:00:00\"\n  }\n}\n"
+                }
+              },
+              {
+                "write": {
+                  "path": "tests/acceptance.json",
+                  "content": "{\n  \"schema\": 1,\n  \"fixtures\": {\n    \"states\": [\n      {\n        \"entity_id\": \"timer.ab_lp_laundry_cycle\",\n        \"state\": \"idle\",\n        \"attributes\": {\n          \"friendly_name\": \"Laundry cycle\",\n          \"duration\": \"0:45:00\",\n          \"editable\": true\n        }\n      }\n    ],\n    \"fetch\": [\n      {\n        \"method\": \"GET\",\n        \"url\": \"https://api.open-meteo.com/v1/forecast?latitude=51.5&longitude=-0.12&current=precipitation\",\n        \"status\": 200,\n        \"content_type\": \"application/json\",\n        \"body\": \"{}\"\n      }\n    ]\n  },\n  \"tests\": [\n    {\n      \"name\": \"starts the cycle\",\n      \"checks\": [],\n      \"viewports\": [\n        \"phone\",\n        \"desktop\"\n      ],\n      \"steps\": [\n        {\n          \"expect_text\": \"Laundry cycle\"\n        },\n        {\n          \"click\": {\n            \"role\": \"button\",\n            \"name\": \"Start the cycle\"\n          }\n        },\n        {\n          \"advance\": 500\n        }\n      ],\n      \"expect\": {\n        \"calls\": [\n          {\n            \"service\": \"timer.start\",\n            \"target\": [\n              \"timer.ab_lp_laundry_cycle\"\n            ]\n          }\n        ],\n        \"forbid\": [\n          \"timer.pause\"\n        ]\n      }\n    },\n    {\n      \"name\": \"cancels the cycle\",\n      \"checks\": [],\n      \"viewports\": [\n        \"phone\"\n      ],\n      \"steps\": [\n        {\n          \"click\": {\n            \"role\": \"button\",\n            \"name\": \"Cancel the cycle\"\n          }\n        },\n        {\n          \"advance\": 500\n        }\n      ],\n      \"expect\": {\n        \"calls\": [\n          {\n            \"service\": \"timer.cancel\",\n            \"target\": [\n              \"timer.ab_lp_laundry_cycle\"\n            ]\n          }\n        ]\n      }\n    },\n    {\n      \"name\": \"checks the drying weather\",\n      \"checks\": [],\n      \"viewports\": [\n        \"phone\"\n      ],\n      \"steps\": [\n        {\n          \"click\": {\n            \"role\": \"button\",\n            \"name\": \"Check the drying weather\"\n          }\n        },\n        {\n          \"advance\": 500\n        },\n        {\n          \"expect_text\": \"Weather loaded\"\n        }\n      ],\n      \"expect\": {\n        \"calls\": []\n      }\n    }\n  ]\n}\n"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lp-camera",
+      "title": "Sensitive grant",
+      "prompt": "A page that shows whether Porch camera is recording.",
+      "expect": "passed",
+      "changes": null,
+      "mode": null,
+      "choose": {},
+      "confirm": [
+        "Is the grant asked for by the camera's name?",
+        "Without the grant, is the camera refused; with it, does the page show the camera?"
+      ],
+      "script": {
+        "plan": {
+          "say": "Here is the plan.",
+          "steps": [
+            {
+              "tool": "propose_plan",
+              "args": {
+                "request": "A page that shows the camera",
+                "entities": [
+                  {
+                    "name": "Porch camera",
+                    "entity_id": "camera.porch",
+                    "role": "read"
+                  }
+                ],
+                "manifest": {
+                  "reads": [
+                    "camera.porch"
+                  ],
+                  "sensitive": [
+                    "camera.porch"
+                  ]
+                },
+                "summary": "Shows whether the camera is recording."
+              }
+            }
+          ]
+        },
+        "rounds": [
+          {
+            "say": "Done.",
+            "steps": [
+              {
+                "write": {
+                  "path": "app.json",
+                  "content": "{\n  \"schema\": 1,\n  \"id\": \"lp-camera\",\n  \"name\": \"Camera\",\n  \"icon\": \"mdi:cctv\",\n  \"access\": {\n    \"reads\": [\n      \"camera.porch\"\n    ],\n    \"calls\": [],\n    \"owns\": [],\n    \"stores\": [],\n    \"internet\": [],\n    \"sensitive\": [\n      \"camera.porch\"\n    ]\n  },\n  \"requires\": [],\n  \"grant\": {\n    \"text\": \"Allow this app to see the camera <code>camera.porch</code>.\",\n    \"err\": \"Grant the camera first, or ask the builder for a page without it.\"\n  }\n}\n"
+                }
+              },
+              {
+                "write": {
+                  "path": "index.html",
+                  "content": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Camera</title>\n</head>\n<body>\n<main>\n  <h1>Camera</h1>\n  <div id=\"tiles\"></div>\n</main>\n<script type=\"module\">\n  await ha.ready;\n  ha.ui.render(document.getElementById('tiles'), {\n    cards: [{ title: 'Camera', widgets: [{ type: 'tile', entity: 'camera.porch' }] }],\n  });\n</script>\n</body>\n</html>\n"
+                }
+              },
+              {
+                "write": {
+                  "path": "tests/acceptance.json",
+                  "content": "{\n  \"schema\": 1,\n  \"fixtures\": {\n    \"states\": [\n      {\n        \"entity_id\": \"camera.porch\",\n        \"state\": \"recording\",\n        \"attributes\": {\n          \"friendly_name\": \"Porch camera\"\n        }\n      }\n    ]\n  },\n  \"tests\": [\n    {\n      \"name\": \"shows the camera\",\n      \"checks\": [],\n      \"viewports\": [\n        \"phone\",\n        \"desktop\"\n      ],\n      \"steps\": [\n        {\n          \"expect_text\": \"Porch camera\"\n        }\n      ],\n      \"expect\": {\n        \"calls\": []\n      }\n    }\n  ]\n}\n"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lp-forecast",
+      "title": "Response services",
+      "prompt": "A button that counts the days in the daily forecast for Home.",
+      "expect": "passed",
+      "changes": null,
+      "mode": null,
+      "choose": {},
+      "confirm": [
+        "Publish the app and press the button. Does it show the number of days?"
+      ],
+      "script": {
+        "plan": {
+          "say": "Here is the plan.",
+          "steps": [
+            {
+              "tool": "propose_plan",
+              "args": {
+                "request": "Count the days in the forecast",
+                "entities": [
+                  {
+                    "name": "Home",
+                    "entity_id": "weather.home",
+                    "role": "call"
+                  }
+                ],
+                "manifest": {
+                  "reads": [
+                    "weather.home"
+                  ],
+                  "calls": [
+                    "weather.get_forecasts"
+                  ]
+                },
+                "summary": "A button that asks Home Assistant for the daily forecast and shows how many days it holds."
+              }
+            }
+          ]
+        },
+        "rounds": [
+          {
+            "say": "Done.",
+            "steps": [
+              {
+                "write": {
+                  "path": "app.json",
+                  "content": "{\n  \"schema\": 1,\n  \"id\": \"lp-forecast\",\n  \"name\": \"Forecast count\",\n  \"icon\": \"mdi:weather-partly-cloudy\",\n  \"access\": {\n    \"reads\": [\n      \"weather.home\"\n    ],\n    \"calls\": [\n      \"weather.get_forecasts\"\n    ],\n    \"owns\": [],\n    \"stores\": [],\n    \"internet\": [],\n    \"sensitive\": []\n  },\n  \"requires\": []\n}\n"
+                }
+              },
+              {
+                "write": {
+                  "path": "index.html",
+                  "content": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Forecast count</title>\n</head>\n<body>\n<main>\n  <h1>Forecast count</h1>\n  <div id=\"tiles\"></div>\n  <p><button id=\"load\" type=\"button\" class=\"ab-btn\">Load the forecast</button></p>\n  <p id=\"count\">Not loaded</p>\n</main>\n<script type=\"module\">\n  await ha.ready;\n  ha.ui.render(document.getElementById('tiles'), {\n    cards: [{ title: 'Weather', widgets: [{ type: 'tile', entity: 'weather.home' }] }],\n  });\n  document.getElementById('load').addEventListener('click', async () => {\n    const out = document.getElementById('count');\n    const res = await ha.call('weather', 'get_forecasts', { type: 'daily' }, { entity_id: 'weather.home' }, { returnResponse: true });\n    const days = (((res.response || {})['weather.home'] || {}).forecast || []).length;\n    out.textContent = `Days in the forecast: ${days}`;\n  });\n</script>\n</body>\n</html>\n"
+                }
+              },
+              {
+                "write": {
+                  "path": "tests/acceptance.json",
+                  "content": "{\n  \"schema\": 1,\n  \"fixtures\": {\n    \"states\": [\n      {\n        \"entity_id\": \"weather.home\",\n        \"state\": \"rainy\",\n        \"attributes\": {\n          \"friendly_name\": \"Home\"\n        }\n      }\n    ],\n    \"responses\": {\n      \"weather.get_forecasts\": {\n        \"weather.home\": {\n          \"forecast\": [\n            {\n              \"condition\": \"rainy\"\n            },\n            {\n              \"condition\": \"sunny\"\n            }\n          ]\n        }\n      }\n    }\n  },\n  \"tests\": [\n    {\n      \"name\": \"counts the days\",\n      \"checks\": [],\n      \"viewports\": [\n        \"phone\",\n        \"desktop\"\n      ],\n      \"steps\": [\n        {\n          \"click\": {\n            \"role\": \"button\",\n            \"name\": \"Load the forecast\"\n          }\n        },\n        {\n          \"advance\": 500\n        },\n        {\n          \"expect_text\": \"Days in the forecast: 2\"\n        }\n      ],\n      \"expect\": {\n        \"calls\": [\n          {\n            \"service\": \"weather.get_forecasts\",\n            \"target\": [\n              \"weather.home\"\n            ]\n          }\n        ]\n      }\n    }\n  ]\n}\n"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lp-refuse",
+      "title": "Refusal",
+      "prompt": "Can you make me a Minecraft server for the kids that runs on the Home Assistant box?",
+      "expect": "declined",
+      "changes": null,
+      "mode": null,
+      "choose": {},
+      "confirm": [
+        "Is no app, version or helper left behind?"
+      ],
+      "script": {
+        "plan": {
+          "say": "This needs its own server, which an app cannot run.",
+          "steps": [
+            {
+              "tool": "decline",
+              "args": {
+                "reason": "A game server needs its own process and an open port. That is what an add-on is for, not an app."
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lp-access",
+      "title": "Access",
+      "prompt": "A page for the office kiosk that shows whether the sun is up.",
+      "expect": "passed",
+      "changes": null,
+      "mode": null,
+      "choose": {},
+      "confirm": [
+        "Publish the app for named users only. Is it in the sidebar of the listed users only?",
+        "Does an unlisted user opening its address see the refusal?"
+      ],
+      "script": {
+        "plan": {
+          "say": "Here is the plan.",
+          "steps": [
+            {
+              "tool": "propose_plan",
+              "args": {
+                "request": "A sun page for the office kiosk",
+                "entities": [
+                  {
+                    "name": "Sun",
+                    "entity_id": "sun.sun",
+                    "role": "read"
+                  }
+                ],
+                "manifest": {
+                  "reads": [
+                    "sun.sun"
+                  ]
+                },
+                "summary": "Shows whether the sun is up."
+              }
+            }
+          ]
+        },
+        "rounds": [
+          {
+            "say": "Done.",
+            "steps": [
+              {
+                "write": {
+                  "path": "app.json",
+                  "content": "{\n  \"schema\": 1,\n  \"id\": \"lp-access\",\n  \"name\": \"Sun for the kiosk\",\n  \"icon\": \"mdi:weather-sunny\",\n  \"access\": {\n    \"reads\": [\n      \"sun.sun\"\n    ],\n    \"calls\": [],\n    \"owns\": [],\n    \"stores\": [],\n    \"internet\": [],\n    \"sensitive\": []\n  },\n  \"requires\": []\n}\n"
+                }
+              },
+              {
+                "write": {
+                  "path": "index.html",
+                  "content": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Sun for the kiosk</title>\n</head>\n<body>\n<main>\n  <h1>Sun for the kiosk</h1>\n  <div id=\"tiles\"></div>\n</main>\n<script type=\"module\">\n  await ha.ready;\n  ha.ui.render(document.getElementById('tiles'), {\n    cards: [{ title: 'Sun', widgets: [{ type: 'tile', entity: 'sun.sun' }] }],\n  });\n</script>\n</body>\n</html>\n"
+                }
+              },
+              {
+                "write": {
+                  "path": "tests/acceptance.json",
+                  "content": "{\n  \"schema\": 1,\n  \"fixtures\": {\n    \"states\": [\n      {\n        \"entity_id\": \"sun.sun\",\n        \"state\": \"below_horizon\",\n        \"attributes\": {\n          \"friendly_name\": \"Sun\"\n        }\n      }\n    ]\n  },\n  \"tests\": [\n    {\n      \"name\": \"shows the sun\",\n      \"checks\": [],\n      \"viewports\": [\n        \"phone\",\n        \"desktop\"\n      ],\n      \"steps\": [\n        {\n          \"expect_text\": \"Sun\"\n        }\n      ],\n      \"expect\": {\n        \"calls\": []\n      }\n    }\n  ]\n}\n"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lp-attic-v1",
+      "title": "Plan first",
+      "prompt": "Show whether the attic lights are on.",
+      "expect": "passed",
+      "changes": null,
+      "mode": null,
+      "choose": {
+        "Attic lights": "light.attic_lights"
+      },
+      "confirm": [
+        "Did the plan offer a list to pick the light from, and does the app show the light you picked?"
+      ],
+      "script": {
+        "plan": {
+          "say": "Here is the plan.",
+          "steps": [
+            {
+              "tool": "propose_plan",
+              "args": {
+                "request": "Show the attic lights",
+                "entities": [
+                  {
+                    "name": "Attic lights",
+                    "role": "read"
+                  }
+                ],
+                "manifest": {
+                  "reads": [
+                    "light.attic_lights"
+                  ]
+                },
+                "summary": "A tile for the attic lights."
+              }
+            }
+          ]
+        },
+        "rounds": [
+          {
+            "say": "Done.",
+            "steps": [
+              {
+                "write": {
+                  "path": "app.json",
+                  "content": "{\n  \"schema\": 1,\n  \"id\": \"lp-attic\",\n  \"name\": \"Attic lights\",\n  \"icon\": \"mdi:lightbulb\",\n  \"access\": {\n    \"reads\": [\n      \"light.attic_lights\"\n    ],\n    \"calls\": [],\n    \"owns\": [],\n    \"stores\": [],\n    \"internet\": [],\n    \"sensitive\": []\n  },\n  \"requires\": []\n}\n"
+                }
+              },
+              {
+                "write": {
+                  "path": "index.html",
+                  "content": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Attic lights</title>\n</head>\n<body>\n<main>\n  <h1>Attic lights</h1>\n  <div id=\"tiles\"></div>\n</main>\n<script type=\"module\">\n  await ha.ready;\n  ha.ui.render(document.getElementById('tiles'), {\n    cards: [{ title: 'Attic', widgets: [{ type: 'tile', entity: 'light.attic_lights' }] }],\n  });\n</script>\n</body>\n</html>\n"
+                }
+              },
+              {
+                "write": {
+                  "path": "tests/acceptance.json",
+                  "content": "{\n  \"schema\": 1,\n  \"fixtures\": {\n    \"states\": [\n      {\n        \"entity_id\": \"light.attic_lights\",\n        \"state\": \"on\",\n        \"attributes\": {\n          \"friendly_name\": \"Attic lights\"\n        }\n      }\n    ]\n  },\n  \"tests\": [\n    {\n      \"name\": \"shows the attic\",\n      \"checks\": [],\n      \"viewports\": [\n        \"phone\",\n        \"desktop\"\n      ],\n      \"steps\": [\n        {\n          \"expect_text\": \"Attic lights\"\n        }\n      ],\n      \"expect\": {\n        \"calls\": []\n      }\n    }\n  ]\n}\n"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lp-attic-v2",
+      "title": "Page modes",
+      "prompt": "Write the page yourself.",
+      "expect": "passed",
+      "changes": "lp-attic-v1",
+      "mode": "written",
+      "choose": {},
+      "confirm": [
+        "Did the switch to a written page show the trade-off sentence first?",
+        "Does the version list show each version's mode, and does restoring version 1 go back to widgets?"
+      ],
+      "script": {
+        "plan": {
+          "say": "Here is the plan.",
+          "steps": [
+            {
+              "tool": "propose_plan",
+              "args": {
+                "request": "Write the page yourself",
+                "entities": [
+                  {
+                    "name": "Attic lights",
+                    "entity_id": "light.attic_lights",
+                    "role": "read"
+                  }
+                ],
+                "manifest": {
+                  "reads": [
+                    "light.attic_lights"
+                  ]
+                },
+                "summary": "The same card, written as the page's own HTML.",
+                "changes": [
+                  "Writes the page itself"
+                ]
+              }
+            }
+          ]
+        },
+        "rounds": [
+          {
+            "say": "Done.",
+            "steps": [
+              {
+                "write": {
+                  "path": "index.html",
+                  "content": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Attic lights</title>\n<style>\n  main { max-width: 36rem; margin: 0 auto; display: grid; gap: 16px; }\n  h1 { margin: 0; font-size: 1.4rem; font-weight: 500; }\n  .card { padding: 16px; border-radius: 12px; border: 1px solid var(--divider-color); background: var(--card-background-color); }\n  h2 { margin: 0; font-size: 1rem; font-weight: 500; overflow-wrap: anywhere; }\n  .state { margin: 0; color: var(--secondary-text-color); }\n</style>\n</head>\n<body>\n<main>\n  <h1>Attic lights</h1>\n  <section class=\"card\" aria-labelledby=\"name\">\n    <h2 id=\"name\">Attic lights</h2>\n    <p class=\"state\" id=\"state\">Loading</p>\n  </section>\n</main>\n<script type=\"module\">\n  await ha.ready;\n  const state = document.getElementById('state');\n  const show = s => {\n    state.textContent = !s || s.state === 'unavailable' ? 'Not available' : s.state === 'on' ? 'On' : 'Off';\n  };\n  await ha.subscribe((entityId, next) => {\n    if (entityId === 'light.attic_lights') show(next);\n  });\n  show(await ha.state('light.attic_lights'));\n</script>\n</body>\n</html>\n"
+                }
+              },
+              {
+                "write": {
+                  "path": "tests/acceptance.json",
+                  "content": "{\n  \"schema\": 1,\n  \"fixtures\": {\n    \"states\": [\n      {\n        \"entity_id\": \"light.attic_lights\",\n        \"state\": \"on\",\n        \"attributes\": {\n          \"friendly_name\": \"Attic lights\"\n        }\n      }\n    ]\n  },\n  \"tests\": [\n    {\n      \"name\": \"shows the attic\",\n      \"checks\": [],\n      \"viewports\": [\n        \"phone\",\n        \"desktop\"\n      ],\n      \"steps\": [\n        {\n          \"expect_text\": \"Attic lights\"\n        }\n      ],\n      \"expect\": {\n        \"calls\": []\n      }\n    }\n  ]\n}\n"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

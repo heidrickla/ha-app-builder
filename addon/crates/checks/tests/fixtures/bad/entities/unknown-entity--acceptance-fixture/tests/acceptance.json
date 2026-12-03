@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "fixtures": {
+    "states": [
+      {
+        "entity_id": "light.kitchen",
+        "state": "on",
+        "attributes": {
+          "friendly_name": "Kitchen"
+        }
+      },
+      {
+        "entity_id": "light.lounge",
+        "state": "on"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "name": "turns the kitchen light off",
+      "checks": [
+        0
+      ],
+      "viewports": [
+        "phone"
+      ],
+      "steps": [
+        {
+          "click": {
+            "text": "Kitchen"
+          }
+        }
+      ],
+      "expect": {
+        "calls": [
+          {
+            "service": "light.turn_off",
+            "target": [
+              "light.kitchen"
+            ],
+            "data": {}
+          }
+        ]
+      }
+    }
+  ]
+}

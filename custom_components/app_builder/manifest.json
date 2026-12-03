@@ -1,0 +1,14 @@
+{
+  "domain": "app_builder",
+  "name": "App Builder",
+  "after_dependencies": ["automation", "diagnostics", "hassio", "recorder", "repairs", "script"],
+  "codeowners": ["@heidrickla"],
+  "config_flow": true,
+  "dependencies": ["frontend", "http", "websocket_api"],
+  "documentation": "https://github.com/heidrickla/ha-app-builder",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/heidrickla/ha-app-builder/issues",
+  "requirements": [],
+  "version": "0.1.4"
+}

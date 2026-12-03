@@ -1,0 +1,4283 @@
+{
+  "category": {
+    "id": "lighting",
+    "name": "Lighting",
+    "icon": "bulb"
+  },
+  "samples": [
+    {
+      "id": "lights-left-on",
+      "name": "Lights left on",
+      "icon": "bulb",
+      "blurb": "Every light that is on right now, on a floor plan, with one tap to turn it off.",
+      "outcome": "build",
+      "prompt": "Show which lights are on and let me turn them off.",
+      "reply": "Reads every light as a group, so a new light shows up without a rebuild. The app may call <code>light.turn_off</code> only: it can switch lights off but never on. Lit rooms glow on the plan; tap one to switch its light off. The tile counts the lights on and draws the last 24 hours; the list shows the first three with a button for the rest.",
+      "access": {
+        "reads": [
+          "light.*"
+        ],
+        "calls": [
+          "light.turn_off"
+        ]
+      },
+      "checks": [
+        {
+          "when": "The kitchen light and the porch light are on",
+          "then": "Both are lit on the plan and listed, and the count says 2 on"
+        },
+        {
+          "when": "Four lights are on",
+          "then": "The list shows three and a button reading 1 more"
+        },
+        {
+          "when": "Every light is off",
+          "then": "The list says Every light is off"
+        },
+        {
+          "when": "Open the app",
+          "then": "The tile shows the number of lights on now and how many were on each hour of the last day"
+        },
+        {
+          "when": "Tap the kitchen on the plan",
+          "then": "The kitchen light turns off and drops from the list",
+          "call": "light.turn_off",
+          "target": "light.kitchen"
+        },
+        {
+          "when": "A new light is added to Home Assistant",
+          "then": "It appears without rebuilding the app"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never turns a light on",
+          "forbid": "light.turn_on"
+        }
+      ],
+      "preview": {
+        "state": {
+          "kitchen": true,
+          "living": true,
+          "office": true,
+          "porch": true,
+          "hall": false,
+          "bedroom": false,
+          "bath": false,
+          "dining": false
+        },
+        "cards": [
+          {
+            "title": "{=kitchen + living + office + porch + hall + bedroom + bath + dining} lights on",
+            "widgets": [
+              {
+                "type": "tile",
+                "icon": "bulb",
+                "name": "Lights on",
+                "state": "{=kitchen + living + office + porch + hall + bedroom + bath + dining} of 8",
+                "on": "=kitchen + living + office + porch + hall + bedroom + bath + dining > 0",
+                "feature": {
+                  "kind": "trend",
+                  "values": [
+                    2,
+                    2,
+                    1,
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    1,
+                    3,
+                    4,
+                    3,
+                    2,
+                    1,
+                    1,
+                    2,
+                    3,
+                    5,
+                    6,
+                    7,
+                    6,
+                    5,
+                    4,
+                    4
+                  ],
+                  "unit": "lights"
+                }
+              },
+              {
+                "type": "floorplan",
+                "rooms": [
+                  {
+                    "name": "Kitchen",
+                    "x": 0,
+                    "y": 0,
+                    "w": 4,
+                    "h": 3,
+                    "on": "$kitchen",
+                    "action": {
+                      "call": "light.turn_off",
+                      "target": "light.kitchen",
+                      "do": [
+                        {
+                          "set": "kitchen",
+                          "to": false
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "name": "Dining",
+                    "x": 4,
+                    "y": 0,
+                    "w": 3,
+                    "h": 3,
+                    "on": "$dining",
+                    "action": {
+                      "call": "light.turn_off",
+                      "target": "light.dining",
+                      "do": [
+                        {
+                          "set": "dining",
+                          "to": false
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "name": "Living room",
+                    "x": 7,
+                    "y": 0,
+                    "w": 5,
+                    "h": 4,
+                    "on": "$living",
+                    "action": {
+                      "call": "light.turn_off",
+                      "target": "light.living_room_lamp",
+                      "do": [
+                        {
+                          "set": "living",
+                          "to": false
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "name": "Hall",
+                    "x": 0,
+                    "y": 3,
+                    "w": 7,
+                    "h": 1,
+                    "on": "$hall",
+                    "action": {
+                      "call": "light.turn_off",
+                      "target": "light.hallway",
+                      "do": [
+                        {
+                          "set": "hall",
+                          "to": false
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "name": "Office",
+                    "x": 0,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4,
+                    "on": "$office",
+                    "action": {
+                      "call": "light.turn_off",
+                      "target": "light.office_desk",
+                      "do": [
+                        {
+                          "set": "office",
+                          "to": false
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "name": "Bath",
+                    "x": 4,
+                    "y": 4,
+                    "w": 3,
+                    "h": 2,
+                    "on": "$bath",
+                    "action": {
+                      "call": "light.turn_off",
+                      "target": "light.bathroom",
+                      "do": [
+                        {
+                          "set": "bath",
+                          "to": false
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "name": "Bedroom",
+                    "x": 7,
+                    "y": 4,
+                    "w": 5,
+                    "h": 4,
+                    "on": "$bedroom",
+                    "action": {
+                      "call": "light.turn_off",
+                      "target": "light.bedroom",
+                      "do": [
+                        {
+                          "set": "bedroom",
+                          "to": false
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "name": "Porch",
+                    "x": 4,
+                    "y": 6,
+                    "w": 3,
+                    "h": 2,
+                    "on": "$porch",
+                    "action": {
+                      "call": "light.turn_off",
+                      "target": "light.porch",
+                      "do": [
+                        {
+                          "set": "porch",
+                          "to": false
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "rows",
+                "items": [
+                  {
+                    "icon": "bulb",
+                    "name": "Kitchen",
+                    "sub": "Kitchen",
+                    "toggle": "$kitchen",
+                    "show": "$kitchen",
+                    "action": {
+                      "call": "light.turn_off",
+                      "target": "light.kitchen"
+                    }
+                  },
+                  {
+                    "icon": "bulb",
+                    "name": "Lamp",
+                    "sub": "Living room",
+                    "toggle": "$living",
+                    "show": "$living",
+                    "action": {
+                      "call": "light.turn_off",
+                      "target": "light.living_room_lamp"
+                    }
+                  },
+                  {
+                    "icon": "bulb",
+                    "name": "Desk light",
+                    "sub": "Office",
+                    "toggle": "$office",
+                    "show": "$office",
+                    "action": {
+                      "call": "light.turn_off",
+                      "target": "light.office_desk"
+                    }
+                  },
+                  {
+                    "icon": "bulb",
+                    "name": "Porch",
+                    "sub": "Outside",
+                    "toggle": "$porch",
+                    "show": "$porch",
+                    "action": {
+                      "call": "light.turn_off",
+                      "target": "light.porch"
+                    }
+                  }
+                ],
+                "limit": 3,
+                "empty": "Every light is off"
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Turn off anything still on at midnight",
+          "prompt": "Also turn off anything still on at midnight.",
+          "reply": "Added an automation the app owns: at 00:00 every light still on turns off. It is listed with your other automations, and it goes away if you delete the app.",
+          "access": {
+            "reads": [
+              "light.*"
+            ],
+            "calls": [
+              "light.turn_off"
+            ],
+            "owns": [
+              "automation.lights_off_at_midnight"
+            ]
+          },
+          "checks": [
+            {
+              "when": "Two lights are on at 23:59",
+              "then": "At 00:00 both turn off",
+              "call": "light.turn_off"
+            },
+            {
+              "when": "Tap the kitchen on the plan",
+              "then": "The kitchen light turns off",
+              "call": "light.turn_off",
+              "target": "light.kitchen"
+            },
+            {
+              "when": "Open Settings, Automations",
+              "then": "The midnight automation is listed and marked as owned by this app"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never turns a light on",
+              "forbid": "light.turn_on"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "room-scenes",
+      "name": "Room scenes",
+      "icon": "home",
+      "blurb": "One tap per room to set its lights to a saved scene, drawn on a floor plan.",
+      "outcome": "build",
+      "prompt": "I made scenes for each room in Home Assistant. Can I have one page where I tap a room and its scene comes on?",
+      "reply": "Found 7 scenes (<code>scene.living_room_relax</code>, <code>scene.kitchen_bright</code>, <code>scene.living_room_movie</code> and others). Built a floor plan: tap a room and its scene is activated, and the room shows the scene last activated from the page (a scene entity records when it was last used, not whether the lights still match it). The app reads <code>scene.*</code>, so a new scene appears without a rebuild, and may call <code>scene.turn_on</code> only. It does not read or change lights directly. Scenes are sensitive because a scene can set any device, a lock included, so an admin grants the seven scenes this page activates; a scene added later appears on the plan and stays inactive until it is granted.",
+      "access": {
+        "reads": [
+          "scene.*"
+        ],
+        "calls": [
+          "scene.turn_on"
+        ],
+        "sensitive": [
+          "scene.living_room_relax",
+          "scene.kitchen_bright",
+          "scene.bedroom_reading",
+          "scene.office_focus",
+          "scene.dining_dinner",
+          "scene.hall_evening",
+          "scene.living_room_movie"
+        ]
+      },
+      "checks": [
+        {
+          "when": "Tap the kitchen and hall scenes",
+          "then": "Those two rooms glow on the plan and the count of active scenes says 2"
+        },
+        {
+          "when": "Tap the living room on the plan",
+          "then": "The living room scene is activated and the room shows Relax",
+          "call": "scene.turn_on",
+          "target": "scene.living_room_relax"
+        },
+        {
+          "when": "Tap Movie night",
+          "then": "The movie scene is activated",
+          "call": "scene.turn_on",
+          "target": "scene.living_room_movie"
+        },
+        {
+          "when": "A new scene is saved in Home Assistant",
+          "then": "It is readable by the app without a rebuild"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never calls a light service directly",
+          "forbid": "light.turn_on"
+        },
+        {
+          "when": "A scene is added after the app is published",
+          "then": "It appears on the plan, and tapping it is refused until an admin grants it",
+          "forbid": "lock.unlock"
+        }
+      ],
+      "preview": {
+        "state": {
+          "living": false,
+          "kitchen": true,
+          "bedroom": false,
+          "office": false,
+          "dining": false,
+          "hall": true,
+          "living_scene": "Relax",
+          "kitchen_scene": "Bright",
+          "bedroom_scene": "Reading",
+          "office_scene": "Focus",
+          "dining_scene": "Dinner",
+          "hall_scene": "Evening"
+        },
+        "cards": [
+          {
+            "title": "Room scenes",
+            "widgets": [
+              {
+                "type": "floorplan",
+                "rooms": [
+                  {
+                    "name": "Living room",
+                    "x": 0,
+                    "y": 0,
+                    "w": 5,
+                    "h": 4,
+                    "on": "$living",
+                    "value": "$living_scene",
+                    "action": {
+                      "call": "scene.turn_on",
+                      "target": "scene.living_room_relax",
+                      "do": [
+                        {
+                          "set": "living",
+                          "to": true
+                        },
+                        {
+                          "set": "living_scene",
+                          "to": "Relax"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "name": "Kitchen",
+                    "x": 5,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4,
+                    "on": "$kitchen",
+                    "value": "$kitchen_scene",
+                    "action": {
+                      "call": "scene.turn_on",
+                      "target": "scene.kitchen_bright",
+                      "do": [
+                        {
+                          "set": "kitchen",
+                          "to": true
+                        },
+                        {
+                          "set": "kitchen_scene",
+                          "to": "Bright"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "name": "Bedroom",
+                    "x": 9,
+                    "y": 0,
+                    "w": 3,
+                    "h": 4,
+                    "on": "$bedroom",
+                    "value": "$bedroom_scene",
+                    "action": {
+                      "call": "scene.turn_on",
+                      "target": "scene.bedroom_reading",
+                      "do": [
+                        {
+                          "set": "bedroom",
+                          "to": true
+                        },
+                        {
+                          "set": "bedroom_scene",
+                          "to": "Reading"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "name": "Office",
+                    "x": 0,
+                    "y": 4,
+                    "w": 5,
+                    "h": 4,
+                    "on": "$office",
+                    "value": "$office_scene",
+                    "action": {
+                      "call": "scene.turn_on",
+                      "target": "scene.office_focus",
+                      "do": [
+                        {
+                          "set": "office",
+                          "to": true
+                        },
+                        {
+                          "set": "office_scene",
+                          "to": "Focus"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "name": "Dining",
+                    "x": 5,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4,
+                    "on": "$dining",
+                    "value": "$dining_scene",
+                    "action": {
+                      "call": "scene.turn_on",
+                      "target": "scene.dining_dinner",
+                      "do": [
+                        {
+                          "set": "dining",
+                          "to": true
+                        },
+                        {
+                          "set": "dining_scene",
+                          "to": "Dinner"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "name": "Hall",
+                    "x": 9,
+                    "y": 4,
+                    "w": 3,
+                    "h": 4,
+                    "on": "$hall",
+                    "value": "$hall_scene",
+                    "action": {
+                      "call": "scene.turn_on",
+                      "target": "scene.hall_evening",
+                      "do": [
+                        {
+                          "set": "hall",
+                          "to": true
+                        },
+                        {
+                          "set": "hall_scene",
+                          "to": "Evening"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "stats",
+                "items": [
+                  {
+                    "label": "Scenes active",
+                    "value": "{=living + kitchen + bedroom + office + dining + hall}"
+                  }
+                ]
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Movie night",
+                    "icon": "tv",
+                    "style": "primary",
+                    "action": {
+                      "call": "scene.turn_on",
+                      "target": "scene.living_room_movie",
+                      "do": [
+                        {
+                          "set": "living",
+                          "to": true
+                        },
+                        {
+                          "set": "living_scene",
+                          "to": "Movie"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Add an all lights off button",
+          "prompt": "Add an All lights off button too.",
+          "reply": "Added a button that turns off the six room lights. The app now reads <code>light.*</code> and may call <code>light.turn_off</code> as well as <code>scene.turn_on</code>. It still cannot turn a light on outside a scene. Scenes are sensitive because a scene can set any device, a lock included, so an admin grants the seven scenes this page activates; a scene added later appears on the plan and stays inactive until it is granted.",
+          "access": {
+            "reads": [
+              "scene.*",
+              "light.*"
+            ],
+            "calls": [
+              "scene.turn_on",
+              "light.turn_off"
+            ],
+            "sensitive": [
+              "scene.living_room_relax",
+              "scene.kitchen_bright",
+              "scene.bedroom_reading",
+              "scene.office_focus",
+              "scene.dining_dinner",
+              "scene.hall_evening",
+              "scene.living_room_movie"
+            ]
+          },
+          "checks": [
+            {
+              "when": "Tap the living room on the plan",
+              "then": "Its scene is activated",
+              "call": "scene.turn_on",
+              "target": "scene.living_room_relax"
+            },
+            {
+              "when": "Tap All lights off",
+              "then": "Every room light turns off and the plan goes dark",
+              "call": "light.turn_off",
+              "target": "light.kitchen"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never calls light.turn_on",
+              "forbid": "light.turn_on"
+            },
+            {
+              "when": "A scene is added after the app is published",
+              "then": "It appears on the plan, and tapping it is refused until an admin grants it",
+              "forbid": "lock.unlock"
+            }
+          ],
+          "preview": {
+            "state": {
+              "living": false,
+              "kitchen": true,
+              "bedroom": false,
+              "office": false,
+              "dining": false,
+              "hall": true,
+              "living_scene": "Relax",
+              "kitchen_scene": "Bright",
+              "bedroom_scene": "Reading",
+              "office_scene": "Focus",
+              "dining_scene": "Dinner",
+              "hall_scene": "Evening"
+            },
+            "cards": [
+              {
+                "title": "Room scenes",
+                "widgets": [
+                  {
+                    "type": "floorplan",
+                    "rooms": [
+                      {
+                        "name": "Living room",
+                        "x": 0,
+                        "y": 0,
+                        "w": 5,
+                        "h": 4,
+                        "on": "$living",
+                        "value": "$living_scene",
+                        "action": {
+                          "call": "scene.turn_on",
+                          "target": "scene.living_room_relax",
+                          "do": [
+                            {
+                              "set": "living",
+                              "to": true
+                            },
+                            {
+                              "set": "living_scene",
+                              "to": "Relax"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "Kitchen",
+                        "x": 5,
+                        "y": 0,
+                        "w": 4,
+                        "h": 4,
+                        "on": "$kitchen",
+                        "value": "$kitchen_scene",
+                        "action": {
+                          "call": "scene.turn_on",
+                          "target": "scene.kitchen_bright",
+                          "do": [
+                            {
+                              "set": "kitchen",
+                              "to": true
+                            },
+                            {
+                              "set": "kitchen_scene",
+                              "to": "Bright"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "Bedroom",
+                        "x": 9,
+                        "y": 0,
+                        "w": 3,
+                        "h": 4,
+                        "on": "$bedroom",
+                        "value": "$bedroom_scene",
+                        "action": {
+                          "call": "scene.turn_on",
+                          "target": "scene.bedroom_reading",
+                          "do": [
+                            {
+                              "set": "bedroom",
+                              "to": true
+                            },
+                            {
+                              "set": "bedroom_scene",
+                              "to": "Reading"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "Office",
+                        "x": 0,
+                        "y": 4,
+                        "w": 5,
+                        "h": 4,
+                        "on": "$office",
+                        "value": "$office_scene",
+                        "action": {
+                          "call": "scene.turn_on",
+                          "target": "scene.office_focus",
+                          "do": [
+                            {
+                              "set": "office",
+                              "to": true
+                            },
+                            {
+                              "set": "office_scene",
+                              "to": "Focus"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "Dining",
+                        "x": 5,
+                        "y": 4,
+                        "w": 4,
+                        "h": 4,
+                        "on": "$dining",
+                        "value": "$dining_scene",
+                        "action": {
+                          "call": "scene.turn_on",
+                          "target": "scene.dining_dinner",
+                          "do": [
+                            {
+                              "set": "dining",
+                              "to": true
+                            },
+                            {
+                              "set": "dining_scene",
+                              "to": "Dinner"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "Hall",
+                        "x": 9,
+                        "y": 4,
+                        "w": 3,
+                        "h": 4,
+                        "on": "$hall",
+                        "value": "$hall_scene",
+                        "action": {
+                          "call": "scene.turn_on",
+                          "target": "scene.hall_evening",
+                          "do": [
+                            {
+                              "set": "hall",
+                              "to": true
+                            },
+                            {
+                              "set": "hall_scene",
+                              "to": "Evening"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "stats",
+                    "items": [
+                      {
+                        "label": "Rooms lit",
+                        "value": "{=living + kitchen + bedroom + office + dining + hall}"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Movie night",
+                        "icon": "tv",
+                        "style": "primary",
+                        "action": {
+                          "call": "scene.turn_on",
+                          "target": "scene.living_room_movie",
+                          "do": [
+                            {
+                              "set": "living",
+                              "to": true
+                            },
+                            {
+                              "set": "living_scene",
+                              "to": "Movie"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "All lights off",
+                        "icon": "power",
+                        "style": "danger",
+                        "action": {
+                          "call": "light.turn_off",
+                          "target": [
+                            "light.living_room_lamp",
+                            "light.kitchen",
+                            "light.bedroom",
+                            "light.office_desk",
+                            "light.dining",
+                            "light.hallway"
+                          ],
+                          "do": [
+                            {
+                              "set": "living",
+                              "to": false
+                            },
+                            {
+                              "set": "kitchen",
+                              "to": false
+                            },
+                            {
+                              "set": "bedroom",
+                              "to": false
+                            },
+                            {
+                              "set": "office",
+                              "to": false
+                            },
+                            {
+                              "set": "dining",
+                              "to": false
+                            },
+                            {
+                              "set": "hall",
+                              "to": false
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "grant": {
+            "text": "Allow this app to activate these seven scenes. A scene can set any device it names, so check that none of them unlocks a door, opens the garage or disarms the alarm. A scene added later shows on the plan but cannot be activated until it is granted here.",
+            "err": "Grant the scenes first, or ask the builder for a page that only shows them."
+          }
+        }
+      ],
+      "grant": {
+        "text": "Allow this app to activate these seven scenes. A scene can set any device it names, so check that none of them unlocks a door, opens the garage or disarms the alarm. A scene added later shows on the plan but cannot be activated until it is granted here.",
+        "err": "Grant the scenes first, or ask the builder for a page that only shows them."
+      }
+    },
+    {
+      "id": "sunrise-wake-up",
+      "name": "Sunrise wake-up",
+      "icon": "sun",
+      "blurb": "The bedroom light fades up slowly before your alarm, on its own every morning.",
+      "outcome": "build",
+      "prompt": "I want to wake up to light instead of an alarm. Bedroom light should start dim at 6:40 and be fully bright by 7:00, every day.",
+      "reply": "Built a sunrise fade for <code>light.bedroom</code>. The fade has to run with the page closed, so the app owns <code>automation.sunrise_wake_up</code> (starts the light at 1% and brings it to 100% over 20 minutes), <code>input_datetime.wake_time</code> for the time you set here and <code>input_boolean.sunrise_enabled</code> to switch it on or off. They show up with your other automations and helpers and go away with the app. It reads and calls only the one light, and it can turn it on but not off. The wake time is set on the card: drag the on handle on the 24-hour strip or choose sunrise with an offset.",
+      "access": {
+        "reads": [
+          "light.bedroom"
+        ],
+        "calls": [
+          "light.turn_on",
+          "input_datetime.set_datetime",
+          "input_boolean.turn_on",
+          "input_boolean.turn_off"
+        ],
+        "owns": [
+          "automation.sunrise_wake_up",
+          "input_datetime.wake_time",
+          "input_boolean.sunrise_enabled"
+        ]
+      },
+      "checks": [
+        {
+          "when": "Set the wake time to 07:00",
+          "then": "The wake time is saved and the automation starts the fade at 06:40",
+          "call": "input_datetime.set_datetime",
+          "target": "input_datetime.wake_time"
+        },
+        {
+          "when": "Drag the on handle to 06:30",
+          "then": "The wake time becomes 06:30 and the fade ends at 07:00",
+          "call": "input_datetime.set_datetime",
+          "target": "input_datetime.wake_time"
+        },
+        {
+          "when": "At 06:40 with the fade on",
+          "then": "The bedroom light turns on at 1% and reaches 100% at 07:00"
+        },
+        {
+          "when": "Tap Turn off",
+          "then": "The sunrise toggle goes off and the automation does nothing the next morning",
+          "call": "input_boolean.turn_off",
+          "target": "input_boolean.sunrise_enabled"
+        },
+        {
+          "when": "Tap Try it now",
+          "then": "The bedroom light fades up over 60 seconds",
+          "call": "light.turn_on",
+          "target": "light.bedroom"
+        },
+        {
+          "when": "Tap Turn on",
+          "then": "The sunrise toggle goes on",
+          "call": "input_boolean.turn_on",
+          "target": "input_boolean.sunrise_enabled"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never turns a light off",
+          "forbid": "light.turn_off"
+        }
+      ],
+      "preview": {
+        "state": {
+          "enabled": true,
+          "fade": 20,
+          "wake": [
+            {
+              "days": [
+                "mon",
+                "tue",
+                "wed",
+                "thu",
+                "fri",
+                "sat",
+                "sun"
+              ],
+              "from": "06:40",
+              "to": "07:00",
+              "on": true,
+              "name": "Wake light"
+            }
+          ]
+        },
+        "cards": [
+          {
+            "title": "Sunrise wake-up",
+            "widgets": [
+              {
+                "type": "notice",
+                "tone": "ok",
+                "text": "Sunrise fade is on. It runs on its own, even with this page closed.",
+                "show": "$enabled"
+              },
+              {
+                "type": "notice",
+                "tone": "warn",
+                "text": "Sunrise fade is off.",
+                "show": "!$enabled"
+              },
+              {
+                "type": "schedule",
+                "bind": "wake",
+                "sunrise": "07:12",
+                "sunset": "17:41",
+                "action": {
+                  "toast": "Schedule saved"
+                }
+              },
+              {
+                "type": "chart",
+                "kind": "line",
+                "labels": [
+                  "0 min",
+                  "5",
+                  "10",
+                  "15",
+                  "20"
+                ],
+                "values": [
+                  1,
+                  15,
+                  40,
+                  70,
+                  100
+                ],
+                "unit": "% brightness",
+                "now": 0
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Turn on",
+                    "icon": "sun",
+                    "style": "primary",
+                    "action": {
+                      "call": "input_boolean.turn_on",
+                      "target": "input_boolean.sunrise_enabled",
+                      "do": [
+                        {
+                          "set": "enabled",
+                          "to": true
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Turn off",
+                    "icon": "power",
+                    "style": "plain",
+                    "action": {
+                      "call": "input_boolean.turn_off",
+                      "target": "input_boolean.sunrise_enabled",
+                      "do": [
+                        {
+                          "set": "enabled",
+                          "to": false
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Try it now",
+                    "icon": "play",
+                    "style": "plain",
+                    "action": {
+                      "call": "light.turn_on",
+                      "target": "light.bedroom",
+                      "data": {
+                        "brightness_pct": 100,
+                        "transition": 60
+                      },
+                      "toast": "Fading the bedroom light up over 60 seconds"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Let me change the fade length",
+          "prompt": "Let me pick how long the fade lasts instead of always 20 minutes.",
+          "reply": "Added a fade length control, 5 to 45 minutes. It is stored in the new helper <code>input_number.wake_fade_minutes</code>, which the automation reads. The light access is unchanged.",
+          "access": {
+            "reads": [
+              "light.bedroom"
+            ],
+            "calls": [
+              "light.turn_on",
+              "input_datetime.set_datetime",
+              "input_boolean.turn_on",
+              "input_boolean.turn_off",
+              "input_number.set_value"
+            ],
+            "owns": [
+              "automation.sunrise_wake_up",
+              "input_datetime.wake_time",
+              "input_boolean.sunrise_enabled",
+              "input_number.wake_fade_minutes"
+            ]
+          },
+          "checks": [
+            {
+              "when": "Set the fade to 30 minutes",
+              "then": "The helper holds 30 and the next fade takes 30 minutes",
+              "call": "input_number.set_value",
+              "target": "input_number.wake_fade_minutes"
+            },
+            {
+              "when": "Set the wake time to 07:00 with a 30 minute fade",
+              "then": "The fade starts at 06:30",
+              "call": "input_datetime.set_datetime",
+              "target": "input_datetime.wake_time"
+            },
+            {
+              "when": "Tap Try it now",
+              "then": "The bedroom light fades up",
+              "call": "light.turn_on",
+              "target": "light.bedroom"
+            },
+            {
+              "when": "Tap Turn off",
+              "then": "The sunrise toggle goes off",
+              "call": "input_boolean.turn_off",
+              "target": "input_boolean.sunrise_enabled"
+            },
+            {
+              "when": "Tap Turn on",
+              "then": "The sunrise toggle goes on",
+              "call": "input_boolean.turn_on",
+              "target": "input_boolean.sunrise_enabled"
+            }
+          ],
+          "preview": {
+            "state": {
+              "enabled": true,
+              "fade": 20,
+              "wake": [
+                {
+                  "days": [
+                    "mon",
+                    "tue",
+                    "wed",
+                    "thu",
+                    "fri",
+                    "sat",
+                    "sun"
+                  ],
+                  "from": "06:40",
+                  "to": "07:00",
+                  "on": true,
+                  "name": "Wake light"
+                }
+              ]
+            },
+            "cards": [
+              {
+                "title": "Sunrise wake-up",
+                "widgets": [
+                  {
+                    "type": "notice",
+                    "tone": "ok",
+                    "text": "Sunrise fade is on. It runs on its own, even with this page closed.",
+                    "show": "$enabled"
+                  },
+                  {
+                    "type": "notice",
+                    "tone": "warn",
+                    "text": "Sunrise fade is off.",
+                    "show": "!$enabled"
+                  },
+                  {
+                    "type": "schedule",
+                    "bind": "wake",
+                    "sunrise": "07:12",
+                    "sunset": "17:41",
+                    "action": {
+                      "toast": "Schedule saved"
+                    }
+                  },
+                  {
+                    "type": "chart",
+                    "kind": "line",
+                    "labels": [
+                      "0 min",
+                      "5",
+                      "10",
+                      "15",
+                      "20"
+                    ],
+                    "values": [
+                      1,
+                      15,
+                      40,
+                      70,
+                      100
+                    ],
+                    "unit": "% brightness",
+                    "now": 0
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Turn on",
+                        "icon": "sun",
+                        "style": "primary",
+                        "action": {
+                          "call": "input_boolean.turn_on",
+                          "target": "input_boolean.sunrise_enabled",
+                          "do": [
+                            {
+                              "set": "enabled",
+                              "to": true
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Turn off",
+                        "icon": "power",
+                        "style": "plain",
+                        "action": {
+                          "call": "input_boolean.turn_off",
+                          "target": "input_boolean.sunrise_enabled",
+                          "do": [
+                            {
+                              "set": "enabled",
+                              "to": false
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Try it now",
+                        "icon": "play",
+                        "style": "plain",
+                        "action": {
+                          "call": "light.turn_on",
+                          "target": "light.bedroom",
+                          "data": {
+                            "brightness_pct": 100,
+                            "transition": 60
+                          },
+                          "toast": "Fading the bedroom light up over 60 seconds"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "stepper",
+                    "label": "Fade length",
+                    "bind": "fade",
+                    "step": 5,
+                    "min": 5,
+                    "max": 45,
+                    "unit": "min",
+                    "action": {
+                      "call": "input_number.set_value",
+                      "target": "input_number.wake_fade_minutes",
+                      "data": {
+                        "value": "$fade"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "night-path-lights",
+      "name": "Night path lights",
+      "icon": "moon",
+      "blurb": "Hall, stairs and bathroom lights come on dim when motion is seen at night.",
+      "outcome": "build",
+      "prompt": "At night when someone walks the hallway I want the hall, stairs and bath lights to come on really dim so nobody gets blinded.",
+      "reply": "Found 3 motion sensors and the hallway, stairs and bathroom lights. The app owns <code>automation.night_path_lights</code>, which runs with the page closed: between sunset and sunrise any motion switches the three lights on at the level you set, default 10%. The level is the helper <code>input_number.path_brightness</code>. It reads <code>binary_sensor.*[motion]</code>, so a new motion sensor is picked up without a rebuild, and calls <code>light.turn_on</code> on those three lights only.",
+      "access": {
+        "reads": [
+          "binary_sensor.*[motion]",
+          "light.hallway",
+          "light.stairs",
+          "light.bathroom"
+        ],
+        "calls": [
+          "light.turn_on",
+          "input_number.set_value"
+        ],
+        "owns": [
+          "automation.night_path_lights",
+          "input_number.path_brightness"
+        ]
+      },
+      "checks": [
+        {
+          "when": "Motion in the hall at 02:00 with the level at 10 percent",
+          "then": "The hall, stairs and bath lights come on at 10 percent"
+        },
+        {
+          "when": "Motion in the hall at 14:00",
+          "then": "Nothing happens, because it is daytime"
+        },
+        {
+          "when": "Drag the slider to 5 percent and release",
+          "then": "The helper holds 5",
+          "call": "input_number.set_value",
+          "target": "input_number.path_brightness"
+        },
+        {
+          "when": "Tap Test the path",
+          "then": "The three lights come on at the slider level",
+          "call": "light.turn_on",
+          "target": "light.hallway"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never toggles a light",
+          "forbid": "light.toggle"
+        }
+      ],
+      "preview": {
+        "state": {
+          "hall": false,
+          "stairs": false,
+          "bath": false,
+          "level": 10,
+          "hall_pct": 0,
+          "stairs_pct": 0,
+          "bath_pct": 0
+        },
+        "cards": [
+          {
+            "title": "Night path",
+            "widgets": [
+              {
+                "type": "floorplan",
+                "rooms": [
+                  {
+                    "name": "Bedroom",
+                    "x": 0,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  {
+                    "name": "Hall",
+                    "x": 4,
+                    "y": 0,
+                    "w": 5,
+                    "h": 2,
+                    "on": "$hall",
+                    "value": "{hall_pct|fixed0}%"
+                  },
+                  {
+                    "name": "Stairs",
+                    "x": 4,
+                    "y": 2,
+                    "w": 2,
+                    "h": 6,
+                    "on": "$stairs",
+                    "value": "{stairs_pct|fixed0}%"
+                  },
+                  {
+                    "name": "Bath",
+                    "x": 9,
+                    "y": 0,
+                    "w": 3,
+                    "h": 4,
+                    "on": "$bath",
+                    "value": "{bath_pct|fixed0}%"
+                  },
+                  {
+                    "name": "Kitchen",
+                    "x": 6,
+                    "y": 2,
+                    "w": 3,
+                    "h": 6
+                  }
+                ]
+              },
+              {
+                "type": "slider",
+                "label": "Path brightness",
+                "bind": "level",
+                "min": 1,
+                "max": 30,
+                "step": 1,
+                "unit": "%",
+                "action": {
+                  "call": "input_number.set_value",
+                  "target": "input_number.path_brightness",
+                  "data": {
+                    "value": "$level"
+                  }
+                }
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Test the path",
+                    "icon": "play",
+                    "style": "primary",
+                    "action": {
+                      "call": "light.turn_on",
+                      "target": [
+                        "light.hallway",
+                        "light.stairs",
+                        "light.bathroom"
+                      ],
+                      "data": {
+                        "brightness_pct": "$level"
+                      },
+                      "do": [
+                        {
+                          "set": "hall",
+                          "to": true
+                        },
+                        {
+                          "set": "stairs",
+                          "to": true
+                        },
+                        {
+                          "set": "bath",
+                          "to": true
+                        },
+                        {
+                          "set": "hall_pct",
+                          "to": "$level"
+                        },
+                        {
+                          "set": "stairs_pct",
+                          "to": "$level"
+                        },
+                        {
+                          "set": "bath_pct",
+                          "to": "$level"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "agenda",
+                "items": [
+                  {
+                    "time": "02:14",
+                    "title": "Hall sensor",
+                    "sub": "Path lit at 10 percent",
+                    "icon": "bulb"
+                  },
+                  {
+                    "time": "05:48",
+                    "title": "Bathroom sensor",
+                    "sub": "Path lit at 10 percent",
+                    "icon": "bulb"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Switch them off after 2 minutes",
+          "prompt": "They stay on all night. Turn them back off 2 minutes after the last motion.",
+          "reply": "The owned automation now starts the timer <code>timer.path_lights</code> on every motion and turns the three lights off when it finishes. I added a Path off now button, so the app may now also call <code>light.turn_off</code>, still only on those three lights.",
+          "access": {
+            "reads": [
+              "binary_sensor.*[motion]",
+              "light.hallway",
+              "light.stairs",
+              "light.bathroom"
+            ],
+            "calls": [
+              "light.turn_on",
+              "light.turn_off",
+              "input_number.set_value",
+              "timer.start"
+            ],
+            "owns": [
+              "automation.night_path_lights",
+              "input_number.path_brightness",
+              "timer.path_lights"
+            ]
+          },
+          "checks": [
+            {
+              "when": "Motion in the hall at 02:00, then none for 2 minutes",
+              "then": "The three lights turn off at 02:02"
+            },
+            {
+              "when": "Motion again at 02:01 before the timer ends",
+              "then": "The timer restarts and the lights stay on"
+            },
+            {
+              "when": "Tap Path off now",
+              "then": "The three lights turn off",
+              "call": "light.turn_off",
+              "target": "light.stairs"
+            },
+            {
+              "when": "Tap Test the path",
+              "then": "The three lights come on dim",
+              "call": "light.turn_on",
+              "target": "light.hallway"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never toggles a light",
+              "forbid": "light.toggle"
+            },
+            {
+              "when": "Motion in the hallway",
+              "then": "The 2 minute timer restarts",
+              "call": "timer.start",
+              "target": "timer.path_lights"
+            }
+          ],
+          "preview": {
+            "state": {
+              "hall": false,
+              "stairs": false,
+              "bath": false,
+              "level": 10,
+              "hall_pct": 0,
+              "stairs_pct": 0,
+              "bath_pct": 0
+            },
+            "cards": [
+              {
+                "title": "Night path",
+                "widgets": [
+                  {
+                    "type": "floorplan",
+                    "rooms": [
+                      {
+                        "name": "Bedroom",
+                        "x": 0,
+                        "y": 0,
+                        "w": 4,
+                        "h": 4
+                      },
+                      {
+                        "name": "Hall",
+                        "x": 4,
+                        "y": 0,
+                        "w": 5,
+                        "h": 2,
+                        "on": "$hall",
+                        "value": "{hall_pct|fixed0}%"
+                      },
+                      {
+                        "name": "Stairs",
+                        "x": 4,
+                        "y": 2,
+                        "w": 2,
+                        "h": 6,
+                        "on": "$stairs",
+                        "value": "{stairs_pct|fixed0}%"
+                      },
+                      {
+                        "name": "Bath",
+                        "x": 9,
+                        "y": 0,
+                        "w": 3,
+                        "h": 4,
+                        "on": "$bath",
+                        "value": "{bath_pct|fixed0}%"
+                      },
+                      {
+                        "name": "Kitchen",
+                        "x": 6,
+                        "y": 2,
+                        "w": 3,
+                        "h": 6
+                      }
+                    ]
+                  },
+                  {
+                    "type": "slider",
+                    "label": "Path brightness",
+                    "bind": "level",
+                    "min": 1,
+                    "max": 30,
+                    "step": 1,
+                    "unit": "%",
+                    "action": {
+                      "call": "input_number.set_value",
+                      "target": "input_number.path_brightness",
+                      "data": {
+                        "value": "$level"
+                      }
+                    }
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Test the path",
+                        "icon": "play",
+                        "style": "primary",
+                        "action": {
+                          "call": "light.turn_on",
+                          "target": [
+                            "light.hallway",
+                            "light.stairs",
+                            "light.bathroom"
+                          ],
+                          "data": {
+                            "brightness_pct": "$level"
+                          },
+                          "do": [
+                            {
+                              "set": "hall",
+                              "to": true
+                            },
+                            {
+                              "set": "stairs",
+                              "to": true
+                            },
+                            {
+                              "set": "bath",
+                              "to": true
+                            },
+                            {
+                              "set": "hall_pct",
+                              "to": "$level"
+                            },
+                            {
+                              "set": "stairs_pct",
+                              "to": "$level"
+                            },
+                            {
+                              "set": "bath_pct",
+                              "to": "$level"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Path off now",
+                        "icon": "power",
+                        "style": "plain",
+                        "action": {
+                          "call": "light.turn_off",
+                          "target": [
+                            "light.hallway",
+                            "light.stairs",
+                            "light.bathroom"
+                          ],
+                          "do": [
+                            {
+                              "set": "hall",
+                              "to": false
+                            },
+                            {
+                              "set": "stairs",
+                              "to": false
+                            },
+                            {
+                              "set": "bath",
+                              "to": false
+                            },
+                            {
+                              "set": "hall_pct",
+                              "to": 0
+                            },
+                            {
+                              "set": "stairs_pct",
+                              "to": 0
+                            },
+                            {
+                              "set": "bath_pct",
+                              "to": 0
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "notice",
+                    "tone": "info",
+                    "text": "The lights switch themselves off 2 minutes after the last motion."
+                  },
+                  {
+                    "type": "agenda",
+                    "items": [
+                      {
+                        "time": "02:14",
+                        "title": "Hall sensor",
+                        "sub": "Path lit at 10 percent",
+                        "icon": "bulb"
+                      },
+                      {
+                        "time": "05:48",
+                        "title": "Bathroom sensor",
+                        "sub": "Path lit at 10 percent",
+                        "icon": "bulb"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "holiday-light-schedule",
+      "name": "Holiday light schedule",
+      "icon": "gift",
+      "blurb": "Outdoor light strings come on at 17:00 and go off at night for the whole season.",
+      "outcome": "build",
+      "prompt": "It's holiday lights season. Can you set up a schedule so the three outdoor strings come on at 5pm and go off at 11pm (midnight on weekends)? I'd like to be able to turn the whole thing off after the holidays without touching anything else.",
+      "reply": "Found three outdoor switches: <code>switch.front_string</code>, <code>switch.yard_tree_lights</code> and <code>switch.roofline_lights</code>. The app owns <code>schedule.holiday_lights</code> (the on and off times), <code>automation.holiday_lights</code> (follows the schedule) and <code>input_boolean.holiday_season</code>, a master switch that stops the whole thing. They run with the page closed and are removed with the app. Access is those three switches only. The hours are edited on the card: two slots, one for weeknights and one for Fridays and Saturdays, each with its own on and off handles.",
+      "access": {
+        "reads": [
+          "switch.front_string",
+          "switch.yard_tree_lights",
+          "switch.roofline_lights"
+        ],
+        "calls": [
+          "switch.turn_on",
+          "switch.turn_off",
+          "input_boolean.turn_on",
+          "input_boolean.turn_off"
+        ],
+        "owns": [
+          "schedule.holiday_lights",
+          "automation.holiday_lights",
+          "input_boolean.holiday_season"
+        ]
+      },
+      "checks": [
+        {
+          "when": "At 17:00 with the season on",
+          "then": "All three strings turn on"
+        },
+        {
+          "when": "At 23:00 on a Wednesday",
+          "then": "All three strings turn off; on a Saturday they stay on until 00:00"
+        },
+        {
+          "when": "Drag the Fridays and Saturdays off handle to 01:00",
+          "then": "The owned schedule ends at 01:00 on those nights and the weeknights stay at 23:00"
+        },
+        {
+          "when": "Tap Season off",
+          "then": "The season toggle goes off and the schedule no longer switches anything",
+          "call": "input_boolean.turn_off",
+          "target": "input_boolean.holiday_season"
+        },
+        {
+          "when": "Tap Season on",
+          "then": "The season toggle goes on",
+          "call": "input_boolean.turn_on",
+          "target": "input_boolean.holiday_season"
+        },
+        {
+          "when": "Switch the front string on",
+          "then": "Only switch.front_string turns on",
+          "call": "switch.turn_on",
+          "target": "switch.front_string"
+        },
+        {
+          "when": "Tap All strings off",
+          "then": "All three switches turn off",
+          "call": "switch.turn_off",
+          "target": "switch.roofline_lights"
+        }
+      ],
+      "preview": {
+        "state": {
+          "season": true,
+          "front": false,
+          "tree": false,
+          "roof": false,
+          "season_end": "2027-01-06",
+          "slots": [
+            {
+              "days": [
+                "sun",
+                "mon",
+                "tue",
+                "wed",
+                "thu"
+              ],
+              "from": "17:00",
+              "to": "23:00",
+              "on": true,
+              "name": "Weeknights"
+            },
+            {
+              "days": [
+                "fri",
+                "sat"
+              ],
+              "from": "17:00",
+              "to": "00:00",
+              "on": true,
+              "name": "Fridays and Saturdays"
+            }
+          ]
+        },
+        "cards": [
+          {
+            "title": "Holiday lights",
+            "widgets": [
+              {
+                "type": "notice",
+                "tone": "ok",
+                "text": "Season on: the strings run on schedule, even with this page closed.",
+                "show": "$season"
+              },
+              {
+                "type": "notice",
+                "tone": "warn",
+                "text": "Season off: the schedule does nothing.",
+                "show": "!$season"
+              },
+              {
+                "type": "rows",
+                "items": [
+                  {
+                    "icon": "star",
+                    "name": "Front string",
+                    "sub": "Porch rail",
+                    "toggle": "$front",
+                    "action": {
+                      "call": "switch.turn_on",
+                      "target": "switch.front_string"
+                    }
+                  },
+                  {
+                    "icon": "star",
+                    "name": "Tree lights",
+                    "sub": "Front yard",
+                    "toggle": "$tree",
+                    "action": {
+                      "call": "switch.turn_on",
+                      "target": "switch.yard_tree_lights"
+                    }
+                  },
+                  {
+                    "icon": "star",
+                    "name": "Roofline",
+                    "sub": "Front of house",
+                    "toggle": "$roof",
+                    "action": {
+                      "call": "switch.turn_on",
+                      "target": "switch.roofline_lights"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "heatmap",
+                "rows": [
+                  "Week 1",
+                  "Week 2",
+                  "Week 3",
+                  "Week 4"
+                ],
+                "columns": [
+                  "Mon",
+                  "Tue",
+                  "Wed",
+                  "Thu",
+                  "Fri",
+                  "Sat",
+                  "Sun"
+                ],
+                "values": [
+                  [
+                    6,
+                    6,
+                    6,
+                    6,
+                    6,
+                    7,
+                    7
+                  ],
+                  [
+                    6,
+                    6,
+                    6,
+                    6,
+                    6,
+                    7,
+                    7
+                  ],
+                  [
+                    6,
+                    6,
+                    6,
+                    6,
+                    7,
+                    7,
+                    7
+                  ],
+                  [
+                    6,
+                    6,
+                    6,
+                    6,
+                    6,
+                    7,
+                    0
+                  ]
+                ],
+                "unit": "hours on"
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Season on",
+                    "icon": "gift",
+                    "style": "primary",
+                    "action": {
+                      "call": "input_boolean.turn_on",
+                      "target": "input_boolean.holiday_season",
+                      "do": [
+                        {
+                          "set": "season",
+                          "to": true
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Season off",
+                    "icon": "power",
+                    "style": "plain",
+                    "action": {
+                      "call": "input_boolean.turn_off",
+                      "target": "input_boolean.holiday_season",
+                      "do": [
+                        {
+                          "set": "season",
+                          "to": false
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "All strings off",
+                    "icon": "power",
+                    "style": "danger",
+                    "action": {
+                      "call": "switch.turn_off",
+                      "target": [
+                        "switch.front_string",
+                        "switch.yard_tree_lights",
+                        "switch.roofline_lights"
+                      ],
+                      "do": [
+                        {
+                          "set": "front",
+                          "to": false
+                        },
+                        {
+                          "set": "tree",
+                          "to": false
+                        },
+                        {
+                          "set": "roof",
+                          "to": false
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "schedule",
+                "bind": "slots",
+                "sunrise": "07:12",
+                "sunset": "17:41",
+                "action": {
+                  "toast": "Schedule saved"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Stop on its own after January 6",
+          "prompt": "Make it stop by itself on January 6 so I don't forget.",
+          "reply": "Added an end date. It is stored in the helper <code>input_datetime.holiday_end</code>; on that date the owned automation switches the season off. You can change the date here at any time.",
+          "access": {
+            "reads": [
+              "switch.front_string",
+              "switch.yard_tree_lights",
+              "switch.roofline_lights"
+            ],
+            "calls": [
+              "switch.turn_on",
+              "switch.turn_off",
+              "input_boolean.turn_on",
+              "input_boolean.turn_off",
+              "input_datetime.set_datetime"
+            ],
+            "owns": [
+              "schedule.holiday_lights",
+              "automation.holiday_lights",
+              "input_boolean.holiday_season",
+              "input_datetime.holiday_end"
+            ]
+          },
+          "checks": [
+            {
+              "when": "Set the end date to 6 January",
+              "then": "The helper holds the date",
+              "call": "input_datetime.set_datetime",
+              "target": "input_datetime.holiday_end"
+            },
+            {
+              "when": "It becomes 7 January",
+              "then": "The season toggle is off and the strings stay dark at 17:00"
+            },
+            {
+              "when": "Tap All strings off",
+              "then": "All three switches turn off",
+              "call": "switch.turn_off",
+              "target": "switch.front_string"
+            },
+            {
+              "when": "Tap Season on",
+              "then": "The season toggle goes on",
+              "call": "input_boolean.turn_on",
+              "target": "input_boolean.holiday_season"
+            },
+            {
+              "when": "Tap Season off",
+              "then": "The season toggle goes off",
+              "call": "input_boolean.turn_off",
+              "target": "input_boolean.holiday_season"
+            },
+            {
+              "when": "Switch the tree lights on",
+              "then": "Only the tree switch turns on",
+              "call": "switch.turn_on",
+              "target": "switch.yard_tree_lights"
+            }
+          ],
+          "preview": {
+            "state": {
+              "season": true,
+              "front": false,
+              "tree": false,
+              "roof": false,
+              "season_end": "2027-01-06",
+              "slots": [
+                {
+                  "days": [
+                    "sun",
+                    "mon",
+                    "tue",
+                    "wed",
+                    "thu"
+                  ],
+                  "from": "17:00",
+                  "to": "23:00",
+                  "on": true,
+                  "name": "Weeknights"
+                },
+                {
+                  "days": [
+                    "fri",
+                    "sat"
+                  ],
+                  "from": "17:00",
+                  "to": "00:00",
+                  "on": true,
+                  "name": "Fridays and Saturdays"
+                }
+              ]
+            },
+            "cards": [
+              {
+                "title": "Holiday lights",
+                "widgets": [
+                  {
+                    "type": "notice",
+                    "tone": "ok",
+                    "text": "Season on: the strings run on schedule, even with this page closed.",
+                    "show": "$season"
+                  },
+                  {
+                    "type": "notice",
+                    "tone": "warn",
+                    "text": "Season off: the schedule does nothing.",
+                    "show": "!$season"
+                  },
+                  {
+                    "type": "rows",
+                    "items": [
+                      {
+                        "icon": "star",
+                        "name": "Front string",
+                        "sub": "Porch rail",
+                        "toggle": "$front",
+                        "action": {
+                          "call": "switch.turn_on",
+                          "target": "switch.front_string"
+                        }
+                      },
+                      {
+                        "icon": "star",
+                        "name": "Tree lights",
+                        "sub": "Front yard",
+                        "toggle": "$tree",
+                        "action": {
+                          "call": "switch.turn_on",
+                          "target": "switch.yard_tree_lights"
+                        }
+                      },
+                      {
+                        "icon": "star",
+                        "name": "Roofline",
+                        "sub": "Front of house",
+                        "toggle": "$roof",
+                        "action": {
+                          "call": "switch.turn_on",
+                          "target": "switch.roofline_lights"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "heatmap",
+                    "rows": [
+                      "Week 1",
+                      "Week 2",
+                      "Week 3",
+                      "Week 4"
+                    ],
+                    "columns": [
+                      "Mon",
+                      "Tue",
+                      "Wed",
+                      "Thu",
+                      "Fri",
+                      "Sat",
+                      "Sun"
+                    ],
+                    "values": [
+                      [
+                        6,
+                        6,
+                        6,
+                        6,
+                        6,
+                        7,
+                        7
+                      ],
+                      [
+                        6,
+                        6,
+                        6,
+                        6,
+                        6,
+                        7,
+                        7
+                      ],
+                      [
+                        6,
+                        6,
+                        6,
+                        6,
+                        7,
+                        7,
+                        7
+                      ],
+                      [
+                        6,
+                        6,
+                        6,
+                        6,
+                        6,
+                        7,
+                        0
+                      ]
+                    ],
+                    "unit": "hours on"
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Season on",
+                        "icon": "gift",
+                        "style": "primary",
+                        "action": {
+                          "call": "input_boolean.turn_on",
+                          "target": "input_boolean.holiday_season",
+                          "do": [
+                            {
+                              "set": "season",
+                              "to": true
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Season off",
+                        "icon": "power",
+                        "style": "plain",
+                        "action": {
+                          "call": "input_boolean.turn_off",
+                          "target": "input_boolean.holiday_season",
+                          "do": [
+                            {
+                              "set": "season",
+                              "to": false
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "All strings off",
+                        "icon": "power",
+                        "style": "danger",
+                        "action": {
+                          "call": "switch.turn_off",
+                          "target": [
+                            "switch.front_string",
+                            "switch.yard_tree_lights",
+                            "switch.roofline_lights"
+                          ],
+                          "do": [
+                            {
+                              "set": "front",
+                              "to": false
+                            },
+                            {
+                              "set": "tree",
+                              "to": false
+                            },
+                            {
+                              "set": "roof",
+                              "to": false
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "form",
+                    "fields": [
+                      {
+                        "label": "Season ends",
+                        "bind": "season_end",
+                        "kind": "date"
+                      }
+                    ],
+                    "submit": {
+                      "label": "Save end date",
+                      "action": {
+                        "call": "input_datetime.set_datetime",
+                        "target": "input_datetime.holiday_end",
+                        "data": {
+                          "date": "$season_end"
+                        },
+                        "toast": "End date saved"
+                      }
+                    }
+                  },
+                  {
+                    "type": "schedule",
+                    "bind": "slots",
+                    "sunrise": "07:12",
+                    "sunset": "17:41",
+                    "action": {
+                      "toast": "Schedule saved"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "room-brightness",
+      "name": "Brightness by room",
+      "icon": "sliders",
+      "blurb": "A slider for every room to set its light level, with the current levels as bars.",
+      "outcome": "build",
+      "prompt": "sliders for the room lights please",
+      "reply": "Found 5 room lights. Each room gets a slider from 0 to 100 percent, and the bars show where every room is now. The app reads <code>light.*</code> so a new light can be added without a rebuild, and may call <code>light.turn_on</code> (to set a level) and <code>light.turn_off</code> (for the off button). It has no schedules and stores nothing. Each room is one tile: the icon lights while the room is on, and the slider under it sets the brightness.",
+      "access": {
+        "reads": [
+          "light.*"
+        ],
+        "calls": [
+          "light.turn_on",
+          "light.turn_off"
+        ]
+      },
+      "checks": [
+        {
+          "when": "Drag the kitchen slider to 60 percent and release",
+          "then": "The kitchen light is set to 60 percent brightness and its bar shows 60",
+          "call": "light.turn_on",
+          "target": "light.kitchen"
+        },
+        {
+          "when": "Drag the bedroom slider to 5 percent",
+          "then": "The bedroom light dims to 5 percent and stays on",
+          "call": "light.turn_on",
+          "target": "light.bedroom"
+        },
+        {
+          "when": "Tap Everything off",
+          "then": "All five lights turn off and every bar reads 0",
+          "call": "light.turn_off",
+          "target": "light.hallway"
+        },
+        {
+          "when": "A new light is added to Home Assistant",
+          "then": "It is readable without a rebuild"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never calls a switch service",
+          "forbid": "switch.turn_off"
+        }
+      ],
+      "preview": {
+        "state": {
+          "kitchen": 80,
+          "living": 45,
+          "bedroom": 20,
+          "office": 100,
+          "hall": 30
+        },
+        "cards": [
+          {
+            "title": "Brightness",
+            "widgets": [
+              {
+                "type": "tile",
+                "icon": "bulb",
+                "name": "Kitchen",
+                "state": "{kitchen}%",
+                "on": "=kitchen > 0",
+                "feature": {
+                  "kind": "slider",
+                  "bind": "kitchen",
+                  "min": 0,
+                  "max": 100,
+                  "step": 5,
+                  "unit": "%",
+                  "action": {
+                    "call": "light.turn_on",
+                    "target": "light.kitchen",
+                    "data": {
+                      "brightness_pct": "$kitchen"
+                    }
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "icon": "bulb",
+                "name": "Living room",
+                "state": "{living}%",
+                "on": "=living > 0",
+                "feature": {
+                  "kind": "slider",
+                  "bind": "living",
+                  "min": 0,
+                  "max": 100,
+                  "step": 5,
+                  "unit": "%",
+                  "action": {
+                    "call": "light.turn_on",
+                    "target": "light.living_room_lamp",
+                    "data": {
+                      "brightness_pct": "$living"
+                    }
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "icon": "bulb",
+                "name": "Bedroom",
+                "state": "{bedroom}%",
+                "on": "=bedroom > 0",
+                "feature": {
+                  "kind": "slider",
+                  "bind": "bedroom",
+                  "min": 0,
+                  "max": 100,
+                  "step": 5,
+                  "unit": "%",
+                  "action": {
+                    "call": "light.turn_on",
+                    "target": "light.bedroom",
+                    "data": {
+                      "brightness_pct": "$bedroom"
+                    }
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "icon": "bulb",
+                "name": "Office",
+                "state": "{office}%",
+                "on": "=office > 0",
+                "feature": {
+                  "kind": "slider",
+                  "bind": "office",
+                  "min": 0,
+                  "max": 100,
+                  "step": 5,
+                  "unit": "%",
+                  "action": {
+                    "call": "light.turn_on",
+                    "target": "light.office_desk",
+                    "data": {
+                      "brightness_pct": "$office"
+                    }
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "icon": "bulb",
+                "name": "Hall",
+                "state": "{hall}%",
+                "on": "=hall > 0",
+                "feature": {
+                  "kind": "slider",
+                  "bind": "hall",
+                  "min": 0,
+                  "max": 100,
+                  "step": 5,
+                  "unit": "%",
+                  "action": {
+                    "call": "light.turn_on",
+                    "target": "light.hallway",
+                    "data": {
+                      "brightness_pct": "$hall"
+                    }
+                  }
+                }
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Everything off",
+                    "icon": "power",
+                    "style": "danger",
+                    "action": {
+                      "call": "light.turn_off",
+                      "target": [
+                        "light.kitchen",
+                        "light.living_room_lamp",
+                        "light.bedroom",
+                        "light.office_desk",
+                        "light.hallway"
+                      ],
+                      "do": [
+                        {
+                          "set": "kitchen",
+                          "to": 0
+                        },
+                        {
+                          "set": "living",
+                          "to": 0
+                        },
+                        {
+                          "set": "bedroom",
+                          "to": 0
+                        },
+                        {
+                          "set": "office",
+                          "to": 0
+                        },
+                        {
+                          "set": "hall",
+                          "to": 0
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Add a night levels button",
+          "prompt": "Add a Night levels button that sets everything low in one go.",
+          "reply": "The app now owns <code>script.lights_night_levels</code>, which sets the kitchen and office off, the living room to 10% and the bedroom and hall to 5%, and the button runs it with <code>script.turn_on</code>. Light access is unchanged. Edit the script in Home Assistant to change the levels.",
+          "access": {
+            "reads": [
+              "light.*"
+            ],
+            "calls": [
+              "light.turn_on",
+              "light.turn_off",
+              "script.turn_on"
+            ],
+            "owns": [
+              "script.lights_night_levels"
+            ]
+          },
+          "checks": [
+            {
+              "when": "Tap Night levels",
+              "then": "The script runs, the living room goes to 10 percent, the bedroom and hall to 5, kitchen and office off",
+              "call": "script.turn_on",
+              "target": "script.lights_night_levels"
+            },
+            {
+              "when": "Drag the office slider to 70 percent",
+              "then": "The office desk light sets to 70",
+              "call": "light.turn_on",
+              "target": "light.office_desk"
+            },
+            {
+              "when": "Tap Everything off",
+              "then": "All lights turn off",
+              "call": "light.turn_off",
+              "target": "light.kitchen"
+            },
+            {
+              "when": "Open Settings, Scripts",
+              "then": "The night levels script is listed and marked as owned by this app"
+            }
+          ],
+          "preview": {
+            "state": {
+              "kitchen": 80,
+              "living": 45,
+              "bedroom": 20,
+              "office": 100,
+              "hall": 30
+            },
+            "cards": [
+              {
+                "title": "Brightness",
+                "widgets": [
+                  {
+                    "type": "tile",
+                    "icon": "bulb",
+                    "name": "Kitchen",
+                    "state": "{kitchen}%",
+                    "on": "=kitchen > 0",
+                    "feature": {
+                      "kind": "slider",
+                      "bind": "kitchen",
+                      "min": 0,
+                      "max": 100,
+                      "step": 5,
+                      "unit": "%",
+                      "action": {
+                        "call": "light.turn_on",
+                        "target": "light.kitchen",
+                        "data": {
+                          "brightness_pct": "$kitchen"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "tile",
+                    "icon": "bulb",
+                    "name": "Living room",
+                    "state": "{living}%",
+                    "on": "=living > 0",
+                    "feature": {
+                      "kind": "slider",
+                      "bind": "living",
+                      "min": 0,
+                      "max": 100,
+                      "step": 5,
+                      "unit": "%",
+                      "action": {
+                        "call": "light.turn_on",
+                        "target": "light.living_room_lamp",
+                        "data": {
+                          "brightness_pct": "$living"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "tile",
+                    "icon": "bulb",
+                    "name": "Bedroom",
+                    "state": "{bedroom}%",
+                    "on": "=bedroom > 0",
+                    "feature": {
+                      "kind": "slider",
+                      "bind": "bedroom",
+                      "min": 0,
+                      "max": 100,
+                      "step": 5,
+                      "unit": "%",
+                      "action": {
+                        "call": "light.turn_on",
+                        "target": "light.bedroom",
+                        "data": {
+                          "brightness_pct": "$bedroom"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "tile",
+                    "icon": "bulb",
+                    "name": "Office",
+                    "state": "{office}%",
+                    "on": "=office > 0",
+                    "feature": {
+                      "kind": "slider",
+                      "bind": "office",
+                      "min": 0,
+                      "max": 100,
+                      "step": 5,
+                      "unit": "%",
+                      "action": {
+                        "call": "light.turn_on",
+                        "target": "light.office_desk",
+                        "data": {
+                          "brightness_pct": "$office"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "tile",
+                    "icon": "bulb",
+                    "name": "Hall",
+                    "state": "{hall}%",
+                    "on": "=hall > 0",
+                    "feature": {
+                      "kind": "slider",
+                      "bind": "hall",
+                      "min": 0,
+                      "max": 100,
+                      "step": 5,
+                      "unit": "%",
+                      "action": {
+                        "call": "light.turn_on",
+                        "target": "light.hallway",
+                        "data": {
+                          "brightness_pct": "$hall"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Everything off",
+                        "icon": "power",
+                        "style": "danger",
+                        "action": {
+                          "call": "light.turn_off",
+                          "target": [
+                            "light.kitchen",
+                            "light.living_room_lamp",
+                            "light.bedroom",
+                            "light.office_desk",
+                            "light.hallway"
+                          ],
+                          "do": [
+                            {
+                              "set": "kitchen",
+                              "to": 0
+                            },
+                            {
+                              "set": "living",
+                              "to": 0
+                            },
+                            {
+                              "set": "bedroom",
+                              "to": 0
+                            },
+                            {
+                              "set": "office",
+                              "to": 0
+                            },
+                            {
+                              "set": "hall",
+                              "to": 0
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Night levels",
+                        "icon": "moon",
+                        "style": "plain",
+                        "action": {
+                          "call": "script.turn_on",
+                          "target": "script.lights_night_levels",
+                          "do": [
+                            {
+                              "set": "kitchen",
+                              "to": 0
+                            },
+                            {
+                              "set": "living",
+                              "to": 10
+                            },
+                            {
+                              "set": "bedroom",
+                              "to": 5
+                            },
+                            {
+                              "set": "office",
+                              "to": 0
+                            },
+                            {
+                              "set": "hall",
+                              "to": 5
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "lamp-colour-warmth",
+      "name": "Lamp colour and warmth",
+      "icon": "bulb",
+      "blurb": "Pick a lamp's colour or slide it from warm to cool white.",
+      "outcome": "build",
+      "prompt": "My living room lamp and bedside lamp are colour bulbs. I want a simple page to slide them from warm to cool white and tap a colour when I feel like it.",
+      "reply": "Found two colour-capable lights, <code>light.living_room_lamp</code> and <code>light.bedside</code>. The warmth slider runs from 2000 K (candle) to 6500 K (daylight) and the colour buttons set a named colour. The app reads and calls those two lights only and may call <code>light.turn_on</code> only, so it cannot turn them off.",
+      "access": {
+        "reads": [
+          "light.living_room_lamp",
+          "light.bedside"
+        ],
+        "calls": [
+          "light.turn_on"
+        ]
+      },
+      "checks": [
+        {
+          "when": "Drag warmth to 2700 K and release",
+          "then": "Both lamps change to 2700 K warm white",
+          "call": "light.turn_on",
+          "target": "light.living_room_lamp"
+        },
+        {
+          "when": "Tap Blue",
+          "then": "Both lamps turn blue",
+          "call": "light.turn_on",
+          "target": "light.bedside"
+        },
+        {
+          "when": "Drag warmth to 6500 K",
+          "then": "Both lamps go to cool daylight and the setting reads 6500 K, white"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never turns a lamp off and never reaches another light",
+          "forbid": "light.turn_off"
+        }
+      ],
+      "preview": {
+        "state": {
+          "kelvin": 2700,
+          "colour": "orange",
+          "mode": "white"
+        },
+        "cards": [
+          {
+            "title": "Lamps",
+            "widgets": [
+              {
+                "type": "tile",
+                "icon": "bulb",
+                "name": "Both lamps",
+                "state": "{kelvin} K, {mode}",
+                "on": true
+              },
+              {
+                "type": "slider",
+                "label": "Warmth",
+                "bind": "kelvin",
+                "min": 2000,
+                "max": 6500,
+                "step": 100,
+                "unit": "K",
+                "action": {
+                  "call": "light.turn_on",
+                  "target": [
+                    "light.living_room_lamp",
+                    "light.bedside"
+                  ],
+                  "data": {
+                    "color_temp_kelvin": "$kelvin"
+                  },
+                  "do": [
+                    {
+                      "set": "mode",
+                      "to": "white"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "choice",
+                "label": "Colour",
+                "bind": "colour",
+                "options": [
+                  {
+                    "value": "red",
+                    "label": "Red"
+                  },
+                  {
+                    "value": "orange",
+                    "label": "Orange"
+                  },
+                  {
+                    "value": "green",
+                    "label": "Green"
+                  },
+                  {
+                    "value": "blue",
+                    "label": "Blue"
+                  },
+                  {
+                    "value": "purple",
+                    "label": "Purple"
+                  }
+                ],
+                "action": {
+                  "call": "light.turn_on",
+                  "target": [
+                    "light.living_room_lamp",
+                    "light.bedside"
+                  ],
+                  "data": {
+                    "color_name": "$colour"
+                  },
+                  "do": [
+                    {
+                      "set": "mode",
+                      "to": "$colour"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Save my favourite looks",
+          "prompt": "Let me save a look and bring it back later.",
+          "reply": "Added Save this look: the app stores the warmth or colour per user in its own storage and lists your saved looks with a button each. Light access is unchanged.",
+          "access": {
+            "reads": [
+              "light.living_room_lamp",
+              "light.bedside"
+            ],
+            "calls": [
+              "light.turn_on"
+            ],
+            "stores": [
+              {
+                "what": "saved lamp looks",
+                "scope": "user"
+              }
+            ]
+          },
+          "checks": [
+            {
+              "when": "Set 2400 K and tap Save this look",
+              "then": "Warm evening appears in your saved looks"
+            },
+            {
+              "when": "Tap the saved look",
+              "then": "Both lamps return to 2400 K",
+              "call": "light.turn_on",
+              "target": "light.living_room_lamp"
+            },
+            {
+              "when": "A different user opens the app",
+              "then": "They do not see your saved looks"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never turns a lamp off",
+              "forbid": "light.turn_off"
+            }
+          ],
+          "preview": {
+            "state": {
+              "kelvin": 2700,
+              "colour": "orange",
+              "mode": "white"
+            },
+            "cards": [
+              {
+                "title": "Lamps",
+                "widgets": [
+                  {
+                    "type": "tile",
+                    "icon": "bulb",
+                    "name": "Both lamps",
+                    "state": "{kelvin} K, {mode}",
+                    "on": true
+                  },
+                  {
+                    "type": "slider",
+                    "label": "Warmth",
+                    "bind": "kelvin",
+                    "min": 2000,
+                    "max": 6500,
+                    "step": 100,
+                    "unit": "K",
+                    "action": {
+                      "call": "light.turn_on",
+                      "target": [
+                        "light.living_room_lamp",
+                        "light.bedside"
+                      ],
+                      "data": {
+                        "color_temp_kelvin": "$kelvin"
+                      },
+                      "do": [
+                        {
+                          "set": "mode",
+                          "to": "white"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "choice",
+                    "label": "Colour",
+                    "bind": "colour",
+                    "options": [
+                      {
+                        "value": "red",
+                        "label": "Red"
+                      },
+                      {
+                        "value": "orange",
+                        "label": "Orange"
+                      },
+                      {
+                        "value": "green",
+                        "label": "Green"
+                      },
+                      {
+                        "value": "blue",
+                        "label": "Blue"
+                      },
+                      {
+                        "value": "purple",
+                        "label": "Purple"
+                      }
+                    ],
+                    "action": {
+                      "call": "light.turn_on",
+                      "target": [
+                        "light.living_room_lamp",
+                        "light.bedside"
+                      ],
+                      "data": {
+                        "color_name": "$colour"
+                      },
+                      "do": [
+                        {
+                          "set": "mode",
+                          "to": "$colour"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Warm evening",
+                        "icon": "star",
+                        "style": "plain",
+                        "action": {
+                          "call": "light.turn_on",
+                          "target": [
+                            "light.living_room_lamp",
+                            "light.bedside"
+                          ],
+                          "data": {
+                            "color_temp_kelvin": 2400
+                          },
+                          "do": [
+                            {
+                              "set": "kelvin",
+                              "to": 2400
+                            },
+                            {
+                              "set": "mode",
+                              "to": "white"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Save this look",
+                        "icon": "heart",
+                        "style": "primary",
+                        "action": {
+                          "toast": "Saved to your looks"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "lived-in-lights",
+      "name": "Lived-in lights",
+      "icon": "home",
+      "blurb": "While you are away, a few lights switch on and off at believable times each evening.",
+      "outcome": "build",
+      "prompt": "We go on holiday next week. Is there a way to make the house look like someone is home in the evenings?",
+      "reply": "Built an away mode for three lights: <code>light.living_room_lamp</code>, <code>light.kitchen</code> and <code>light.bedroom</code>. The app owns <code>automation.lived_in_lights</code>, which runs with the page closed: each evening it switches the three on and off at times shifted by a random few minutes, so the pattern is never identical. <code>input_boolean.away_lights</code> starts and stops it. The heat map shows tonight's pattern. The page can turn those lights off with one button, and the automation turns them on; it calls nothing else.",
+      "access": {
+        "reads": [
+          "light.living_room_lamp",
+          "light.kitchen",
+          "light.bedroom"
+        ],
+        "calls": [
+          "input_boolean.turn_on",
+          "input_boolean.turn_off",
+          "light.turn_off",
+          "light.turn_on"
+        ],
+        "owns": [
+          "automation.lived_in_lights",
+          "input_boolean.away_lights"
+        ]
+      },
+      "checks": [
+        {
+          "when": "Tap Start away mode",
+          "then": "The away toggle turns on",
+          "call": "input_boolean.turn_on",
+          "target": "input_boolean.away_lights"
+        },
+        {
+          "when": "At about 17:45 with away mode on",
+          "then": "The living room lamp turns on, within 10 minutes of the planned time"
+        },
+        {
+          "when": "Away mode is off at 17:45",
+          "then": "No light is switched by the automation"
+        },
+        {
+          "when": "Tap Lights off now",
+          "then": "All three lights turn off",
+          "call": "light.turn_off",
+          "target": "light.living_room_lamp"
+        },
+        {
+          "when": "Tap Stop away mode",
+          "then": "The away toggle turns off",
+          "call": "input_boolean.turn_off",
+          "target": "input_boolean.away_lights"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never switches a lock",
+          "forbid": "lock.unlock"
+        },
+        {
+          "when": "The evening pattern starts",
+          "then": "The three lights switch on at their shifted times",
+          "call": "light.turn_on",
+          "target": "light.living_room_lamp"
+        }
+      ],
+      "preview": {
+        "state": {
+          "away": true,
+          "living": true,
+          "kitchen": false,
+          "bedroom": false
+        },
+        "cards": [
+          {
+            "title": "Lived-in lights",
+            "widgets": [
+              {
+                "type": "notice",
+                "tone": "ok",
+                "text": "Away mode is on. The lights follow the pattern below.",
+                "show": "$away"
+              },
+              {
+                "type": "notice",
+                "tone": "info",
+                "text": "Away mode is off.",
+                "show": "!$away"
+              },
+              {
+                "type": "heatmap",
+                "rows": [
+                  "Living room",
+                  "Kitchen",
+                  "Bedroom"
+                ],
+                "columns": [
+                  "17",
+                  "18",
+                  "19",
+                  "20",
+                  "21",
+                  "22",
+                  "23"
+                ],
+                "values": [
+                  [
+                    0,
+                    1,
+                    1,
+                    1,
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    1,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    1,
+                    1,
+                    0
+                  ]
+                ],
+                "unit": "on"
+              },
+              {
+                "type": "rows",
+                "items": [
+                  {
+                    "icon": "bulb",
+                    "name": "Living room lamp",
+                    "sub": "Evening, about 17:45 to 21:30",
+                    "state": "{living|onoff}"
+                  },
+                  {
+                    "icon": "bulb",
+                    "name": "Kitchen",
+                    "sub": "Dinner time, 18:10 to 19:50",
+                    "state": "{kitchen|onoff}"
+                  },
+                  {
+                    "icon": "bed",
+                    "name": "Bedroom",
+                    "sub": "Bedtime, 21:20 to 22:40",
+                    "state": "{bedroom|onoff}"
+                  }
+                ]
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Start away mode",
+                    "icon": "home",
+                    "style": "primary",
+                    "action": {
+                      "call": "input_boolean.turn_on",
+                      "target": "input_boolean.away_lights",
+                      "do": [
+                        {
+                          "set": "away",
+                          "to": true
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Stop away mode",
+                    "icon": "power",
+                    "style": "plain",
+                    "action": {
+                      "call": "input_boolean.turn_off",
+                      "target": "input_boolean.away_lights",
+                      "do": [
+                        {
+                          "set": "away",
+                          "to": false
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Lights off now",
+                    "icon": "bulb",
+                    "style": "danger",
+                    "action": {
+                      "call": "light.turn_off",
+                      "target": [
+                        "light.living_room_lamp",
+                        "light.kitchen",
+                        "light.bedroom"
+                      ],
+                      "do": [
+                        {
+                          "set": "living",
+                          "to": false
+                        },
+                        {
+                          "set": "kitchen",
+                          "to": false
+                        },
+                        {
+                          "set": "bedroom",
+                          "to": false
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Start by itself when nobody is home",
+          "prompt": "I'll forget to turn it on. Start it by itself when everyone has left.",
+          "reply": "The owned automation now also watches <code>person.*</code>: when the last person leaves it turns <code>input_boolean.away_lights</code> on after 30 minutes, and when someone arrives it turns it off. The app can now read people but still only touches the same three lights.",
+          "access": {
+            "reads": [
+              "light.living_room_lamp",
+              "light.kitchen",
+              "light.bedroom",
+              "person.*"
+            ],
+            "calls": [
+              "input_boolean.turn_on",
+              "input_boolean.turn_off",
+              "light.turn_off",
+              "light.turn_on"
+            ],
+            "owns": [
+              "automation.lived_in_lights",
+              "input_boolean.away_lights"
+            ]
+          },
+          "checks": [
+            {
+              "when": "The last person leaves the home zone",
+              "then": "30 minutes later the away toggle turns on"
+            },
+            {
+              "when": "Someone comes home while away mode is on",
+              "then": "The toggle turns off and the lights stop following the pattern",
+              "call": "input_boolean.turn_off",
+              "target": "input_boolean.away_lights"
+            },
+            {
+              "when": "Tap Start away mode",
+              "then": "The away toggle turns on",
+              "call": "input_boolean.turn_on",
+              "target": "input_boolean.away_lights"
+            },
+            {
+              "when": "Tap Lights off now",
+              "then": "The three lights turn off",
+              "call": "light.turn_off",
+              "target": "light.kitchen"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never switches a lock",
+              "forbid": "lock.unlock"
+            },
+            {
+              "when": "The evening pattern starts",
+              "then": "The three lights switch on at their shifted times",
+              "call": "light.turn_on",
+              "target": "light.living_room_lamp"
+            }
+          ],
+          "preview": {
+            "state": {
+              "away": true,
+              "living": true,
+              "kitchen": false,
+              "bedroom": false
+            },
+            "cards": [
+              {
+                "title": "Lived-in lights",
+                "widgets": [
+                  {
+                    "type": "notice",
+                    "tone": "ok",
+                    "text": "Away mode is on. The lights follow the pattern below.",
+                    "show": "$away"
+                  },
+                  {
+                    "type": "notice",
+                    "tone": "info",
+                    "text": "Away mode is off.",
+                    "show": "!$away"
+                  },
+                  {
+                    "type": "zones",
+                    "items": [
+                      {
+                        "name": "Home",
+                        "icon": "home",
+                        "people": []
+                      },
+                      {
+                        "name": "Away",
+                        "icon": "car",
+                        "people": [
+                          "A",
+                          "S"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "heatmap",
+                    "rows": [
+                      "Living room",
+                      "Kitchen",
+                      "Bedroom"
+                    ],
+                    "columns": [
+                      "17",
+                      "18",
+                      "19",
+                      "20",
+                      "21",
+                      "22",
+                      "23"
+                    ],
+                    "values": [
+                      [
+                        0,
+                        1,
+                        1,
+                        1,
+                        1,
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        1,
+                        1,
+                        0,
+                        0,
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        0,
+                        0,
+                        0,
+                        1,
+                        1,
+                        0
+                      ]
+                    ],
+                    "unit": "on"
+                  },
+                  {
+                    "type": "rows",
+                    "items": [
+                      {
+                        "icon": "bulb",
+                        "name": "Living room lamp",
+                        "sub": "Evening, about 17:45 to 21:30",
+                        "state": "{living|onoff}"
+                      },
+                      {
+                        "icon": "bulb",
+                        "name": "Kitchen",
+                        "sub": "Dinner time, 18:10 to 19:50",
+                        "state": "{kitchen|onoff}"
+                      },
+                      {
+                        "icon": "bed",
+                        "name": "Bedroom",
+                        "sub": "Bedtime, 21:20 to 22:40",
+                        "state": "{bedroom|onoff}"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Start away mode",
+                        "icon": "home",
+                        "style": "primary",
+                        "action": {
+                          "call": "input_boolean.turn_on",
+                          "target": "input_boolean.away_lights",
+                          "do": [
+                            {
+                              "set": "away",
+                              "to": true
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Stop away mode",
+                        "icon": "power",
+                        "style": "plain",
+                        "action": {
+                          "call": "input_boolean.turn_off",
+                          "target": "input_boolean.away_lights",
+                          "do": [
+                            {
+                              "set": "away",
+                              "to": false
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Lights off now",
+                        "icon": "bulb",
+                        "style": "danger",
+                        "action": {
+                          "call": "light.turn_off",
+                          "target": [
+                            "light.living_room_lamp",
+                            "light.kitchen",
+                            "light.bedroom"
+                          ],
+                          "do": [
+                            {
+                              "set": "living",
+                              "to": false
+                            },
+                            {
+                              "set": "kitchen",
+                              "to": false
+                            },
+                            {
+                              "set": "bedroom",
+                              "to": false
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "bedtime-lights-off",
+      "name": "Bedtime, lights off",
+      "icon": "bed",
+      "blurb": "One button turns off every light except the ones you choose to leave on.",
+      "outcome": "build",
+      "prompt": "I want a Goodnight button that turns off all the lights except the hall and bathroom, since the kids get up in the night.",
+      "reply": "Found 8 lights. You choose the ones to keep on (hall and bathroom to start); Goodnight turns off every other light. The choice is stored by the app and shared, so it is the same for the whole household. The app reads <code>light.*</code> so new lights are included, and may call <code>light.turn_off</code> only: it never turns a light on.",
+      "access": {
+        "reads": [
+          "light.*"
+        ],
+        "calls": [
+          "light.turn_off"
+        ],
+        "stores": [
+          {
+            "what": "lights to keep on at bedtime",
+            "scope": "shared"
+          }
+        ]
+      },
+      "checks": [
+        {
+          "when": "Keep the hall and bathroom, then tap Goodnight",
+          "then": "The kitchen, living room and porch lights turn off",
+          "call": "light.turn_off",
+          "target": "light.kitchen"
+        },
+        {
+          "when": "Tap Goodnight",
+          "then": "The hall and bathroom lights stay on"
+        },
+        {
+          "when": "Add a new light and tap Goodnight",
+          "then": "The new light is turned off without a rebuild"
+        },
+        {
+          "when": "Another household member opens the app",
+          "then": "They see the same lights chosen to stay on"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never turns a light on",
+          "forbid": "light.turn_on"
+        }
+      ],
+      "preview": {
+        "state": {
+          "keep_hall": true,
+          "keep_bath": true,
+          "kitchen": true,
+          "living": true,
+          "porch": true,
+          "bedtime": "23:00"
+        },
+        "cards": [
+          {
+            "title": "Goodnight",
+            "widgets": [
+              {
+                "type": "rows",
+                "items": [
+                  {
+                    "icon": "bulb",
+                    "name": "Hall",
+                    "sub": "Stays on",
+                    "toggle": "$keep_hall"
+                  },
+                  {
+                    "icon": "bulb",
+                    "name": "Bathroom",
+                    "sub": "Stays on",
+                    "toggle": "$keep_bath"
+                  }
+                ]
+              },
+              {
+                "type": "rows",
+                "items": [
+                  {
+                    "icon": "bulb",
+                    "name": "Kitchen",
+                    "sub": "Goes off",
+                    "state": "{kitchen|onoff}"
+                  },
+                  {
+                    "icon": "bulb",
+                    "name": "Living room",
+                    "sub": "Goes off",
+                    "state": "{living|onoff}"
+                  },
+                  {
+                    "icon": "bulb",
+                    "name": "Porch",
+                    "sub": "Goes off",
+                    "state": "{porch|onoff}"
+                  }
+                ]
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Goodnight",
+                    "icon": "moon",
+                    "style": "primary",
+                    "action": {
+                      "call": "light.turn_off",
+                      "target": [
+                        "light.kitchen",
+                        "light.living_room_lamp",
+                        "light.porch"
+                      ],
+                      "do": [
+                        {
+                          "set": "kitchen",
+                          "to": false
+                        },
+                        {
+                          "set": "living",
+                          "to": false
+                        },
+                        {
+                          "set": "porch",
+                          "to": false
+                        }
+                      ],
+                      "toast": "Lights off, hall and bathroom kept"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Do it automatically at 23:00",
+          "prompt": "Run it by itself at 11pm, and let me change the time.",
+          "reply": "The app now owns <code>automation.bedtime_lights_off</code> and the helper <code>input_datetime.bedtime</code> (23:00 to start). The automation turns off every light not on your keep list at that time, with the page closed. The Goodnight button still works any time.",
+          "access": {
+            "reads": [
+              "light.*"
+            ],
+            "calls": [
+              "light.turn_off",
+              "input_datetime.set_datetime"
+            ],
+            "owns": [
+              "automation.bedtime_lights_off",
+              "input_datetime.bedtime"
+            ],
+            "stores": [
+              {
+                "what": "lights to keep on at bedtime",
+                "scope": "shared"
+              }
+            ]
+          },
+          "checks": [
+            {
+              "when": "Set bedtime to 22:30",
+              "then": "The helper holds 22:30 and the automation runs then",
+              "call": "input_datetime.set_datetime",
+              "target": "input_datetime.bedtime"
+            },
+            {
+              "when": "At bedtime with the kitchen on",
+              "then": "The kitchen light turns off and the hall stays on"
+            },
+            {
+              "when": "Tap Goodnight",
+              "then": "The same lights turn off",
+              "call": "light.turn_off",
+              "target": "light.living_room_lamp"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never turns a light on",
+              "forbid": "light.turn_on"
+            }
+          ],
+          "preview": {
+            "state": {
+              "keep_hall": true,
+              "keep_bath": true,
+              "kitchen": true,
+              "living": true,
+              "porch": true,
+              "bedtime": "23:00"
+            },
+            "cards": [
+              {
+                "title": "Goodnight",
+                "widgets": [
+                  {
+                    "type": "rows",
+                    "items": [
+                      {
+                        "icon": "bulb",
+                        "name": "Hall",
+                        "sub": "Stays on",
+                        "toggle": "$keep_hall"
+                      },
+                      {
+                        "icon": "bulb",
+                        "name": "Bathroom",
+                        "sub": "Stays on",
+                        "toggle": "$keep_bath"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "rows",
+                    "items": [
+                      {
+                        "icon": "bulb",
+                        "name": "Kitchen",
+                        "sub": "Goes off",
+                        "state": "{kitchen|onoff}"
+                      },
+                      {
+                        "icon": "bulb",
+                        "name": "Living room",
+                        "sub": "Goes off",
+                        "state": "{living|onoff}"
+                      },
+                      {
+                        "icon": "bulb",
+                        "name": "Porch",
+                        "sub": "Goes off",
+                        "state": "{porch|onoff}"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "form",
+                    "fields": [
+                      {
+                        "label": "Bedtime",
+                        "bind": "bedtime",
+                        "kind": "time"
+                      }
+                    ],
+                    "submit": {
+                      "label": "Set bedtime",
+                      "action": {
+                        "call": "input_datetime.set_datetime",
+                        "target": "input_datetime.bedtime",
+                        "data": {
+                          "time": "$bedtime"
+                        },
+                        "toast": "Bedtime saved"
+                      }
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": "At bedtime the lights marked Goes off turn off on their own, with the page closed."
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Goodnight",
+                        "icon": "moon",
+                        "style": "primary",
+                        "action": {
+                          "call": "light.turn_off",
+                          "target": [
+                            "light.kitchen",
+                            "light.living_room_lamp",
+                            "light.porch"
+                          ],
+                          "do": [
+                            {
+                              "set": "kitchen",
+                              "to": false
+                            },
+                            {
+                              "set": "living",
+                              "to": false
+                            },
+                            {
+                              "set": "porch",
+                              "to": false
+                            }
+                          ],
+                          "toast": "Lights off, hall and bathroom kept"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "evening-warm-light",
+      "name": "Warmer light in the evening",
+      "icon": "cloudsun",
+      "blurb": "Lights follow the day: cool white at noon, warm and amber after dinner.",
+      "outcome": "build",
+      "prompt": "Can the lights get warmer as it gets later? Bright and cool during the day, then gradually orange in the evening. Living room, kitchen and dining room only.",
+      "reply": "Built a colour temperature curve: 6000 K around 16:00, falling to 2700 K by 21:00 and 2200 K by 22:00. The app owns <code>automation.warm_evening</code>, which sets the colour temperature on <code>light.living_room_lamp</code>, <code>light.kitchen</code> and <code>light.dining</code> every 15 minutes while they are on, with the page closed, and <code>input_boolean.warm_evening</code> to switch it on or off. It does not turn lights on or off itself. The chart shows the curve and the dial the temperature right now. The curve covers all 24 hours: hours under 3000 K are marked warm and over 5000 K cool.",
+      "access": {
+        "reads": [
+          "light.living_room_lamp",
+          "light.kitchen",
+          "light.dining"
+        ],
+        "calls": [
+          "light.turn_on",
+          "input_boolean.turn_on",
+          "input_boolean.turn_off"
+        ],
+        "owns": [
+          "automation.warm_evening",
+          "input_boolean.warm_evening"
+        ]
+      },
+      "checks": [
+        {
+          "when": "At 12:00 with the kitchen light on",
+          "then": "The kitchen light is set to about 4500 K"
+        },
+        {
+          "when": "Open the app at 17:00",
+          "then": "The curve shows the whole day with the current point at 5500 K, warm hours marked orange and cool hours blue"
+        },
+        {
+          "when": "At 21:00 with the living room lamp on",
+          "then": "The lamp is set to about 2700 K"
+        },
+        {
+          "when": "The dining light is off at 20:00",
+          "then": "The automation does not turn it on"
+        },
+        {
+          "when": "Tap Turn off",
+          "then": "The toggle goes off and the lights keep their last temperature",
+          "call": "input_boolean.turn_off",
+          "target": "input_boolean.warm_evening"
+        },
+        {
+          "when": "Tap Apply now",
+          "then": "The three lights are set to the dial's temperature",
+          "call": "light.turn_on",
+          "target": "light.living_room_lamp"
+        },
+        {
+          "when": "Tap Turn on",
+          "then": "The toggle goes on",
+          "call": "input_boolean.turn_on",
+          "target": "input_boolean.warm_evening"
+        }
+      ],
+      "preview": {
+        "state": {
+          "kelvin": 5500,
+          "on": true,
+          "night_k": 2200
+        },
+        "cards": [
+          {
+            "title": "Warm evening light",
+            "widgets": [
+              {
+                "type": "gauge",
+                "label": "Colour temperature now",
+                "value": "$kelvin",
+                "min": 2000,
+                "max": 6500,
+                "unit": "K"
+              },
+              {
+                "type": "chart",
+                "kind": "line",
+                "labels": [
+                  "00",
+                  "01",
+                  "02",
+                  "03",
+                  "04",
+                  "05",
+                  "06",
+                  "07",
+                  "08",
+                  "09",
+                  "10",
+                  "11",
+                  "12",
+                  "13",
+                  "14",
+                  "15",
+                  "16",
+                  "17",
+                  "18",
+                  "19",
+                  "20",
+                  "21",
+                  "22",
+                  "23"
+                ],
+                "values": [
+                  2200,
+                  2200,
+                  2200,
+                  2200,
+                  2200,
+                  2200,
+                  2700,
+                  2700,
+                  3000,
+                  3800,
+                  4500,
+                  5000,
+                  5500,
+                  5800,
+                  6000,
+                  6000,
+                  6000,
+                  5500,
+                  5000,
+                  4200,
+                  3500,
+                  2700,
+                  2400,
+                  2200
+                ],
+                "unit": "K",
+                "now": 17,
+                "ref": {
+                  "value": 2200,
+                  "label": "Warmest"
+                },
+                "bands": [
+                  {
+                    "to": 3000,
+                    "tone": "warn"
+                  },
+                  {
+                    "from": 5000,
+                    "tone": "info"
+                  }
+                ]
+              },
+              {
+                "type": "notice",
+                "tone": "ok",
+                "text": "Adjusting through the day. It follows the curve even with this page closed.",
+                "show": "$on"
+              },
+              {
+                "type": "notice",
+                "tone": "warn",
+                "text": "Off. The lights keep whatever temperature they have.",
+                "show": "!$on"
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Turn on",
+                    "icon": "sun",
+                    "style": "primary",
+                    "action": {
+                      "call": "input_boolean.turn_on",
+                      "target": "input_boolean.warm_evening",
+                      "do": [
+                        {
+                          "set": "on",
+                          "to": true
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Turn off",
+                    "icon": "power",
+                    "style": "plain",
+                    "action": {
+                      "call": "input_boolean.turn_off",
+                      "target": "input_boolean.warm_evening",
+                      "do": [
+                        {
+                          "set": "on",
+                          "to": false
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Apply now",
+                    "icon": "bulb",
+                    "style": "plain",
+                    "action": {
+                      "call": "light.turn_on",
+                      "target": [
+                        "light.living_room_lamp",
+                        "light.kitchen",
+                        "light.dining"
+                      ],
+                      "data": {
+                        "color_temp_kelvin": "$kelvin"
+                      },
+                      "toast": "Lights set to the current temperature"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Let me set how warm it gets",
+          "prompt": "Late at night 2200 K is too orange for me. Let me choose the warmest it goes.",
+          "reply": "Added a slider for the lowest temperature, 1800 to 3000 K. It is stored in <code>input_number.warm_floor_kelvin</code>, which the automation uses as its floor. Light access is unchanged.",
+          "access": {
+            "reads": [
+              "light.living_room_lamp",
+              "light.kitchen",
+              "light.dining"
+            ],
+            "calls": [
+              "light.turn_on",
+              "input_boolean.turn_on",
+              "input_boolean.turn_off",
+              "input_number.set_value"
+            ],
+            "owns": [
+              "automation.warm_evening",
+              "input_boolean.warm_evening",
+              "input_number.warm_floor_kelvin"
+            ]
+          },
+          "checks": [
+            {
+              "when": "Set the warmest to 2700 K",
+              "then": "The helper holds 2700 and the late evening never goes below it",
+              "call": "input_number.set_value",
+              "target": "input_number.warm_floor_kelvin"
+            },
+            {
+              "when": "At 22:00 with the floor at 2700 K",
+              "then": "The living room lamp is set to 2700 K"
+            },
+            {
+              "when": "Tap Apply now",
+              "then": "The three lights are set to the dial's temperature",
+              "call": "light.turn_on",
+              "target": "light.kitchen"
+            },
+            {
+              "when": "Tap Turn off",
+              "then": "The toggle goes off",
+              "call": "input_boolean.turn_off",
+              "target": "input_boolean.warm_evening"
+            },
+            {
+              "when": "Tap Turn on",
+              "then": "The toggle goes on",
+              "call": "input_boolean.turn_on",
+              "target": "input_boolean.warm_evening"
+            }
+          ],
+          "preview": {
+            "state": {
+              "kelvin": 5500,
+              "on": true,
+              "night_k": 2200
+            },
+            "cards": [
+              {
+                "title": "Warm evening light",
+                "widgets": [
+                  {
+                    "type": "gauge",
+                    "label": "Colour temperature now",
+                    "value": "$kelvin",
+                    "min": 2000,
+                    "max": 6500,
+                    "unit": "K"
+                  },
+                  {
+                    "type": "chart",
+                    "kind": "line",
+                    "labels": [
+                      "00",
+                      "01",
+                      "02",
+                      "03",
+                      "04",
+                      "05",
+                      "06",
+                      "07",
+                      "08",
+                      "09",
+                      "10",
+                      "11",
+                      "12",
+                      "13",
+                      "14",
+                      "15",
+                      "16",
+                      "17",
+                      "18",
+                      "19",
+                      "20",
+                      "21",
+                      "22",
+                      "23"
+                    ],
+                    "values": [
+                      2200,
+                      2200,
+                      2200,
+                      2200,
+                      2200,
+                      2200,
+                      2700,
+                      2700,
+                      3000,
+                      3800,
+                      4500,
+                      5000,
+                      5500,
+                      5800,
+                      6000,
+                      6000,
+                      6000,
+                      5500,
+                      5000,
+                      4200,
+                      3500,
+                      2700,
+                      2400,
+                      2200
+                    ],
+                    "unit": "K",
+                    "now": 17,
+                    "ref": {
+                      "value": 2200,
+                      "label": "Warmest"
+                    },
+                    "bands": [
+                      {
+                        "to": 3000,
+                        "tone": "warn"
+                      },
+                      {
+                        "from": 5000,
+                        "tone": "info"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "slider",
+                    "label": "Warmest at night",
+                    "bind": "night_k",
+                    "min": 1800,
+                    "max": 3000,
+                    "step": 100,
+                    "unit": "K",
+                    "action": {
+                      "call": "input_number.set_value",
+                      "target": "input_number.warm_floor_kelvin",
+                      "data": {
+                        "value": "$night_k"
+                      }
+                    }
+                  },
+                  {
+                    "type": "notice",
+                    "tone": "ok",
+                    "text": "Adjusting through the day. It follows the curve even with this page closed.",
+                    "show": "$on"
+                  },
+                  {
+                    "type": "notice",
+                    "tone": "warn",
+                    "text": "Off. The lights keep whatever temperature they have.",
+                    "show": "!$on"
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Turn on",
+                        "icon": "sun",
+                        "style": "primary",
+                        "action": {
+                          "call": "input_boolean.turn_on",
+                          "target": "input_boolean.warm_evening",
+                          "do": [
+                            {
+                              "set": "on",
+                              "to": true
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Turn off",
+                        "icon": "power",
+                        "style": "plain",
+                        "action": {
+                          "call": "input_boolean.turn_off",
+                          "target": "input_boolean.warm_evening",
+                          "do": [
+                            {
+                              "set": "on",
+                              "to": false
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Apply now",
+                        "icon": "bulb",
+                        "style": "plain",
+                        "action": {
+                          "call": "light.turn_on",
+                          "target": [
+                            "light.living_room_lamp",
+                            "light.kitchen",
+                            "light.dining"
+                          ],
+                          "data": {
+                            "color_temp_kelvin": "$kelvin"
+                          },
+                          "toast": "Lights set to the current temperature"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

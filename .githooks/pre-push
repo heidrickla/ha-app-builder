@@ -1,0 +1,14 @@
+#!/bin/sh
+# Runs only where core.hooksPath names this folder. It hands the push to this checkout's own check,
+# `pre-push.local` in the repository's hooks directory (shared by every worktree, never tracked). A push
+# to GitHub, a mirror, needs no check; any other push without the local check is refused, so a missing
+# check never lets a push through unchecked.
+# The URL's host: scheme, user and port or path removed, so every spelling of a GitHub remote is seen as one.
+host=$(printf %s "$2" | tr "[:upper:]" "[:lower:]" | sed -E 's#^[a-z+]+://##; s#^[^@/]*@##; s#[:/].*##')
+[ "$host" = github.com ] && exit 0
+local_hook="$(git rev-parse --git-common-dir)/hooks/pre-push.local" || exit 1
+if [ ! -x "$local_hook" ]; then
+    echo "pre-push: the push check $local_hook is missing or not executable; restore it, then push again" >&2
+    exit 1
+fi
+exec "$local_hook" "$@"

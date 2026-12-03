@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lights</title>
+</head>
+<body>
+<main>
+  <h1>Lights</h1>
+  <div id="tiles"></div>
+  <button id="off" type="button" class="ab-btn">Switch the kitchen off</button>
+</main>
+<script type="module">
+  await ha.ready;
+  ha.ui.render(document.getElementById('tiles'), {
+    cards: [{ title: 'Kitchen', widgets: [{ type: 'tile', entity: 'light.kitchen' }] }],
+  });
+  document.getElementById('off').addEventListener('click', () => {
+    ha.call('light', 'turn_off', {}, { entity_id: 'light.kitchen' });
+  });
+</script>
+</body>
+</html>

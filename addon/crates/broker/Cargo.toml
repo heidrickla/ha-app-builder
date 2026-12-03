@@ -1,0 +1,41 @@
+[package]
+name = "broker"
+version.workspace = true
+description = "ab-broker: the App Builder add-on's HA broker, the one process that holds Home Assistant's token and serves the builder typed operations"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "broker"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ab-broker"
+path = "src/main.rs"
+
+[features]
+# A stand-in user in place of the broker's own and a stand-in Supervisor's address in the
+# handoff, for tests that run as root. Never on in the add-on.
+stand-in = []
+
+[dependencies]
+ha = { version = "0.1.0", path = "../ha" }
+programs = { version = "0.1.0", path = "../programs" }
+protocol = { version = "0.1.0", path = "../protocol" }
+serde_json.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread"] }
+tracing.workspace = true
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt"] }
+
+[dev-dependencies]
+# The workspace's test build makes the ab-broker the warden's by-effect test starts a stand-in.
+broker = { path = ".", features = ["stand-in"] }
+ha = { version = "0.1.0", path = "../ha", features = ["testing"] }
+rustix = { version = "1.1", default-features = false, features = ["std", "pipe", "process"] }
+tempfile.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread"] }
+
+[lints]
+workspace = true

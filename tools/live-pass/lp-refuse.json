@@ -1,0 +1,13 @@
+{
+  "plan": {
+    "say": "This needs its own server, which an app cannot run.",
+    "steps": [
+      {
+        "tool": "decline",
+        "args": {
+          "reason": "A game server needs its own process and an open port. That is what an add-on is for, not an app."
+        }
+      }
+    ]
+  }
+}

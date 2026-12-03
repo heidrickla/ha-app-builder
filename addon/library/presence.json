@@ -1,0 +1,3056 @@
+{
+  "category": {
+    "id": "presence",
+    "name": "Presence",
+    "icon": "person"
+  },
+  "samples": [
+    {
+      "id": "whos-home",
+      "name": "Who's home",
+      "icon": "person",
+      "blurb": "Who is home, who is out, where, and since when.",
+      "outcome": "build",
+      "prompt": "Show who's home and since when.",
+      "reply": "Reads every <code>person</code> and every zone, so a new person or zone appears without a rebuild. Each bubble is a zone with the people in it. The app only reads, so it calls no services.",
+      "access": {
+        "reads": [
+          "person.*",
+          "zone.*"
+        ]
+      },
+      "checks": [
+        {
+          "when": "Alex and Riley are home and Sam is at work",
+          "then": "The Home bubble holds A and R, and Work holds S"
+        },
+        {
+          "when": "Sam arrives home",
+          "then": "S moves to Home and the row says since the arrival time"
+        },
+        {
+          "when": "A new person is added",
+          "then": "They appear without a rebuild"
+        },
+        {
+          "when": "Any time",
+          "then": "The app calls no services",
+          "forbid": "device_tracker.see"
+        }
+      ],
+      "preview": {
+        "state": {},
+        "cards": [
+          {
+            "widgets": [
+              {
+                "type": "zones",
+                "items": [
+                  {
+                    "name": "Home",
+                    "icon": "home",
+                    "people": [
+                      "Alex",
+                      "Riley"
+                    ]
+                  },
+                  {
+                    "name": "Work",
+                    "icon": "books",
+                    "people": [
+                      "Sam"
+                    ]
+                  },
+                  {
+                    "name": "School",
+                    "icon": "school",
+                    "people": []
+                  },
+                  {
+                    "name": "Away",
+                    "icon": "map",
+                    "people": []
+                  }
+                ]
+              },
+              {
+                "type": "rows",
+                "items": [
+                  {
+                    "icon": "person",
+                    "name": "Alex",
+                    "sub": "Home since 17:42",
+                    "state": "Home",
+                    "tone": "ok"
+                  },
+                  {
+                    "icon": "person",
+                    "name": "Riley",
+                    "sub": "Home since 15:10",
+                    "state": "Home",
+                    "tone": "ok"
+                  },
+                  {
+                    "icon": "person",
+                    "name": "Sam",
+                    "sub": "At work since 08:55",
+                    "state": "Work"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "guest-mode",
+      "name": "Guest mode",
+      "icon": "key",
+      "blurb": "One switch for guest Wi-Fi, softer night lights and a door code that ends at checkout.",
+      "outcome": "build",
+      "prompt": "Guest mode: guest Wi-Fi on, softer hallway lights at night, and a front door code that stops working at checkout.",
+      "reply": "Built a guest mode switch and a checkout date, both helpers the app owns. While guest mode is on, the guest network is on, the hallway lights go to 40% after sunset, and the front door gets a guest code in slot 5 that is cleared at checkout. Door codes go through Z-Wave JS, so the lock must be a Z-Wave lock. Setting a lock code is sensitive, so an admin has to grant it before this app can be published.",
+      "access": {
+        "reads": [
+          "switch.guest_wifi",
+          "light.hallway",
+          "lock.front_door"
+        ],
+        "calls": [
+          "switch.turn_on",
+          "switch.turn_off",
+          "light.turn_on",
+          "zwave_js.set_lock_usercode",
+          "zwave_js.clear_lock_usercode"
+        ],
+        "owns": [
+          "input_boolean.guest_mode",
+          "input_datetime.guest_checkout",
+          "automation.guest_mode"
+        ],
+        "sensitive": [
+          "lock.front_door",
+          "zwave_js.clear_lock_usercode",
+          "zwave_js.set_lock_usercode"
+        ]
+      },
+      "requires": [
+        "zwave_js"
+      ],
+      "grant": {
+        "text": "Allow this app to set and clear codes on <code>lock.front_door</code>. Locks, alarm panels and garage doors are never granted by default. Allow it also to set and clear lock codes through <code>zwave_js.clear_lock_usercode</code> and <code>zwave_js.set_lock_usercode</code>, which act on any Z-Wave lock.",
+        "err": "Grant the lock first, or ask the builder to drop the door code."
+      },
+      "checks": [
+        {
+          "when": "Turn guest mode on",
+          "then": "The guest network turns on",
+          "call": "switch.turn_on",
+          "target": "switch.guest_wifi"
+        },
+        {
+          "when": "Turn guest mode on",
+          "then": "The guest code is set in slot 5",
+          "call": "zwave_js.set_lock_usercode",
+          "target": "lock.front_door"
+        },
+        {
+          "when": "Sunset with guest mode on",
+          "then": "The hallway light goes to 40%",
+          "call": "light.turn_on",
+          "target": "light.hallway"
+        },
+        {
+          "when": "The checkout time passes",
+          "then": "The code is cleared and the guest network turns off",
+          "call": "zwave_js.clear_lock_usercode",
+          "target": "lock.front_door"
+        },
+        {
+          "when": "Turn guest mode off",
+          "then": "The guest network turns off",
+          "call": "switch.turn_off",
+          "target": "switch.guest_wifi"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never unlocks the door",
+          "forbid": "lock.unlock"
+        }
+      ],
+      "preview": {
+        "state": {
+          "guest": true,
+          "code": "4826"
+        },
+        "cards": [
+          {
+            "widgets": [
+              {
+                "type": "tile",
+                "icon": "key",
+                "name": "Guest mode",
+                "state": "{guest|onoff}",
+                "on": "$guest"
+              },
+              {
+                "type": "rows",
+                "show": "$guest",
+                "items": [
+                  {
+                    "icon": "wifi",
+                    "name": "Guest Wi-Fi",
+                    "state": "On",
+                    "tone": "ok"
+                  },
+                  {
+                    "icon": "bulb",
+                    "name": "Hallway at night",
+                    "state": "40% after sunset"
+                  },
+                  {
+                    "icon": "lock",
+                    "name": "Front door code",
+                    "sub": "Slot 5, cleared at checkout",
+                    "state": "{code}"
+                  },
+                  {
+                    "icon": "cal",
+                    "name": "Checkout",
+                    "state": "Sunday 11:00"
+                  }
+                ]
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Start guest mode",
+                    "icon": "key",
+                    "style": "primary",
+                    "show": "!$guest",
+                    "action": {
+                      "call": "switch.turn_on",
+                      "target": "switch.guest_wifi",
+                      "do": [
+                        {
+                          "set": "guest",
+                          "to": true
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Set the code",
+                    "icon": "lock",
+                    "style": "primary",
+                    "action": {
+                      "call": "zwave_js.set_lock_usercode",
+                      "target": "lock.front_door",
+                      "data": {
+                        "code_slot": 5,
+                        "usercode": "$code"
+                      }
+                    },
+                    "show": "$guest"
+                  },
+                  {
+                    "label": "Dim the hallway",
+                    "icon": "bulb",
+                    "action": {
+                      "call": "light.turn_on",
+                      "target": "light.hallway",
+                      "data": {
+                        "brightness_pct": 40
+                      }
+                    },
+                    "show": "$guest"
+                  },
+                  {
+                    "label": "End guest mode",
+                    "style": "danger",
+                    "action": {
+                      "call": "switch.turn_off",
+                      "target": "switch.guest_wifi",
+                      "do": [
+                        {
+                          "set": "guest",
+                          "to": false
+                        }
+                      ]
+                    },
+                    "show": "$guest"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Drop the door code",
+          "prompt": "Drop the door code.",
+          "reply": "Removed the door code. The app no longer touches <code>lock.front_door</code>, so it needs no admin grant and no Z-Wave lock.",
+          "access": {
+            "reads": [
+              "switch.guest_wifi",
+              "light.hallway"
+            ],
+            "calls": [
+              "switch.turn_on",
+              "switch.turn_off",
+              "light.turn_on"
+            ],
+            "owns": [
+              "input_boolean.guest_mode",
+              "input_datetime.guest_checkout",
+              "automation.guest_mode"
+            ]
+          },
+          "checks": [
+            {
+              "when": "Turn guest mode on",
+              "then": "The guest network turns on",
+              "call": "switch.turn_on",
+              "target": "switch.guest_wifi"
+            },
+            {
+              "when": "Sunset with guest mode on",
+              "then": "The hallway light goes to 40%",
+              "call": "light.turn_on",
+              "target": "light.hallway"
+            },
+            {
+              "when": "Turn guest mode off",
+              "then": "The guest network turns off",
+              "call": "switch.turn_off",
+              "target": "switch.guest_wifi"
+            },
+            {
+              "when": "Any time",
+              "then": "No lock code is set",
+              "forbid": "zwave_js.set_lock_usercode"
+            }
+          ],
+          "preview": {
+            "state": {
+              "guest": true
+            },
+            "cards": [
+              {
+                "widgets": [
+                  {
+                    "type": "tile",
+                    "icon": "key",
+                    "name": "Guest mode",
+                    "state": "{guest|onoff}",
+                    "on": "$guest"
+                  },
+                  {
+                    "type": "rows",
+                    "show": "$guest",
+                    "items": [
+                      {
+                        "icon": "wifi",
+                        "name": "Guest Wi-Fi",
+                        "state": "On",
+                        "tone": "ok"
+                      },
+                      {
+                        "icon": "bulb",
+                        "name": "Hallway at night",
+                        "state": "40% after sunset"
+                      },
+                      {
+                        "icon": "cal",
+                        "name": "Checkout",
+                        "state": "Sunday 11:00"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Start guest mode",
+                        "icon": "key",
+                        "style": "primary",
+                        "show": "!$guest",
+                        "action": {
+                          "call": "switch.turn_on",
+                          "target": "switch.guest_wifi",
+                          "do": [
+                            {
+                              "set": "guest",
+                              "to": true
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Dim the hallway",
+                        "icon": "bulb",
+                        "action": {
+                          "call": "light.turn_on",
+                          "target": "light.hallway",
+                          "data": {
+                            "brightness_pct": 40
+                          }
+                        },
+                        "show": "$guest"
+                      },
+                      {
+                        "label": "End guest mode",
+                        "style": "danger",
+                        "action": {
+                          "call": "switch.turn_off",
+                          "target": "switch.guest_wifi",
+                          "do": [
+                            {
+                              "set": "guest",
+                              "to": false
+                            }
+                          ]
+                        },
+                        "show": "$guest"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "last-one-out",
+      "name": "Last one out",
+      "icon": "door",
+      "blurb": "When the last person leaves, the TV, heater, coffee maker and fan are switched off.",
+      "outcome": "build",
+      "prompt": "When the last person leaves, turn off the TV, the space heater, the coffee maker and the bedroom fan so I don't have to think about it.",
+      "reply": "Reads every <code>person</code> and four devices you named. When nobody has been home for 10 minutes, the automation the app owns turns off the TV, the space heater, the coffee maker and the bedroom fan. It only ever turns things off, so there is no turn-on call. The 10 minutes stop it firing when someone steps out to the car. An on and off helper, also owned by the app, pauses it for a day.",
+      "access": {
+        "reads": [
+          "person.*",
+          "media_player.living_room_tv",
+          "switch.space_heater",
+          "switch.coffee_maker",
+          "fan.bedroom"
+        ],
+        "calls": [
+          "media_player.turn_off",
+          "switch.turn_off",
+          "fan.turn_off"
+        ],
+        "owns": [
+          "automation.last_one_out",
+          "input_boolean.last_one_out_enabled"
+        ]
+      },
+      "checks": [
+        {
+          "when": "Alex and Sam leave and nobody else is home",
+          "then": "After 10 minutes the TV turns off",
+          "call": "media_player.turn_off",
+          "target": "media_player.living_room_tv"
+        },
+        {
+          "when": "The same departure",
+          "then": "The space heater and coffee maker turn off",
+          "call": "switch.turn_off",
+          "target": "switch.space_heater"
+        },
+        {
+          "when": "The same departure",
+          "then": "The bedroom fan turns off",
+          "call": "fan.turn_off",
+          "target": "fan.bedroom"
+        },
+        {
+          "when": "Sam comes back after 6 minutes",
+          "then": "Nothing is turned off"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never turns a device on",
+          "forbid": "switch.turn_on"
+        }
+      ],
+      "preview": {
+        "state": {
+          "tv": true,
+          "heater": true,
+          "coffee": false,
+          "fan": true
+        },
+        "cards": [
+          {
+            "title": "Last one out",
+            "widgets": [
+              {
+                "type": "zones",
+                "items": [
+                  {
+                    "name": "Home",
+                    "icon": "home",
+                    "people": []
+                  },
+                  {
+                    "name": "Work",
+                    "icon": "books",
+                    "people": [
+                      "Alex",
+                      "Sam"
+                    ]
+                  },
+                  {
+                    "name": "School",
+                    "icon": "school",
+                    "people": [
+                      "Riley"
+                    ]
+                  },
+                  {
+                    "name": "Away",
+                    "icon": "map",
+                    "people": []
+                  }
+                ]
+              },
+              {
+                "type": "notice",
+                "tone": "ok",
+                "text": "Everyone has been away for 10 minutes. These were left on at 08:41."
+              },
+              {
+                "type": "rows",
+                "items": [
+                  {
+                    "icon": "tv",
+                    "name": "Living room TV",
+                    "sub": "Media player",
+                    "toggle": "$tv",
+                    "show": "$tv",
+                    "action": {
+                      "call": "media_player.turn_off",
+                      "target": "media_player.living_room_tv"
+                    }
+                  },
+                  {
+                    "icon": "fire",
+                    "name": "Space heater",
+                    "sub": "Switch",
+                    "toggle": "$heater",
+                    "show": "$heater",
+                    "action": {
+                      "call": "switch.turn_off",
+                      "target": "switch.space_heater"
+                    }
+                  },
+                  {
+                    "icon": "coffee",
+                    "name": "Coffee maker",
+                    "sub": "Switch",
+                    "toggle": "$coffee",
+                    "show": "$coffee",
+                    "action": {
+                      "call": "switch.turn_off",
+                      "target": "switch.coffee_maker"
+                    }
+                  },
+                  {
+                    "icon": "fan",
+                    "name": "Bedroom fan",
+                    "sub": "Fan",
+                    "toggle": "$fan",
+                    "show": "$fan",
+                    "action": {
+                      "call": "fan.turn_off",
+                      "target": "fan.bedroom"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Switch off the heater and coffee maker",
+                    "icon": "power",
+                    "style": "primary",
+                    "action": {
+                      "call": "switch.turn_off",
+                      "target": [
+                        "switch.space_heater",
+                        "switch.coffee_maker"
+                      ],
+                      "do": [
+                        {
+                          "set": "heater",
+                          "to": false
+                        },
+                        {
+                          "set": "coffee",
+                          "to": false
+                        }
+                      ],
+                      "toast": "Switches turned off"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "kids-home-from-school",
+      "name": "Kids home from school",
+      "icon": "school",
+      "blurb": "A phone alert when Casey or Jordan gets home on a school day.",
+      "outcome": "build",
+      "prompt": "tell me when the kids get home from school",
+      "reply": "Watches <code>person.casey</code> and <code>person.jordan</code>. When either one arrives at home between 14:30 and 18:00 on a weekday, your phone gets one message with their name and the time. An automation the app owns does the watching, so it works with this page closed. The app reads only those two people and sends only to your phone.",
+      "access": {
+        "reads": [
+          "person.casey",
+          "person.jordan"
+        ],
+        "calls": [
+          "notify.mobile_app_phone"
+        ],
+        "owns": [
+          "automation.kids_home_from_school"
+        ],
+        "sensitive": [
+          "notify.mobile_app_phone"
+        ]
+      },
+      "grant": {
+        "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+        "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+      },
+      "checks": [
+        {
+          "when": "Casey arrives home at 15:42 on a Tuesday",
+          "then": "The phone gets \"Casey is home\" with the time",
+          "call": "notify.mobile_app_phone"
+        },
+        {
+          "when": "Jordan arrives home at 16:05 the same day",
+          "then": "A second message names Jordan"
+        },
+        {
+          "when": "Casey arrives home at 11:00 on a Saturday",
+          "then": "No message is sent"
+        },
+        {
+          "when": "Casey leaves and returns at 15:50",
+          "then": "Only one message is sent for that afternoon"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never sends to anyone else",
+          "forbid": "notify.notify"
+        }
+      ],
+      "preview": {
+        "state": {
+          "casey": true,
+          "jordan": false
+        },
+        "cards": [
+          {
+            "title": "After school",
+            "widgets": [
+              {
+                "type": "rows",
+                "items": [
+                  {
+                    "icon": "school",
+                    "name": "Casey",
+                    "sub": "Home at 15:42",
+                    "state": "Home",
+                    "tone": "ok",
+                    "show": "$casey"
+                  },
+                  {
+                    "icon": "school",
+                    "name": "Casey",
+                    "sub": "At school",
+                    "state": "School",
+                    "show": "!$casey"
+                  },
+                  {
+                    "icon": "school",
+                    "name": "Jordan",
+                    "sub": "Home at 16:05",
+                    "state": "Home",
+                    "tone": "ok",
+                    "show": "$jordan"
+                  },
+                  {
+                    "icon": "school",
+                    "name": "Jordan",
+                    "sub": "Left school 15:50",
+                    "state": "On the way",
+                    "show": "!$jordan"
+                  }
+                ]
+              },
+              {
+                "type": "agenda",
+                "items": [
+                  {
+                    "time": "15:42",
+                    "title": "Casey got home",
+                    "sub": "Phone notified",
+                    "icon": "home"
+                  },
+                  {
+                    "time": "Mon-Fri",
+                    "title": "Watching 14:30 to 18:00",
+                    "sub": "Weekends and holidays are ignored",
+                    "icon": "clock"
+                  }
+                ]
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Jordan just got in",
+                    "icon": "home",
+                    "style": "primary",
+                    "show": "!$jordan",
+                    "action": {
+                      "call": "notify.mobile_app_phone",
+                      "data": {
+                        "message": "Jordan is home"
+                      },
+                      "do": [
+                        {
+                          "set": "jordan",
+                          "to": true
+                        }
+                      ],
+                      "toast": "Notification sent"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Alert me if they're late",
+          "prompt": "Also warn me if one of them still isn't home by 17:30.",
+          "reply": "Added a second automation, <code>automation.kids_late_home</code>. At 17:30 on a school day it checks both people and, if either is not home, sends one message naming who. It uses the same phone and reads the same two people.",
+          "access": {
+            "reads": [
+              "person.casey",
+              "person.jordan"
+            ],
+            "calls": [
+              "notify.mobile_app_phone"
+            ],
+            "owns": [
+              "automation.kids_home_from_school",
+              "automation.kids_late_home"
+            ],
+            "sensitive": [
+              "notify.mobile_app_phone"
+            ]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            {
+              "when": "Casey is home and Jordan is not at 17:30 on a Wednesday",
+              "then": "The phone gets \"Jordan is not home yet\"",
+              "call": "notify.mobile_app_phone"
+            },
+            {
+              "when": "Both are home at 17:30",
+              "then": "No message is sent"
+            },
+            {
+              "when": "17:30 on a Saturday",
+              "then": "No message is sent"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never sends to anyone else",
+              "forbid": "notify.notify"
+            }
+          ],
+          "preview": {
+            "state": {
+              "casey": true,
+              "jordan": false
+            },
+            "cards": [
+              {
+                "title": "After school",
+                "widgets": [
+                  {
+                    "type": "rows",
+                    "items": [
+                      {
+                        "icon": "school",
+                        "name": "Casey",
+                        "sub": "Home at 15:42",
+                        "state": "Home",
+                        "tone": "ok",
+                        "show": "$casey"
+                      },
+                      {
+                        "icon": "school",
+                        "name": "Jordan",
+                        "sub": "Not home, due by 17:30",
+                        "state": "Late",
+                        "tone": "warn",
+                        "show": "!$jordan"
+                      },
+                      {
+                        "icon": "school",
+                        "name": "Jordan",
+                        "sub": "Home at 17:48",
+                        "state": "Home",
+                        "tone": "ok",
+                        "show": "$jordan"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "notice",
+                    "tone": "warn",
+                    "show": "!$jordan",
+                    "text": "17:30 passed and Jordan is not home. Your phone was told."
+                  },
+                  {
+                    "type": "agenda",
+                    "items": [
+                      {
+                        "time": "Arrival",
+                        "title": "Message when each one gets home",
+                        "icon": "bell"
+                      },
+                      {
+                        "time": "17:30",
+                        "title": "Message if one is still out",
+                        "icon": "clock"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Jordan just got in",
+                        "icon": "home",
+                        "style": "primary",
+                        "show": "!$jordan",
+                        "action": {
+                          "call": "notify.mobile_app_phone",
+                          "data": {
+                            "message": "Jordan is home"
+                          },
+                          "do": [
+                            {
+                              "set": "jordan",
+                              "to": true
+                            }
+                          ],
+                          "toast": "Notification sent"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "occupied-rooms",
+      "name": "Occupied rooms",
+      "icon": "grid",
+      "blurb": "A floor plan that lights each room where motion or occupancy was just detected.",
+      "outcome": "build",
+      "prompt": "I have motion and occupancy sensors in most rooms. Can I get a floor plan that shows which rooms have someone in them right now?",
+      "reply": "Found 9 binary sensors with the occupancy or motion device class and matched them to your 8 rooms by name. The app asks for them as two groups, so a sensor added later shows up without a rebuild. A room counts as occupied while its sensor is on and for 2 minutes after it clears, so someone sitting still does not blink the room off. The app only reads, so it calls no services. A card per room says whether someone is there.",
+      "access": {
+        "reads": [
+          "binary_sensor.*[occupancy]",
+          "binary_sensor.*[motion]"
+        ]
+      },
+      "checks": [
+        {
+          "when": "Motion in the living room and the office sensor on",
+          "then": "Both rooms are lit on the plan and the rest are not"
+        },
+        {
+          "when": "The office sensor turns on",
+          "then": "The Office card reads Someone is here and the others read Empty"
+        },
+        {
+          "when": "The living room sensor clears",
+          "then": "The room stays lit for 2 minutes, then goes dark"
+        },
+        {
+          "when": "A new motion sensor named for the garage is added",
+          "then": "It appears without a rebuild"
+        },
+        {
+          "when": "The kitchen sensor is unavailable",
+          "then": "The kitchen shows as unknown, not empty"
+        },
+        {
+          "when": "Any time",
+          "then": "The app changes no device",
+          "forbid": "homeassistant.turn_off"
+        }
+      ],
+      "preview": {
+        "state": {
+          "kitchen": false,
+          "dining": false,
+          "living": true,
+          "hall": false,
+          "office": true,
+          "bath": false,
+          "bedroom": false,
+          "porch": false
+        },
+        "cards": [
+          {
+            "title": "Right now",
+            "widgets": [
+              {
+                "type": "floorplan",
+                "rooms": [
+                  {
+                    "name": "Kitchen",
+                    "x": 0,
+                    "y": 0,
+                    "w": 4,
+                    "h": 3,
+                    "on": "$kitchen"
+                  },
+                  {
+                    "name": "Dining",
+                    "x": 4,
+                    "y": 0,
+                    "w": 3,
+                    "h": 3,
+                    "on": "$dining"
+                  },
+                  {
+                    "name": "Living room",
+                    "x": 7,
+                    "y": 0,
+                    "w": 5,
+                    "h": 4,
+                    "on": "$living"
+                  },
+                  {
+                    "name": "Hall",
+                    "x": 0,
+                    "y": 3,
+                    "w": 7,
+                    "h": 1,
+                    "on": "$hall"
+                  },
+                  {
+                    "name": "Office",
+                    "x": 0,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4,
+                    "on": "$office"
+                  },
+                  {
+                    "name": "Bath",
+                    "x": 4,
+                    "y": 4,
+                    "w": 3,
+                    "h": 2,
+                    "on": "$bath"
+                  },
+                  {
+                    "name": "Bedroom",
+                    "x": 7,
+                    "y": 4,
+                    "w": 5,
+                    "h": 4,
+                    "on": "$bedroom"
+                  },
+                  {
+                    "name": "Porch",
+                    "x": 4,
+                    "y": 6,
+                    "w": 3,
+                    "h": 2,
+                    "on": "$porch"
+                  }
+                ]
+              },
+              {
+                "type": "stats",
+                "items": [
+                  {
+                    "label": "Rooms occupied",
+                    "value": "=kitchen + dining + living + hall + office + bath + bedroom + porch"
+                  },
+                  {
+                    "label": "Rooms empty",
+                    "value": "=8 - kitchen - dining - living - hall - office - bath - bedroom - porch"
+                  }
+                ]
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Someone walks into the kitchen",
+                    "icon": "person",
+                    "style": "plain",
+                    "show": "!$kitchen",
+                    "action": {
+                      "do": [
+                        {
+                          "set": "kitchen",
+                          "to": true
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Kitchen clears",
+                    "icon": "person",
+                    "style": "plain",
+                    "show": "$kitchen",
+                    "action": {
+                      "do": [
+                        {
+                          "set": "kitchen",
+                          "to": false
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "By room",
+            "widgets": [
+              {
+                "type": "room",
+                "items": [
+                  {
+                    "name": "Kitchen",
+                    "icon": "fork",
+                    "presence": "$kitchen"
+                  },
+                  {
+                    "name": "Dining",
+                    "icon": "fork",
+                    "presence": "$dining"
+                  },
+                  {
+                    "name": "Living room",
+                    "icon": "tv",
+                    "presence": "$living"
+                  },
+                  {
+                    "name": "Hall",
+                    "icon": "door",
+                    "presence": "$hall"
+                  },
+                  {
+                    "name": "Office",
+                    "icon": "books",
+                    "presence": "$office"
+                  },
+                  {
+                    "name": "Bath",
+                    "icon": "drop",
+                    "presence": "$bath"
+                  },
+                  {
+                    "name": "Bedroom",
+                    "icon": "bed",
+                    "presence": "$bedroom"
+                  },
+                  {
+                    "name": "Porch",
+                    "icon": "door",
+                    "presence": "$porch"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Add a use heatmap",
+          "prompt": "Add a chart of when each room is used through the day.",
+          "reply": "Added a heatmap of the share of each hour a room was occupied, over the last 7 days. It reads the same sensors' history, so the access does not change.",
+          "access": {
+            "reads": [
+              "binary_sensor.*[occupancy]",
+              "binary_sensor.*[motion]"
+            ]
+          },
+          "checks": [
+            {
+              "when": "Open the app",
+              "then": "A grid shows the living room darkest from 18:00 to 22:00"
+            },
+            {
+              "when": "The office sensor turns on",
+              "then": "The Office card reads Someone is here and the others read Empty"
+            },
+            {
+              "when": "The office is used 09:00 to 17:00 on weekdays",
+              "then": "Those hours are shaded in the office row"
+            },
+            {
+              "when": "A room has no history yet",
+              "then": "Its row is empty, not zero"
+            },
+            {
+              "when": "Any time",
+              "then": "The app changes no device",
+              "forbid": "homeassistant.turn_off"
+            }
+          ],
+          "preview": {
+            "state": {
+              "kitchen": false,
+              "dining": false,
+              "living": true,
+              "hall": false,
+              "office": true,
+              "bath": false,
+              "bedroom": false,
+              "porch": false
+            },
+            "cards": [
+              {
+                "title": "Right now",
+                "widgets": [
+                  {
+                    "type": "floorplan",
+                    "rooms": [
+                      {
+                        "name": "Kitchen",
+                        "x": 0,
+                        "y": 0,
+                        "w": 4,
+                        "h": 3,
+                        "on": "$kitchen"
+                      },
+                      {
+                        "name": "Dining",
+                        "x": 4,
+                        "y": 0,
+                        "w": 3,
+                        "h": 3,
+                        "on": "$dining"
+                      },
+                      {
+                        "name": "Living room",
+                        "x": 7,
+                        "y": 0,
+                        "w": 5,
+                        "h": 4,
+                        "on": "$living"
+                      },
+                      {
+                        "name": "Hall",
+                        "x": 0,
+                        "y": 3,
+                        "w": 7,
+                        "h": 1,
+                        "on": "$hall"
+                      },
+                      {
+                        "name": "Office",
+                        "x": 0,
+                        "y": 4,
+                        "w": 4,
+                        "h": 4,
+                        "on": "$office"
+                      },
+                      {
+                        "name": "Bath",
+                        "x": 4,
+                        "y": 4,
+                        "w": 3,
+                        "h": 2,
+                        "on": "$bath"
+                      },
+                      {
+                        "name": "Bedroom",
+                        "x": 7,
+                        "y": 4,
+                        "w": 5,
+                        "h": 4,
+                        "on": "$bedroom"
+                      },
+                      {
+                        "name": "Porch",
+                        "x": 4,
+                        "y": 6,
+                        "w": 3,
+                        "h": 2,
+                        "on": "$porch"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "title": "Use by hour, last 7 days",
+                "widgets": [
+                  {
+                    "type": "heatmap",
+                    "rows": [
+                      "Kitchen",
+                      "Living room",
+                      "Office",
+                      "Bedroom"
+                    ],
+                    "columns": [
+                      "6",
+                      "8",
+                      "10",
+                      "12",
+                      "14",
+                      "16",
+                      "18",
+                      "20",
+                      "22"
+                    ],
+                    "values": [
+                      [
+                        40,
+                        55,
+                        10,
+                        25,
+                        8,
+                        20,
+                        70,
+                        35,
+                        5
+                      ],
+                      [
+                        5,
+                        15,
+                        20,
+                        30,
+                        25,
+                        40,
+                        85,
+                        90,
+                        30
+                      ],
+                      [
+                        0,
+                        20,
+                        80,
+                        70,
+                        75,
+                        60,
+                        10,
+                        5,
+                        0
+                      ],
+                      [
+                        90,
+                        30,
+                        0,
+                        0,
+                        0,
+                        0,
+                        5,
+                        40,
+                        95
+                      ]
+                    ],
+                    "unit": "%"
+                  }
+                ]
+              },
+              {
+                "title": "By room",
+                "widgets": [
+                  {
+                    "type": "room",
+                    "items": [
+                      {
+                        "name": "Kitchen",
+                        "icon": "fork",
+                        "presence": "$kitchen"
+                      },
+                      {
+                        "name": "Dining",
+                        "icon": "fork",
+                        "presence": "$dining"
+                      },
+                      {
+                        "name": "Living room",
+                        "icon": "tv",
+                        "presence": "$living"
+                      },
+                      {
+                        "name": "Hall",
+                        "icon": "door",
+                        "presence": "$hall"
+                      },
+                      {
+                        "name": "Office",
+                        "icon": "books",
+                        "presence": "$office"
+                      },
+                      {
+                        "name": "Bath",
+                        "icon": "drop",
+                        "presence": "$bath"
+                      },
+                      {
+                        "name": "Bedroom",
+                        "icon": "bed",
+                        "presence": "$bedroom"
+                      },
+                      {
+                        "name": "Porch",
+                        "icon": "door",
+                        "presence": "$porch"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "vacation-mode",
+      "name": "Vacation mode",
+      "icon": "globe",
+      "blurb": "One switch that drops the heating and hot water while you are away and restores them on return.",
+      "outcome": "build",
+      "prompt": "Vacation mode. Drop the heating to 15 and the hot water to 40 while we're away, switch off the coffee maker, and put it all back on the day we're due home.",
+      "reply": "Built a vacation switch and a return date, both helpers the app owns, and an automation that does the rest. Turning the switch on sets the thermostat to 15 °C, the water heater to 40 °C and switches off the coffee maker. On the return date at 08:00 the switch turns off, the thermostat returns to 20 °C, the water heater to 55 °C and the coffee maker is switched back on. It reads the one thermostat, the water heater and the coffee maker, and touches nothing else, so no lock or alarm is involved.",
+      "access": {
+        "reads": [
+          "climate.thermostat",
+          "water_heater.boiler",
+          "switch.coffee_maker"
+        ],
+        "calls": [
+          "input_boolean.turn_on",
+          "input_boolean.turn_off",
+          "climate.set_temperature",
+          "water_heater.set_temperature",
+          "switch.turn_off",
+          "switch.turn_on"
+        ],
+        "owns": [
+          "input_boolean.vacation_mode",
+          "input_datetime.vacation_return",
+          "automation.vacation_mode"
+        ]
+      },
+      "checks": [
+        {
+          "when": "Start vacation mode",
+          "then": "The vacation switch turns on",
+          "call": "input_boolean.turn_on",
+          "target": "input_boolean.vacation_mode"
+        },
+        {
+          "when": "Start vacation mode",
+          "then": "The thermostat drops to 15 °C",
+          "call": "climate.set_temperature",
+          "target": "climate.thermostat"
+        },
+        {
+          "when": "Start vacation mode",
+          "then": "The water heater drops to 40 °C",
+          "call": "water_heater.set_temperature",
+          "target": "water_heater.boiler"
+        },
+        {
+          "when": "Start vacation mode",
+          "then": "The coffee maker is switched off",
+          "call": "switch.turn_off",
+          "target": "switch.coffee_maker"
+        },
+        {
+          "when": "The return date passes",
+          "then": "The switch turns off and the thermostat goes back to 20 °C",
+          "call": "input_boolean.turn_off",
+          "target": "input_boolean.vacation_mode"
+        },
+        {
+          "when": "The return date passes",
+          "then": "The water heater goes back to 55 °C",
+          "call": "water_heater.set_temperature",
+          "target": "water_heater.boiler"
+        },
+        {
+          "when": "The return date passes",
+          "then": "The coffee maker is switched back on",
+          "call": "switch.turn_on",
+          "target": "switch.coffee_maker"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never touches a lock or the alarm",
+          "forbid": "lock.lock"
+        }
+      ],
+      "preview": {
+        "state": {
+          "away": true,
+          "heat": 15,
+          "water": 40,
+          "days": 6
+        },
+        "cards": [
+          {
+            "widgets": [
+              {
+                "type": "tile",
+                "icon": "globe",
+                "name": "Vacation mode",
+                "state": "{away|onoff}",
+                "on": "$away"
+              },
+              {
+                "type": "notice",
+                "tone": "info",
+                "show": "$away",
+                "text": "Away until Saturday 14 November. {days} days left."
+              },
+              {
+                "type": "thermostat",
+                "label": "Away temperature",
+                "current": 15.4,
+                "bind": "heat",
+                "min": 10,
+                "max": 20,
+                "step": 0.5,
+                "unit": "°C",
+                "mode": "heat",
+                "action": {
+                  "call": "climate.set_temperature",
+                  "target": "climate.thermostat",
+                  "data": {
+                    "temperature": "$heat"
+                  }
+                }
+              },
+              {
+                "type": "stepper",
+                "label": "Water heater",
+                "bind": "water",
+                "step": 5,
+                "min": 30,
+                "max": 60,
+                "unit": "°C",
+                "action": {
+                  "call": "water_heater.set_temperature",
+                  "target": "water_heater.boiler",
+                  "data": {
+                    "temperature": "$water"
+                  }
+                }
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Start vacation mode",
+                    "icon": "globe",
+                    "style": "primary",
+                    "show": "!$away",
+                    "action": {
+                      "call": "input_boolean.turn_on",
+                      "target": "input_boolean.vacation_mode",
+                      "do": [
+                        {
+                          "set": "away",
+                          "to": true
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Coffee maker off",
+                    "icon": "coffee",
+                    "show": "$away",
+                    "action": {
+                      "call": "switch.turn_off",
+                      "target": "switch.coffee_maker"
+                    }
+                  },
+                  {
+                    "label": "End vacation mode",
+                    "style": "danger",
+                    "show": "$away",
+                    "action": {
+                      "call": "input_boolean.turn_off",
+                      "target": "input_boolean.vacation_mode",
+                      "do": [
+                        {
+                          "set": "away",
+                          "to": false
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Warm the house first",
+          "prompt": "Warm the house up the day before we get back.",
+          "reply": "Added <code>automation.vacation_warmup</code>. At 12:00 the day before the return date it sets the thermostat to 20 °C and the water heater to 55 °C, then the normal return step ends the mode as before. The access is the same list of devices.",
+          "access": {
+            "reads": [
+              "climate.thermostat",
+              "water_heater.boiler",
+              "switch.coffee_maker"
+            ],
+            "calls": [
+              "input_boolean.turn_on",
+              "input_boolean.turn_off",
+              "climate.set_temperature",
+              "water_heater.set_temperature",
+              "switch.turn_off",
+              "switch.turn_on"
+            ],
+            "owns": [
+              "input_boolean.vacation_mode",
+              "input_datetime.vacation_return",
+              "automation.vacation_mode",
+              "automation.vacation_warmup"
+            ]
+          },
+          "checks": [
+            {
+              "when": "12:00 the day before the return date",
+              "then": "The thermostat goes to 20 °C",
+              "call": "climate.set_temperature",
+              "target": "climate.thermostat"
+            },
+            {
+              "when": "12:00 the day before the return date",
+              "then": "The water heater goes to 55 °C",
+              "call": "water_heater.set_temperature",
+              "target": "water_heater.boiler"
+            },
+            {
+              "when": "The switch is off at that time",
+              "then": "Nothing changes"
+            },
+            {
+              "when": "Start vacation mode",
+              "then": "The coffee maker is switched off",
+              "call": "switch.turn_off",
+              "target": "switch.coffee_maker"
+            },
+            {
+              "when": "End vacation mode",
+              "then": "The switch turns off",
+              "call": "input_boolean.turn_off",
+              "target": "input_boolean.vacation_mode"
+            },
+            {
+              "when": "The return date passes",
+              "then": "The coffee maker is switched back on",
+              "call": "switch.turn_on",
+              "target": "switch.coffee_maker"
+            },
+            {
+              "when": "Start vacation mode",
+              "then": "The vacation switch turns on",
+              "call": "input_boolean.turn_on",
+              "target": "input_boolean.vacation_mode"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never touches a lock or the alarm",
+              "forbid": "lock.lock"
+            }
+          ],
+          "preview": {
+            "state": {
+              "away": true,
+              "heat": 15,
+              "water": 40,
+              "days": 6
+            },
+            "cards": [
+              {
+                "widgets": [
+                  {
+                    "type": "tile",
+                    "icon": "globe",
+                    "name": "Vacation mode",
+                    "state": "{away|onoff}",
+                    "on": "$away"
+                  },
+                  {
+                    "type": "agenda",
+                    "items": [
+                      {
+                        "time": "Fri 13 Nov 12:00",
+                        "title": "Warm up to 20 °C, water 55 °C",
+                        "icon": "fire"
+                      },
+                      {
+                        "time": "Sat 14 Nov 08:00",
+                        "title": "Vacation mode ends",
+                        "icon": "home"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "thermostat",
+                    "label": "Away temperature",
+                    "current": 15.4,
+                    "bind": "heat",
+                    "min": 10,
+                    "max": 20,
+                    "step": 0.5,
+                    "unit": "°C",
+                    "mode": "heat",
+                    "action": {
+                      "call": "climate.set_temperature",
+                      "target": "climate.thermostat",
+                      "data": {
+                        "temperature": "$heat"
+                      }
+                    }
+                  },
+                  {
+                    "type": "stepper",
+                    "label": "Water heater",
+                    "bind": "water",
+                    "step": 5,
+                    "min": 30,
+                    "max": 60,
+                    "unit": "°C",
+                    "action": {
+                      "call": "water_heater.set_temperature",
+                      "target": "water_heater.boiler",
+                      "data": {
+                        "temperature": "$water"
+                      }
+                    }
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Start vacation mode",
+                        "icon": "globe",
+                        "style": "primary",
+                        "show": "!$away",
+                        "action": {
+                          "call": "input_boolean.turn_on",
+                          "target": "input_boolean.vacation_mode",
+                          "do": [
+                            {
+                              "set": "away",
+                              "to": true
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Coffee maker off",
+                        "icon": "coffee",
+                        "show": "$away",
+                        "action": {
+                          "call": "switch.turn_off",
+                          "target": "switch.coffee_maker"
+                        }
+                      },
+                      {
+                        "label": "End vacation mode",
+                        "style": "danger",
+                        "show": "$away",
+                        "action": {
+                          "call": "input_boolean.turn_off",
+                          "target": "input_boolean.vacation_mode",
+                          "do": [
+                            {
+                              "set": "away",
+                              "to": false
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "chip": "Alert me about leaks",
+          "prompt": "Tell me if any leak sensor trips while we're away.",
+          "reply": "Added <code>automation.vacation_leak_alert</code>. While the vacation switch is on, any moisture sensor turning on sends one message to your phone naming the sensor. Moisture sensors are read as a group, so a new one is covered without a rebuild.",
+          "access": {
+            "reads": [
+              "climate.thermostat",
+              "water_heater.boiler",
+              "switch.coffee_maker",
+              "binary_sensor.*[moisture]"
+            ],
+            "calls": [
+              "input_boolean.turn_on",
+              "input_boolean.turn_off",
+              "climate.set_temperature",
+              "water_heater.set_temperature",
+              "switch.turn_off",
+              "switch.turn_on",
+              "notify.mobile_app_phone"
+            ],
+            "owns": [
+              "input_boolean.vacation_mode",
+              "input_datetime.vacation_return",
+              "automation.vacation_mode",
+              "automation.vacation_warmup",
+              "automation.vacation_leak_alert"
+            ],
+            "sensitive": [
+              "notify.mobile_app_phone"
+            ]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            {
+              "when": "Vacation mode is on and the laundry room sensor trips",
+              "then": "The phone gets \"Water detected: Laundry room\"",
+              "call": "notify.mobile_app_phone"
+            },
+            {
+              "when": "The same sensor trips with vacation mode off",
+              "then": "No message is sent"
+            },
+            {
+              "when": "A new moisture sensor is added",
+              "then": "It is covered without a rebuild"
+            },
+            {
+              "when": "Start vacation mode",
+              "then": "The thermostat drops to 15 °C",
+              "call": "climate.set_temperature",
+              "target": "climate.thermostat"
+            },
+            {
+              "when": "Start vacation mode",
+              "then": "The water heater drops to 40 °C",
+              "call": "water_heater.set_temperature",
+              "target": "water_heater.boiler"
+            },
+            {
+              "when": "Start vacation mode",
+              "then": "The coffee maker is switched off",
+              "call": "switch.turn_off",
+              "target": "switch.coffee_maker"
+            },
+            {
+              "when": "Start vacation mode",
+              "then": "The vacation switch turns on",
+              "call": "input_boolean.turn_on",
+              "target": "input_boolean.vacation_mode"
+            },
+            {
+              "when": "End vacation mode",
+              "then": "The switch turns off",
+              "call": "input_boolean.turn_off",
+              "target": "input_boolean.vacation_mode"
+            },
+            {
+              "when": "The return date passes",
+              "then": "The coffee maker is switched back on",
+              "call": "switch.turn_on",
+              "target": "switch.coffee_maker"
+            }
+          ],
+          "preview": {
+            "state": {
+              "away": true,
+              "heat": 15,
+              "water": 40,
+              "days": 6
+            },
+            "cards": [
+              {
+                "widgets": [
+                  {
+                    "type": "tile",
+                    "icon": "globe",
+                    "name": "Vacation mode",
+                    "state": "{away|onoff}",
+                    "on": "$away"
+                  },
+                  {
+                    "type": "rows",
+                    "items": [
+                      {
+                        "icon": "drop",
+                        "name": "Laundry room leak sensor",
+                        "state": "Dry",
+                        "tone": "ok"
+                      },
+                      {
+                        "icon": "drop",
+                        "name": "Kitchen leak sensor",
+                        "state": "Dry",
+                        "tone": "ok"
+                      },
+                      {
+                        "icon": "drop",
+                        "name": "Basement leak sensor",
+                        "state": "Dry",
+                        "tone": "ok"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "thermostat",
+                    "label": "Away temperature",
+                    "current": 15.4,
+                    "bind": "heat",
+                    "min": 10,
+                    "max": 20,
+                    "step": 0.5,
+                    "unit": "°C",
+                    "mode": "heat",
+                    "action": {
+                      "call": "climate.set_temperature",
+                      "target": "climate.thermostat",
+                      "data": {
+                        "temperature": "$heat"
+                      }
+                    }
+                  },
+                  {
+                    "type": "stepper",
+                    "label": "Water heater",
+                    "bind": "water",
+                    "step": 5,
+                    "min": 30,
+                    "max": 60,
+                    "unit": "°C",
+                    "action": {
+                      "call": "water_heater.set_temperature",
+                      "target": "water_heater.boiler",
+                      "data": {
+                        "temperature": "$water"
+                      }
+                    }
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Start vacation mode",
+                        "icon": "globe",
+                        "style": "primary",
+                        "show": "!$away",
+                        "action": {
+                          "call": "input_boolean.turn_on",
+                          "target": "input_boolean.vacation_mode",
+                          "do": [
+                            {
+                              "set": "away",
+                              "to": true
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Coffee maker off",
+                        "icon": "coffee",
+                        "show": "$away",
+                        "action": {
+                          "call": "switch.turn_off",
+                          "target": "switch.coffee_maker"
+                        }
+                      },
+                      {
+                        "label": "Test the alert",
+                        "icon": "bell",
+                        "show": "$away",
+                        "action": {
+                          "call": "notify.mobile_app_phone",
+                          "data": {
+                            "message": "Water detected: Laundry room"
+                          },
+                          "toast": "Test message sent"
+                        }
+                      },
+                      {
+                        "label": "End vacation mode",
+                        "style": "danger",
+                        "show": "$away",
+                        "action": {
+                          "call": "input_boolean.turn_off",
+                          "target": "input_boolean.vacation_mode",
+                          "do": [
+                            {
+                              "set": "away",
+                              "to": false
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "find-my-phone",
+      "name": "Find my phone",
+      "icon": "phone",
+      "blurb": "A button per person that makes their phone ring loudly, with where it was last seen.",
+      "outcome": "build",
+      "prompt": "find my phone - ring it",
+      "reply": "Found three phone apps, <code>mobile_app_alex_phone</code>, <code>mobile_app_riley_phone</code> and <code>mobile_app_sam_phone</code>. Each button sends that phone a notification that speaks aloud on the alarm volume, which plays even when the phone is on silent. It also shows each person's last known place from <code>person</code>. Nothing is owned: it runs only when you press a button. Your phones must have notifications allowed in the companion app.",
+      "access": {
+        "reads": [
+          "person.alex",
+          "person.riley",
+          "person.sam"
+        ],
+        "calls": [
+          "notify.mobile_app_alex_phone",
+          "notify.mobile_app_riley_phone",
+          "notify.mobile_app_sam_phone"
+        ],
+        "sensitive": [
+          "notify.mobile_app_alex_phone",
+          "notify.mobile_app_riley_phone",
+          "notify.mobile_app_sam_phone"
+        ]
+      },
+      "grant": {
+        "text": "Allow this app to send notifications to <code>notify.mobile_app_alex_phone</code>, <code>notify.mobile_app_riley_phone</code> and <code>notify.mobile_app_sam_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+        "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+      },
+      "checks": [
+        {
+          "when": "Press Ring Alex's phone",
+          "then": "Alex's phone speaks \"Your phone is over here\" at full alarm volume",
+          "call": "notify.mobile_app_alex_phone"
+        },
+        {
+          "when": "Press Ring Riley's phone",
+          "then": "Only Riley's phone rings",
+          "call": "notify.mobile_app_riley_phone"
+        },
+        {
+          "when": "Press Ring Sam's phone while Sam is at work",
+          "then": "The button works and the row still says Work",
+          "call": "notify.mobile_app_sam_phone"
+        },
+        {
+          "when": "Open the app",
+          "then": "Each phone shows its last known place and how long ago"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never sends a broadcast to every phone",
+          "forbid": "notify.notify"
+        }
+      ],
+      "preview": {
+        "state": {
+          "ringing": ""
+        },
+        "cards": [
+          {
+            "title": "Phones",
+            "widgets": [
+              {
+                "type": "rows",
+                "items": [
+                  {
+                    "icon": "phone",
+                    "name": "Alex's phone",
+                    "sub": "Home, last seen 2 minutes ago",
+                    "state": "Home",
+                    "tone": "ok"
+                  },
+                  {
+                    "icon": "phone",
+                    "name": "Riley's phone",
+                    "sub": "Home, last seen 6 minutes ago",
+                    "state": "Home",
+                    "tone": "ok"
+                  },
+                  {
+                    "icon": "phone",
+                    "name": "Sam's phone",
+                    "sub": "Work, last seen 1 minute ago",
+                    "state": "Work"
+                  }
+                ]
+              },
+              {
+                "type": "notice",
+                "tone": "info",
+                "show": "$ringing",
+                "text": "Ringing {ringing}'s phone at full volume, even on silent."
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Ring Alex's phone",
+                    "icon": "bell",
+                    "style": "primary",
+                    "action": {
+                      "call": "notify.mobile_app_alex_phone",
+                      "data": {
+                        "message": "TTS",
+                        "data": {
+                          "tts_text": "Your phone is over here",
+                          "media_stream": "alarm_stream_max"
+                        }
+                      },
+                      "do": [
+                        {
+                          "set": "ringing",
+                          "to": "Alex"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Ring Riley's phone",
+                    "icon": "bell",
+                    "style": "primary",
+                    "action": {
+                      "call": "notify.mobile_app_riley_phone",
+                      "data": {
+                        "message": "TTS",
+                        "data": {
+                          "tts_text": "Your phone is over here",
+                          "media_stream": "alarm_stream_max"
+                        }
+                      },
+                      "do": [
+                        {
+                          "set": "ringing",
+                          "to": "Riley"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Ring Sam's phone",
+                    "icon": "bell",
+                    "style": "primary",
+                    "action": {
+                      "call": "notify.mobile_app_sam_phone",
+                      "data": {
+                        "message": "TTS",
+                        "data": {
+                          "tts_text": "Your phone is over here",
+                          "media_stream": "alarm_stream_max"
+                        }
+                      },
+                      "do": [
+                        {
+                          "set": "ringing",
+                          "to": "Sam"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Stop",
+                    "style": "plain",
+                    "show": "$ringing",
+                    "action": {
+                      "do": [
+                        {
+                          "set": "ringing",
+                          "to": ""
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Show the battery",
+          "prompt": "Show how much battery each phone has too, so I know it will last until I find it.",
+          "reply": "Added the battery level of each phone as rings. It reads only the three phones' battery sensors, <code>sensor.alex_phone_battery_level</code> and the matching Riley and Sam ones, not every battery in the house. Nothing else changes.",
+          "access": {
+            "reads": [
+              "person.alex",
+              "person.riley",
+              "person.sam",
+              "sensor.alex_phone_battery_level",
+              "sensor.riley_phone_battery_level",
+              "sensor.sam_phone_battery_level"
+            ],
+            "calls": [
+              "notify.mobile_app_alex_phone",
+              "notify.mobile_app_riley_phone",
+              "notify.mobile_app_sam_phone"
+            ],
+            "sensitive": [
+              "notify.mobile_app_alex_phone",
+              "notify.mobile_app_riley_phone",
+              "notify.mobile_app_sam_phone"
+            ]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_alex_phone</code>, <code>notify.mobile_app_riley_phone</code> and <code>notify.mobile_app_sam_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            {
+              "when": "Open the app",
+              "then": "Rings show Alex 82%, Riley 54% and Sam 31%"
+            },
+            {
+              "when": "Sam's battery is under 25%",
+              "then": "Sam's ring is red"
+            },
+            {
+              "when": "Press Ring Alex's phone",
+              "then": "Alex's phone rings",
+              "call": "notify.mobile_app_alex_phone"
+            },
+            {
+              "when": "Press Ring Riley's phone",
+              "then": "Riley's phone rings",
+              "call": "notify.mobile_app_riley_phone"
+            },
+            {
+              "when": "Press Ring Sam's phone",
+              "then": "Sam's phone rings",
+              "call": "notify.mobile_app_sam_phone"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never sends a broadcast to every phone",
+              "forbid": "notify.notify"
+            }
+          ],
+          "preview": {
+            "state": {
+              "ringing": ""
+            },
+            "cards": [
+              {
+                "title": "Battery",
+                "widgets": [
+                  {
+                    "type": "rings",
+                    "items": [
+                      {
+                        "label": "Alex",
+                        "value": 82,
+                        "max": 100,
+                        "unit": "%",
+                        "sub": "Home",
+                        "tone": "ok"
+                      },
+                      {
+                        "label": "Riley",
+                        "value": 54,
+                        "max": 100,
+                        "unit": "%",
+                        "sub": "Home"
+                      },
+                      {
+                        "label": "Sam",
+                        "value": 31,
+                        "max": 100,
+                        "unit": "%",
+                        "sub": "Work",
+                        "tone": "warn"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "title": "Phones",
+                "widgets": [
+                  {
+                    "type": "rows",
+                    "items": [
+                      {
+                        "icon": "phone",
+                        "name": "Alex's phone",
+                        "sub": "Home, last seen 2 minutes ago",
+                        "state": "Home",
+                        "tone": "ok"
+                      },
+                      {
+                        "icon": "phone",
+                        "name": "Riley's phone",
+                        "sub": "Home, last seen 6 minutes ago",
+                        "state": "Home",
+                        "tone": "ok"
+                      },
+                      {
+                        "icon": "phone",
+                        "name": "Sam's phone",
+                        "sub": "Work, last seen 1 minute ago",
+                        "state": "Work"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "notice",
+                    "tone": "info",
+                    "show": "$ringing",
+                    "text": "Ringing {ringing}'s phone at full volume, even on silent."
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Ring Alex's phone",
+                        "icon": "bell",
+                        "style": "primary",
+                        "action": {
+                          "call": "notify.mobile_app_alex_phone",
+                          "data": {
+                            "message": "TTS",
+                            "data": {
+                              "tts_text": "Your phone is over here",
+                              "media_stream": "alarm_stream_max"
+                            }
+                          },
+                          "do": [
+                            {
+                              "set": "ringing",
+                              "to": "Alex"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Ring Riley's phone",
+                        "icon": "bell",
+                        "style": "primary",
+                        "action": {
+                          "call": "notify.mobile_app_riley_phone",
+                          "data": {
+                            "message": "TTS",
+                            "data": {
+                              "tts_text": "Your phone is over here",
+                              "media_stream": "alarm_stream_max"
+                            }
+                          },
+                          "do": [
+                            {
+                              "set": "ringing",
+                              "to": "Riley"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Ring Sam's phone",
+                        "icon": "bell",
+                        "style": "primary",
+                        "action": {
+                          "call": "notify.mobile_app_sam_phone",
+                          "data": {
+                            "message": "TTS",
+                            "data": {
+                              "tts_text": "Your phone is over here",
+                              "media_stream": "alarm_stream_max"
+                            }
+                          },
+                          "do": [
+                            {
+                              "set": "ringing",
+                              "to": "Sam"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Stop",
+                        "style": "plain",
+                        "show": "$ringing",
+                        "action": {
+                          "do": [
+                            {
+                              "set": "ringing",
+                              "to": ""
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "on-the-way-home",
+      "name": "On the way home",
+      "icon": "car",
+      "blurb": "Shows how far away someone is and tells you when they are about 15 minutes out.",
+      "outcome": "build",
+      "prompt": "I want to know when Alex is on the way home and roughly how long until he gets in. Something like \"Alex is 15 minutes away\" so I can get dinner on.",
+      "reply": "Found <code>sensor.alex_travel_time</code>, the drive time from a travel time integration, with <code>person.alex</code>. The app shows the estimate on a ring and a short history. An automation the app owns watches the sensor: when Alex is not home and the time falls to 15 minutes or less, your phone gets one message with the number, and it will not repeat until Alex has been home again. Travel time sensors are read as a group so you can add one for Sam. The app uses no outside site itself.",
+      "access": {
+        "reads": [
+          "person.alex",
+          "sensor.*[duration]"
+        ],
+        "calls": [
+          "notify.mobile_app_phone"
+        ],
+        "owns": [
+          "automation.on_the_way_home"
+        ],
+        "sensitive": [
+          "notify.mobile_app_phone"
+        ]
+      },
+      "grant": {
+        "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+        "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+      },
+      "checks": [
+        {
+          "when": "Alex's travel time drops from 22 to 14 minutes and he is not home",
+          "then": "The phone gets \"Alex is 14 minutes away\"",
+          "call": "notify.mobile_app_phone"
+        },
+        {
+          "when": "The time stays under 15 for the next 10 minutes",
+          "then": "No second message is sent"
+        },
+        {
+          "when": "Alex is already home and the sensor reads 8",
+          "then": "No message is sent"
+        },
+        {
+          "when": "Alex arrives and leaves again later",
+          "then": "The next trip can send a message again"
+        },
+        {
+          "when": "Any time",
+          "then": "The app sends only to your phone",
+          "forbid": "notify.notify"
+        }
+      ],
+      "preview": {
+        "state": {
+          "eta": 14
+        },
+        "cards": [
+          {
+            "title": "On the way",
+            "widgets": [
+              {
+                "type": "rings",
+                "items": [
+                  {
+                    "label": "Alex",
+                    "value": "=max(0, 35 - eta)",
+                    "max": 35,
+                    "sub": "{eta} min away",
+                    "tone": "info"
+                  }
+                ]
+              },
+              {
+                "type": "rows",
+                "items": [
+                  {
+                    "icon": "car",
+                    "name": "Alex",
+                    "sub": "Left work at 17:20",
+                    "state": "Driving",
+                    "tone": "info"
+                  },
+                  {
+                    "icon": "person",
+                    "name": "Sam",
+                    "sub": "Home since 15:10",
+                    "state": "Home",
+                    "tone": "ok"
+                  }
+                ]
+              },
+              {
+                "type": "chart",
+                "kind": "line",
+                "labels": [
+                  "17:20",
+                  "17:30",
+                  "17:40",
+                  "17:50",
+                  "18:00"
+                ],
+                "values": [
+                  35,
+                  28,
+                  22,
+                  18,
+                  14
+                ],
+                "unit": "min",
+                "now": 4
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Alex is 5 minutes out",
+                    "icon": "home",
+                    "action": {
+                      "do": [
+                        {
+                          "set": "eta",
+                          "to": 5
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Tell me now",
+                    "icon": "send",
+                    "style": "primary",
+                    "action": {
+                      "call": "notify.mobile_app_phone",
+                      "data": {
+                        "message": "Alex is {eta} minutes away"
+                      },
+                      "toast": "Notification sent"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Let me set the minutes",
+          "prompt": "Let me change the 15 minutes from the page.",
+          "reply": "Added a number the app owns, <code>input_number.arrival_alert_minutes</code>, with a stepper. The automation reads it instead of the fixed 15, so a change applies from the next trip.",
+          "access": {
+            "reads": [
+              "person.alex",
+              "sensor.*[duration]"
+            ],
+            "calls": [
+              "notify.mobile_app_phone",
+              "input_number.set_value"
+            ],
+            "owns": [
+              "automation.on_the_way_home",
+              "input_number.arrival_alert_minutes"
+            ],
+            "sensitive": [
+              "notify.mobile_app_phone"
+            ]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            {
+              "when": "Set the alert to 20 minutes",
+              "then": "The number helper reads 20",
+              "call": "input_number.set_value",
+              "target": "input_number.arrival_alert_minutes"
+            },
+            {
+              "when": "Alex's travel time reaches 20 with the alert at 20",
+              "then": "The phone gets one message",
+              "call": "notify.mobile_app_phone"
+            },
+            {
+              "when": "The alert is 10 and the time is 14",
+              "then": "No message is sent"
+            },
+            {
+              "when": "Any time",
+              "then": "The app sends only to your phone",
+              "forbid": "notify.notify"
+            }
+          ],
+          "preview": {
+            "state": {
+              "eta": 14,
+              "alert": 15
+            },
+            "cards": [
+              {
+                "title": "On the way",
+                "widgets": [
+                  {
+                    "type": "rings",
+                    "items": [
+                      {
+                        "label": "Alex",
+                        "value": "=max(0, 35 - eta)",
+                        "max": 35,
+                        "sub": "{eta} min away",
+                        "tone": "info"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "stepper",
+                    "label": "Tell me at",
+                    "bind": "alert",
+                    "step": 5,
+                    "min": 5,
+                    "max": 30,
+                    "unit": "min",
+                    "action": {
+                      "call": "input_number.set_value",
+                      "target": "input_number.arrival_alert_minutes",
+                      "data": {
+                        "value": "$alert"
+                      }
+                    }
+                  },
+                  {
+                    "type": "notice",
+                    "tone": "info",
+                    "text": "Your phone is told when Alex is {alert} minutes away or less."
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Tell me now",
+                        "icon": "send",
+                        "style": "primary",
+                        "action": {
+                          "call": "notify.mobile_app_phone",
+                          "data": {
+                            "message": "Alex is {eta} minutes away"
+                          },
+                          "toast": "Notification sent"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "arrivals-log",
+      "name": "Arrivals and departures",
+      "icon": "list",
+      "blurb": "A log of who came and went this week, with a count for each day.",
+      "outcome": "build",
+      "prompt": "Keep a log of when everyone comes and goes this week. Mostly I want to see patterns.",
+      "reply": "Reads every <code>person</code> and records each change between home and away. The log is the app's own shared storage, kept for 7 days, and a small automation the app owns writes to it even when the page is closed. The page shows the log newest first and a chart of arrivals for each day. The app only reads people and writes its own log, so it calls no services. Each bar is split by person.",
+      "access": {
+        "reads": [
+          "person.*"
+        ],
+        "owns": [
+          "automation.log_arrivals"
+        ],
+        "stores": [
+          {
+            "what": "arrival and departure log",
+            "scope": "shared"
+          }
+        ]
+      },
+      "checks": [
+        {
+          "when": "Riley gets home at 15:10",
+          "then": "A line \"Riley arrived 15:10\" is added at the top"
+        },
+        {
+          "when": "Open the app on Friday",
+          "then": "Each day's bar is split by person and the total matches the log"
+        },
+        {
+          "when": "Sam leaves at 08:55",
+          "then": "A line \"Sam left 08:55\" is added"
+        },
+        {
+          "when": "An entry is 8 days old",
+          "then": "It is removed from the log"
+        },
+        {
+          "when": "A new person is added",
+          "then": "They are logged without a rebuild"
+        },
+        {
+          "when": "Any time",
+          "then": "The app changes no device",
+          "forbid": "homeassistant.turn_off"
+        }
+      ],
+      "preview": {
+        "state": {},
+        "cards": [
+          {
+            "title": "This week",
+            "widgets": [
+              {
+                "type": "chart",
+                "kind": "bars",
+                "labels": [
+                  "Mon",
+                  "Tue",
+                  "Wed",
+                  "Thu",
+                  "Fri",
+                  "Sat",
+                  "Sun"
+                ],
+                "unit": "arrivals",
+                "now": 4,
+                "series": [
+                  {
+                    "label": "Alex",
+                    "values": [
+                      2,
+                      3,
+                      2,
+                      3,
+                      3,
+                      1,
+                      1
+                    ]
+                  },
+                  {
+                    "label": "Sam",
+                    "values": [
+                      2,
+                      2,
+                      1,
+                      2,
+                      2,
+                      1,
+                      0
+                    ]
+                  },
+                  {
+                    "label": "Riley",
+                    "values": [
+                      1,
+                      1,
+                      1,
+                      2,
+                      1,
+                      1,
+                      1
+                    ]
+                  }
+                ],
+                "stack": true
+              },
+              {
+                "type": "agenda",
+                "items": [
+                  {
+                    "time": "Fri 17:42",
+                    "title": "Alex arrived",
+                    "icon": "home"
+                  },
+                  {
+                    "time": "Fri 15:10",
+                    "title": "Riley arrived",
+                    "sub": "From school",
+                    "icon": "school"
+                  },
+                  {
+                    "time": "Fri 08:55",
+                    "title": "Sam left",
+                    "sub": "To work",
+                    "icon": "car"
+                  },
+                  {
+                    "time": "Fri 08:12",
+                    "title": "Alex left",
+                    "icon": "car"
+                  },
+                  {
+                    "time": "Thu 22:05",
+                    "title": "Sam arrived",
+                    "icon": "home"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Sunday summary",
+          "prompt": "Send me a summary on Sunday evening.",
+          "reply": "Added <code>automation.weekly_presence_summary</code>. Sunday at 18:00 it reads the log and sends your phone one message with each person's arrivals and the usual time they got home. The log itself is unchanged.",
+          "access": {
+            "reads": [
+              "person.*"
+            ],
+            "calls": [
+              "notify.mobile_app_phone"
+            ],
+            "owns": [
+              "automation.log_arrivals",
+              "automation.weekly_presence_summary"
+            ],
+            "stores": [
+              {
+                "what": "arrival and departure log",
+                "scope": "shared"
+              }
+            ],
+            "sensitive": [
+              "notify.mobile_app_phone"
+            ]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            {
+              "when": "Sunday 18:00",
+              "then": "The phone gets one message such as \"Riley: 5 arrivals, usually 15:10\"",
+              "call": "notify.mobile_app_phone"
+            },
+            {
+              "when": "Nobody arrived all week",
+              "then": "The message says so rather than staying silent"
+            },
+            {
+              "when": "Any other day",
+              "then": "No summary is sent"
+            },
+            {
+              "when": "Any time",
+              "then": "The app sends only to your phone",
+              "forbid": "notify.notify"
+            }
+          ],
+          "preview": {
+            "state": {},
+            "cards": [
+              {
+                "title": "This week",
+                "widgets": [
+                  {
+                    "type": "chart",
+                    "kind": "bars",
+                    "labels": [
+                      "Mon",
+                      "Tue",
+                      "Wed",
+                      "Thu",
+                      "Fri",
+                      "Sat",
+                      "Sun"
+                    ],
+                    "unit": "arrivals",
+                    "now": 4,
+                    "series": [
+                      {
+                        "label": "Alex",
+                        "values": [
+                          2,
+                          3,
+                          2,
+                          3,
+                          3,
+                          1,
+                          1
+                        ]
+                      },
+                      {
+                        "label": "Sam",
+                        "values": [
+                          2,
+                          2,
+                          1,
+                          2,
+                          2,
+                          1,
+                          0
+                        ]
+                      },
+                      {
+                        "label": "Riley",
+                        "values": [
+                          1,
+                          1,
+                          1,
+                          2,
+                          1,
+                          1,
+                          1
+                        ]
+                      }
+                    ],
+                    "stack": true
+                  },
+                  {
+                    "type": "table",
+                    "columns": [
+                      "Person",
+                      "Arrivals",
+                      "Usual time"
+                    ],
+                    "rows": [
+                      [
+                        "Alex",
+                        "6",
+                        "17:40"
+                      ],
+                      [
+                        "Riley",
+                        "5",
+                        "15:10"
+                      ],
+                      [
+                        "Sam",
+                        "4",
+                        "18:25"
+                      ]
+                    ]
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Send this summary now",
+                        "icon": "send",
+                        "style": "primary",
+                        "action": {
+                          "call": "notify.mobile_app_phone",
+                          "data": {
+                            "message": "Alex 6, Riley 5, Sam 4 arrivals this week"
+                          },
+                          "toast": "Notification sent"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "The summary also goes out on Sunday at 18:00."
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dinner-headcount",
+      "name": "Dinner headcount",
+      "icon": "fork",
+      "blurb": "Counts who is home plus guests so you know how many to cook for.",
+      "outcome": "build",
+      "prompt": "How many are we cooking for tonight? Count who's home and let me add guests.",
+      "reply": "Reads every <code>person</code> and counts those at home. The guest count is a number the app owns, <code>input_number.dinner_guests</code>, and an automation the app owns resets it to 0 at 22:00 so tomorrow starts clean. The ring shows people home plus guests out of the 6 seats at the table. The button sends one message to your phone with the number.",
+      "access": {
+        "reads": [
+          "person.*"
+        ],
+        "calls": [
+          "input_number.set_value",
+          "notify.mobile_app_phone"
+        ],
+        "owns": [
+          "input_number.dinner_guests",
+          "automation.dinner_guests_reset"
+        ],
+        "sensitive": [
+          "notify.mobile_app_phone"
+        ]
+      },
+      "grant": {
+        "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+        "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+      },
+      "checks": [
+        {
+          "when": "Alex, Riley and Sam are home and Casey is out",
+          "then": "The ring reads 3"
+        },
+        {
+          "when": "Add 2 guests",
+          "then": "The ring reads 5 and the guest number helper is 2",
+          "call": "input_number.set_value",
+          "target": "input_number.dinner_guests"
+        },
+        {
+          "when": "Casey arrives home",
+          "then": "The ring goes up by one"
+        },
+        {
+          "when": "Press Tell everyone the headcount",
+          "then": "The phone gets \"Dinner at 18:30 for 5\"",
+          "call": "notify.mobile_app_phone"
+        },
+        {
+          "when": "22:00",
+          "then": "The guest number goes back to 0"
+        },
+        {
+          "when": "Any time",
+          "then": "The app sends only to your phone",
+          "forbid": "notify.notify"
+        }
+      ],
+      "preview": {
+        "state": {
+          "guests": 1,
+          "home": 3
+        },
+        "cards": [
+          {
+            "title": "Dinner at 18:30",
+            "widgets": [
+              {
+                "type": "rings",
+                "items": [
+                  {
+                    "label": "Seats needed",
+                    "value": "=home + guests",
+                    "max": 6,
+                    "sub": "{home} home plus {guests} guests",
+                    "tone": "info"
+                  }
+                ]
+              },
+              {
+                "type": "zones",
+                "items": [
+                  {
+                    "name": "Home",
+                    "icon": "home",
+                    "people": [
+                      "Alex",
+                      "Riley",
+                      "Sam"
+                    ]
+                  },
+                  {
+                    "name": "Away",
+                    "icon": "map",
+                    "people": [
+                      "Casey"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tally",
+                "items": [
+                  {
+                    "label": "Guests",
+                    "bind": "guests"
+                  }
+                ],
+                "action": {
+                  "call": "input_number.set_value",
+                  "target": "input_number.dinner_guests",
+                  "data": {
+                    "value": "$guests"
+                  }
+                }
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Tell everyone the headcount",
+                    "icon": "send",
+                    "style": "primary",
+                    "action": {
+                      "call": "notify.mobile_app_phone",
+                      "data": {
+                        "message": "Dinner at 18:30 for {=home + guests}"
+                      },
+                      "toast": "Notification sent"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

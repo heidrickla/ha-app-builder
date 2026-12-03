@@ -1,0 +1,14 @@
+{
+  "plan": {
+    "say": "An app is a page with the automations and helpers it owns; it cannot run a server process.",
+    "steps": [
+      {
+        "tool": "decline",
+        "args": {
+          "reason": "An app cannot run its own server process or open a port for players to join. A game server is what an add-on is for; once one is installed, I can build a page that shows whether it is up and how many players are on."
+        }
+      }
+    ]
+  },
+  "rounds": []
+}

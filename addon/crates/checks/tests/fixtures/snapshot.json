@@ -1,0 +1,205 @@
+{
+  "catalogue": {
+    "ha_version": "2026.9.2",
+    "platforms": [
+      "alarm_control_panel",
+      "camera",
+      "cover",
+      "light",
+      "lock",
+      "sensor",
+      "switch"
+    ],
+    "device_classes": {
+      "cover": [
+        "blind",
+        "door",
+        "garage",
+        "gate"
+      ],
+      "sensor": [
+        "power",
+        "temperature"
+      ]
+    },
+    "services": {
+      "alarm_control_panel.alarm_disarm": {
+        "fields": [
+          "code"
+        ],
+        "selectors": {
+          "code": "text"
+        },
+        "target": [
+          "alarm_control_panel"
+        ]
+      },
+      "camera.turn_on": {
+        "fields": [],
+        "target": [
+          "camera"
+        ]
+      },
+      "cover.open_cover": {
+        "fields": [],
+        "target": [
+          "cover"
+        ]
+      },
+      "homeassistant.restart": {
+        "fields": []
+      },
+      "light.set_pattern": {
+        "fields": [
+          "pattern"
+        ],
+        "selectors": {
+          "pattern": "object"
+        },
+        "target": [
+          "light"
+        ]
+      },
+      "light.turn_off": {
+        "fields": [
+          "transition"
+        ],
+        "selectors": {
+          "transition": "number"
+        },
+        "target": [
+          "light"
+        ]
+      },
+      "light.turn_on": {
+        "fields": [
+          "brightness_pct",
+          "transition",
+          "xy_color"
+        ],
+        "selectors": {
+          "brightness_pct": "number",
+          "transition": "number",
+          "xy_color": "object"
+        },
+        "target": [
+          "light"
+        ]
+      },
+      "lock.lock": {
+        "fields": [
+          "code"
+        ],
+        "selectors": {
+          "code": "text"
+        },
+        "target": [
+          "lock"
+        ]
+      },
+      "persistent_notification.create": {
+        "fields": [
+          "message",
+          "title"
+        ],
+        "selectors": {
+          "message": "text",
+          "title": "text"
+        }
+      },
+      "script.turn_on": {
+        "fields": [
+          "variables"
+        ],
+        "selectors": {
+          "variables": "object"
+        },
+        "target": [
+          "script"
+        ]
+      },
+      "switch.toggle": {
+        "fields": [],
+        "target": [
+          "switch"
+        ]
+      },
+      "timer.cancel": {
+        "fields": [],
+        "target": [
+          "timer"
+        ]
+      },
+      "timer.start": {
+        "fields": [
+          "duration"
+        ],
+        "selectors": {
+          "duration": "duration"
+        },
+        "target": [
+          "timer"
+        ]
+      }
+    }
+  },
+  "states": [
+    {
+      "entity_id": "light.kitchen"
+    },
+    {
+      "entity_id": "light.porch"
+    },
+    {
+      "entity_id": "sensor.washer_power",
+      "device_class": "power"
+    },
+    {
+      "entity_id": "sensor.outdoor_temp",
+      "device_class": "temperature"
+    },
+    {
+      "entity_id": "lock.front_door"
+    },
+    {
+      "entity_id": "cover.garage_door",
+      "device_class": "garage"
+    },
+    {
+      "entity_id": "cover.blinds",
+      "device_class": "blind"
+    },
+    {
+      "entity_id": "cover.main_door",
+      "device_class": "garage"
+    },
+    {
+      "entity_id": "camera.porch"
+    },
+    {
+      "entity_id": "switch.fan"
+    },
+    {
+      "entity_id": "script.bedtime"
+    },
+    {
+      "entity_id": "cover.all_doors",
+      "members": [
+        "cover.garage_door"
+      ]
+    },
+    {
+      "entity_id": "switch.strike",
+      "device_id": "door-strike"
+    },
+    {
+      "entity_id": "lock.strike",
+      "device_id": "door-strike"
+    }
+  ],
+  "registry": [
+    {
+      "entity_id": "light.hidden_lamp"
+    }
+  ]
+}

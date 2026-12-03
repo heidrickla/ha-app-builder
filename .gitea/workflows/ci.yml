@@ -1,0 +1,72 @@
+name: checks
+
+# The forge's shared runner (capacity 1) has Linux labels only. Gitea reads this directory instead of .github/.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    runs-on: rust-1.98
+    env:
+      CARGO_TERM_COLOR: never
+      CARGO_INCREMENTAL: 0
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        timeout-minutes: 15
+
+      # The runner image (heidrickla/forge-runner-image) carries the pinned toolchain and tools, so
+      # nothing is downloaded here; a stale image fails this step instead of running the gates.
+      - name: toolchain (runner image)
+        timeout-minutes: 5
+        run: |
+          rustc --version | grep -F ' 1.98.1 '
+          cargo deny --version | grep -F ' 0.20.2'
+          cargo nextest --version | grep -F ' 0.9.146'
+
+      # Relative and home paths only: the job workspace path changes every run and is hashed into the cache version.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        timeout-minutes: 10
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target
+          key: ${{ runner.os }}-cargo-1.98.1-${{ hashFiles('Cargo.lock') }}
+
+      - name: format
+        timeout-minutes: 15
+        run: cargo fmt --check
+
+      - name: lint
+        timeout-minutes: 15
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: test
+        timeout-minutes: 15
+        run: cargo nextest run --locked
+
+      - name: samples check
+        timeout-minutes: 15
+        run: cargo run --locked --release -p samples -- check
+
+      - name: bundle is current
+        timeout-minutes: 15
+        run: cargo run --locked --release -p samples -- bundle --check
+
+      - name: dependencies
+        timeout-minutes: 15
+        run: cargo deny check
+
+      # cargo deny skips path and git crates; this checks both workspaces again with each such crate
+      # (addon/patches/rmcp) as its crates.io release. Here, not in addon.yml, so it runs on every push.
+      - name: patched dependencies
+        timeout-minutes: 15
+        run: |
+          cargo run --locked -q -p deny-patched -- --config deny.toml -- --locked
+          cargo run --locked -q -p deny-patched -- --manifest-path addon/Cargo.toml --config addon/deny.toml -- --locked

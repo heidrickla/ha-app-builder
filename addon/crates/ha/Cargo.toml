@@ -1,0 +1,38 @@
+[package]
+name = "ha"
+version = "0.1.0"
+description = "The Home Assistant client of the App Builder add-on"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[features]
+# The in-process Home Assistant of `ha::testing`, shared with the builder's tests.
+testing = ["dep:axum"]
+
+[dependencies]
+async-trait.workspace = true
+rootfs = { version = "0.1.0", path = "../rootfs" }
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "json", "ws"], optional = true }
+base64.workspace = true
+futures-util.workspace = true
+protocol = { version = "0.1.0", path = "../protocol" }
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-tungstenite = { version = "0.30", features = ["rustls-tls-native-roots"] }
+tracing.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+ha = { path = ".", features = ["testing"] }
+tempfile.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+
+[lints]
+workspace = true

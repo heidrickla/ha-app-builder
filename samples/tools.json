@@ -1,0 +1,697 @@
+{
+  "category": { "id": "tools", "name": "Everyday tools", "icon": "calc" },
+  "samples": [
+    {
+      "id": "calculator",
+      "name": "Calculator",
+      "icon": "calc",
+      "blurb": "A keypad calculator that keeps the last few results.",
+      "outcome": "build",
+      "prompt": "A calculator that keeps the last few results.",
+      "reply": "Built a calculator with a keypad, keyboard input and the last four results. It touches nothing in your home, so it reads no entities and calls no services. The results sit in the app's own storage, kept per user.",
+      "access": {
+        "stores": [{ "what": "results", "scope": "user" }]
+      },
+      "checks": [
+        { "when": "Type 12 × 3 =", "then": "It shows 36 and adds it to the results" },
+        { "when": "Divide by 0", "then": "It shows Error and keeps working" },
+        { "when": "Another user opens it", "then": "They see their own results" },
+        { "when": "Any time", "then": "The app reads no entities and calls nothing", "forbid": "homeassistant.turn_on" }
+      ],
+      "preview": {
+        "cards": [
+          { "widgets": [{ "type": "calculator" }] }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Add a currency converter",
+          "prompt": "Add a currency converter under the result.",
+          "reply": "Added a converter from US dollars. Rates come from <code>open.er-api.com</code>. Apps reach no outside site by default, so an admin has to allow this one before the version can be published. The request goes through Home Assistant; the page itself still has no internet access.",
+          "access": {
+            "stores": [{ "what": "results", "scope": "user" }],
+            "internet": ["open.er-api.com"]
+          },
+          "grant": {
+            "text": "Allow this app to reach <code>open.er-api.com</code> for exchange rates. Apps reach no outside site unless an admin allows it by name.",
+            "err": "Allow the site first, or ask the builder to drop the converter."
+          },
+          "checks": [
+            { "when": "Type 100 in the converter", "then": "It shows euros, pounds and yen at the day's rates" },
+            { "when": "The rates site is unreachable", "then": "It shows the last rates with their date" },
+            { "when": "The admin has not allowed the site", "then": "The version cannot be published" },
+            { "when": "Any time", "then": "The app calls no services", "forbid": "homeassistant.turn_on" }
+          ],
+          "preview": {
+            "state": { "usd": 100, "eur": 0.92, "gbp": 0.79, "jpy": 151.4 },
+            "cards": [
+              { "widgets": [{ "type": "calculator" }] },
+              {
+                "title": "Currency",
+                "widgets": [
+                  {
+                    "type": "compute",
+                    "inputs": [{ "label": "US dollars", "bind": "usd", "unit": "$", "step": 1 }],
+                    "outputs": [
+                      { "label": "Euros", "expr": "usd * eur", "unit": "€", "digits": 2 },
+                      { "label": "Pounds", "expr": "usd * gbp", "unit": "£", "digits": 2 },
+                      { "label": "Yen", "expr": "usd * jpy", "unit": "¥", "digits": 0 }
+                    ]
+                  },
+                  { "type": "text", "text": "Rates from open.er-api.com, fetched by Home Assistant today at 06:00." }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "unit-converter",
+      "name": "Unit converter",
+      "icon": "swap",
+      "blurb": "Cups, spoons, ounces, pounds, Fahrenheit and inches, converted as you type.",
+      "chip": "Unit converter for recipes",
+      "outcome": "build",
+      "prompt": "A unit converter for recipes: cups, tablespoons, ounces, pounds, Fahrenheit and inches.",
+      "reply": "Converts as you type. It touches nothing in your home and stores nothing.",
+      "access": {},
+      "checks": [
+        { "when": "Type 2 cups", "then": "It shows 473 ml" },
+        { "when": "Type 350 °F", "then": "It shows 177 °C" },
+        { "when": "Clear the field", "then": "The results go blank without an error" },
+        { "when": "Any time", "then": "The app calls no services", "forbid": "homeassistant.turn_on" }
+      ],
+      "preview": {
+        "state": { "amount": 2 },
+        "cards": [
+          {
+            "widgets": [
+              {
+                "type": "compute",
+                "inputs": [{ "label": "Amount", "bind": "amount", "step": 0.25 }],
+                "outputs": [
+                  { "label": "Cups to millilitres", "expr": "amount * 236.588", "unit": "ml", "digits": 0 },
+                  { "label": "Tablespoons to millilitres", "expr": "amount * 14.787", "unit": "ml", "digits": 1 },
+                  { "label": "Ounces to grams", "expr": "amount * 28.3495", "unit": "g", "digits": 0 },
+                  { "label": "Pounds to kilograms", "expr": "amount * 0.453592", "unit": "kg", "digits": 2 },
+                  { "label": "°F to °C", "expr": "(amount - 32) * 5 / 9", "unit": "°C", "digits": 0 },
+                  { "label": "Inches to centimetres", "expr": "amount * 2.54", "unit": "cm", "digits": 1 }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "countdowns",
+      "name": "Countdowns",
+      "icon": "flag",
+      "blurb": "Days left until the dates the family is waiting for.",
+      "chip": "Countdowns to family dates",
+      "outcome": "build",
+      "prompt": "Countdowns to the dates the family is waiting for.",
+      "reply": "Keeps the dates in the app's own storage, shared by everyone who can open the app. No home access.",
+      "access": {
+        "stores": [{ "what": "dates", "scope": "shared" }]
+      },
+      "checks": [
+        { "when": "Add Holiday on a date 10 days away", "then": "It shows 10 days" },
+        { "when": "A date passes", "then": "It moves to the bottom marked done" },
+        { "when": "Another family member opens it", "then": "They see the same dates" },
+        { "when": "Any time", "then": "The app calls no services", "forbid": "homeassistant.turn_on" }
+      ],
+      "preview": {
+        "state": { "dates": [{ "name": "Summer holiday", "date": "2027-07-24" }, { "name": "Riley's birthday", "date": "2027-02-11" }, { "name": "School break", "date": "2026-12-18" }] },
+        "cards": [
+          { "widgets": [{ "type": "countdown", "bind": "dates", "add": true }] }
+        ]
+      }
+    },
+    {
+      "id": "kitchen-timers",
+      "name": "Kitchen timers",
+      "icon": "timer",
+      "blurb": "Timers that keep running when the tablet sleeps and announce on the kitchen speaker.",
+      "chip": "Kitchen timers that announce",
+      "outcome": "build",
+      "prompt": "Kitchen timers that announce on the kitchen speaker when they finish.",
+      "reply": "The timers are timer helpers the app owns, so they keep running while the tablet sleeps. When one finishes, an automation the app owns announces it on <code>media_player.kitchen_speaker</code> through your text-to-speech engine.",
+      "access": {
+        "reads": ["media_player.kitchen_speaker", "tts.*"],
+        "calls": ["timer.start", "timer.cancel", "tts.speak"],
+        "owns": ["timer.kitchen_1", "timer.kitchen_2", "automation.kitchen_timer_done"]
+      },
+      "checks": [
+        { "when": "Start Pasta for 10 minutes", "then": "The timer helper starts", "call": "timer.start", "target": "timer.kitchen_1" },
+        { "when": "The tablet sleeps for the whole 10 minutes", "then": "The timer still finishes on time" },
+        { "when": "A timer finishes", "then": "The kitchen speaker says \"Pasta is done\"", "call": "tts.speak" },
+        { "when": "Cancel a running timer", "then": "It stops with no announcement", "call": "timer.cancel", "target": "timer.kitchen_1" },
+        { "when": "Any time", "then": "The app never plays other media", "forbid": "media_player.play_media" }
+      ],
+      "preview": {
+        "state": { "pasta": 432, "eggs": 360 },
+        "cards": [
+          {
+            "widgets": [
+              {
+                "type": "timer",
+                "label": "Pasta",
+                "bind": "pasta",
+                "seconds": 600,
+                "start": { "call": "timer.start", "target": "timer.kitchen_1", "data": { "duration": "00:10:00" } },
+                "cancel": { "call": "timer.cancel", "target": "timer.kitchen_1" }
+              },
+              {
+                "type": "timer",
+                "label": "Eggs",
+                "bind": "eggs",
+                "seconds": 360,
+                "start": { "call": "timer.start", "target": "timer.kitchen_2", "data": { "duration": "00:06:00" } },
+                "cancel": { "call": "timer.cancel", "target": "timer.kitchen_2" }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "tip-splitter",
+      "name": "Tip and bill splitter",
+      "icon": "coin",
+      "blurb": "Splits a restaurant bill with the tip, per person, as you type.",
+      "chip": "Tip and bill splitter",
+      "outcome": "build",
+      "prompt": "tip calculator that also splits the bill between people",
+      "reply": "Built a bill splitter: enter the bill, pick a tip of 15, 18, 20 or 25 percent (or type your own) and the number of people. It shows the tip, the total and each person's share. It touches nothing in your home and stores nothing.",
+      "access": {},
+      "checks": [
+        { "when": "Enter a bill of 84.50, tip 18%, 4 people", "then": "It shows a tip of 15.21, a total of 99.71 and 24.93 each" },
+        { "when": "Set people to 1", "then": "The share per person equals the total" },
+        { "when": "Clear the bill", "then": "The results show 0.00 without an error" },
+        { "when": "Any time", "then": "The app reads no entities and calls nothing", "forbid": "homeassistant.turn_on" }
+      ],
+      "preview": {
+        "state": { "bill": 84.5, "tip": 18, "people": 4 },
+        "cards": [
+          {
+            "widgets": [
+              {
+                "type": "compute",
+                "inputs": [{ "label": "Bill", "bind": "bill", "unit": "$", "step": 1 }, { "label": "Tip", "bind": "tip", "unit": "%", "step": 1 }, { "label": "People", "bind": "people", "step": 1 }],
+                "outputs": [
+                  { "label": "Tip", "expr": "bill * tip / 100", "unit": "$", "digits": 2 },
+                  { "label": "Total", "expr": "bill * (1 + tip / 100)", "unit": "$", "digits": 2 },
+                  { "label": "Each person pays", "expr": "bill * (1 + tip / 100) / max(people, 1)", "unit": "$", "digits": 2 }
+                ]
+              },
+              {
+                "type": "choice",
+                "label": "Quick tip",
+                "bind": "tip",
+                "options": [{ "value": 15, "label": "15%" }, { "value": 18, "label": "18%" }, { "value": 20, "label": "20%" }, { "value": 25, "label": "25%" }],
+                "action": { "toast": "Tip set" }
+              },
+              { "type": "rings", "items": [{ "label": "Tip share of total", "value": "=tip / (100 + tip) * 100", "max": 100, "unit": "%", "tone": "info" }] }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Round each share up",
+          "prompt": "Add a round up option so everyone pays a whole dollar, and remember my usual group size.",
+          "reply": "Added a Round up switch: each share goes up to the next whole dollar and the extra is shown as added tip. The last group size is kept in the app's own storage, per user. Still no home access.",
+          "access": {
+            "stores": [{ "what": "usual group size", "scope": "user" }]
+          },
+          "checks": [
+            { "when": "Bill 84.50, tip 18%, 4 people, round up on", "then": "Each person pays 25.00 and the extra tip shows 0.29" },
+            { "when": "Round up off", "then": "Each person pays 24.93" },
+            { "when": "Reopen the app after using 5 people", "then": "People starts at 5" },
+            { "when": "Another user opens it", "then": "They see their own group size" },
+            { "when": "Any time", "then": "The app calls no services", "forbid": "homeassistant.turn_on" }
+          ],
+          "preview": {
+            "state": { "bill": 84.5, "tip": 18, "people": 4, "round": true },
+            "cards": [
+              {
+                "widgets": [
+                  {
+                    "type": "compute",
+                    "inputs": [{ "label": "Bill", "bind": "bill", "unit": "$", "step": 1 }, { "label": "Tip", "bind": "tip", "unit": "%", "step": 1 }, { "label": "People", "bind": "people", "step": 1 }],
+                    "outputs": [
+                      { "label": "Total", "expr": "bill * (1 + tip / 100)", "unit": "$", "digits": 2 },
+                      { "label": "Each person pays", "expr": "round ? ceil(bill * (1 + tip / 100) / max(people, 1)) : bill * (1 + tip / 100) / max(people, 1)", "unit": "$", "digits": 2 },
+                      { "label": "Extra tip from rounding", "expr": "round ? ceil(bill * (1 + tip / 100) / max(people, 1)) * people - bill * (1 + tip / 100) : 0", "unit": "$", "digits": 2 }
+                    ]
+                  },
+                  { "type": "rows", "items": [
+                    {
+                      "icon": "swap",
+                      "name": "Round up to whole dollars",
+                      "toggle": "$round",
+                      "action": { "do": [{ "toggle": "round" }] }
+                    }
+                  ] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "stopwatch-laps",
+      "name": "Stopwatch with laps",
+      "icon": "stopwatch",
+      "blurb": "A stopwatch with lap times and a chart of how the laps compare.",
+      "outcome": "build",
+      "prompt": "Stopwatch with laps. I time my kids running around the garden and want to see who was fastest.",
+      "reply": "Built a stopwatch with start, stop, lap and reset. Each lap is listed with its time and drawn in a bar chart so the fastest and slowest are easy to see. Lap times are kept in the app's own storage, per user, so your last session is still there tomorrow. It reads nothing in your home and calls no services.",
+      "access": {
+        "stores": [{ "what": "lap times", "scope": "user" }]
+      },
+      "checks": [
+        { "when": "Press start, then lap three times", "then": "Three laps are listed with their times" },
+        { "when": "Press stop, then start again", "then": "The time continues from where it stopped" },
+        { "when": "Press reset", "then": "The clock and the laps clear" },
+        { "when": "Reopen the app", "then": "The last session's laps are still listed" },
+        { "when": "Any time", "then": "The app calls no services", "forbid": "homeassistant.turn_on" }
+      ],
+      "preview": {
+        "cards": [
+          { "widgets": [{ "type": "stopwatch" }] },
+          {
+            "title": "Last session",
+            "widgets": [
+              { "type": "chart", "kind": "bars", "labels": ["Lap 1", "Lap 2", "Lap 3", "Lap 4", "Lap 5", "Lap 6"], "values": [48.2, 46.9, 47.5, 45.1, 46.3, 44.8], "unit": "s", "now": 5 },
+              { "type": "stats", "items": [{ "label": "Fastest", "value": "44.8", "unit": "s" }, { "label": "Slowest", "value": "48.2", "unit": "s" }, { "label": "Average", "value": "46.5", "unit": "s" }] }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "board-game-night",
+      "name": "Board game night",
+      "icon": "dice",
+      "blurb": "Dice, a coin flip and a running score for each player.",
+      "chip": "Dice and scores for board games",
+      "outcome": "build",
+      "prompt": "Something for board game night: dice to roll, a coin to flip and a scoreboard for four players.",
+      "reply": "Built a game night page with two dice, a coin flip and a score counter with plus and minus for Alex, Sam, Riley and Jordan, with bars showing who leads. The scores are kept in the app's own storage, shared, so every tablet and phone shows the same scores. No home access.",
+      "access": {
+        "stores": [{ "what": "scores", "scope": "shared" }]
+      },
+      "checks": [
+        { "when": "Roll the dice", "then": "Two dice show values from 1 to 6 and the total" },
+        { "when": "Flip the coin 20 times", "then": "Heads and tails both come up" },
+        { "when": "Press plus 3 times on Sam", "then": "Sam's score is 3 higher and the bar grows" },
+        { "when": "Open the app on a second device", "then": "It shows the same scores" },
+        { "when": "Any time", "then": "The app reads no entities and calls nothing", "forbid": "homeassistant.turn_on" }
+      ],
+      "preview": {
+        "state": { "alex": 12, "sam": 9, "riley": 15, "jordan": 7 },
+        "cards": [
+          {
+            "title": "Dice",
+            "widgets": [{ "type": "dice", "sides": 6, "count": 2 }, { "type": "picker", "label": "Coin", "options": ["Heads", "Tails"] }]
+          },
+          {
+            "title": "Scores",
+            "widgets": [
+              { "type": "tally", "items": [{ "label": "Alex", "bind": "alex" }, { "label": "Sam", "bind": "sam" }, { "label": "Riley", "bind": "riley" }, { "label": "Jordan", "bind": "jordan" }] },
+              { "type": "bars", "sort": "desc", "items": [
+                { "label": "Alex", "value": "=alex", "max": 20, "tone": "info" },
+                { "label": "Sam", "value": "=sam", "max": 20, "tone": "info" },
+                { "label": "Riley", "value": "=riley", "max": 20, "tone": "ok" },
+                { "label": "Jordan", "value": "=jordan", "max": 20, "tone": "info" }
+              ] },
+              { "type": "buttons", "items": [
+                {
+                  "label": "New game",
+                  "icon": "swap",
+                  "style": "danger",
+                  "action": { "do": [{ "set": "alex", "to": 0 }, { "set": "sam", "to": 0 }, { "set": "riley", "to": 0 }, { "set": "jordan", "to": 0 }], "toast": "Scores cleared" }
+                }
+              ] }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Add a twenty-sided die",
+          "prompt": "Add a d20 for the role playing nights.",
+          "reply": "Added a twenty-sided die next to the two six-sided ones. Nothing else changed: same shared scores, still no home access.",
+          "access": {
+            "stores": [{ "what": "scores", "scope": "shared" }]
+          },
+          "checks": [
+            { "when": "Roll the d20 40 times", "then": "Values from 1 to 20 appear and never 0 or 21" },
+            { "when": "Roll the two six-sided dice", "then": "They still show 1 to 6" },
+            { "when": "Any time", "then": "The app calls no services", "forbid": "homeassistant.turn_on" }
+          ],
+          "preview": {
+            "state": { "alex": 12, "sam": 9, "riley": 15, "jordan": 7 },
+            "cards": [
+              {
+                "title": "Dice",
+                "widgets": [{ "type": "dice", "sides": 6, "count": 2 }, { "type": "dice", "sides": 20, "count": 1 }, { "type": "picker", "label": "Coin", "options": ["Heads", "Tails"] }]
+              },
+              {
+                "title": "Scores",
+                "widgets": [
+                  { "type": "tally", "items": [{ "label": "Alex", "bind": "alex" }, { "label": "Sam", "bind": "sam" }, { "label": "Riley", "bind": "riley" }, { "label": "Jordan", "bind": "jordan" }] },
+                  { "type": "bars", "sort": "desc", "items": [
+                    { "label": "Alex", "value": "=alex", "max": 20, "tone": "info" },
+                    { "label": "Sam", "value": "=sam", "max": 20, "tone": "info" },
+                    { "label": "Riley", "value": "=riley", "max": 20, "tone": "ok" },
+                    { "label": "Jordan", "value": "=jordan", "max": 20, "tone": "info" }
+                  ] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dishes-picker",
+      "name": "Who does the dishes",
+      "icon": "fork",
+      "blurb": "Picks who does the dishes tonight and keeps count so it stays fair.",
+      "chip": "Who does the dishes tonight",
+      "outcome": "build",
+      "prompt": "Pick who does the dishes tonight, at random but fair. Alex, Sam, Riley and Jordan.",
+      "reply": "Built a picker for Alex, Sam, Riley and Jordan. Press it and it names one person; a counter per person then records the turn and bars show who has done the most this month. The counts are kept in the app's own storage, shared, so everyone sees the same tally. No home access.",
+      "access": {
+        "stores": [{ "what": "dish turns", "scope": "shared" }]
+      },
+      "checks": [
+        { "when": "Press Pick", "then": "One of the four names is shown" },
+        { "when": "Press plus on Riley", "then": "Riley's count goes up by one and the bar grows" },
+        { "when": "Press Reset month", "then": "All counts go to 0" },
+        { "when": "Another family member opens it", "then": "They see the same counts" },
+        { "when": "Any time", "then": "The app reads no entities and calls nothing", "forbid": "homeassistant.turn_on" }
+      ],
+      "preview": {
+        "state": { "alex": 6, "sam": 5, "riley": 7, "jordan": 4 },
+        "cards": [
+          {
+            "title": "Tonight",
+            "widgets": [{ "type": "picker", "label": "Dishes tonight", "options": ["Alex", "Sam", "Riley", "Jordan"] }]
+          },
+          {
+            "title": "Turns this month",
+            "widgets": [
+              { "type": "tally", "items": [{ "label": "Alex", "bind": "alex" }, { "label": "Sam", "bind": "sam" }, { "label": "Riley", "bind": "riley" }, { "label": "Jordan", "bind": "jordan" }] },
+              { "type": "bars", "sort": "desc", "items": [
+                { "label": "Alex", "value": "=alex", "max": 10, "tone": "info" },
+                { "label": "Sam", "value": "=sam", "max": 10, "tone": "info" },
+                { "label": "Riley", "value": "=riley", "max": 10, "tone": "info" },
+                { "label": "Jordan", "value": "=jordan", "max": 10, "tone": "info" }
+              ] },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Reset month",
+                  "icon": "swap",
+                  "style": "danger",
+                  "action": { "do": [{ "set": "alex", "to": 0 }, { "set": "sam", "to": 0 }, { "set": "riley", "to": 0 }, { "set": "jordan", "to": 0 }], "toast": "Counts cleared" }
+                }
+              ] }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Remind tonight's person",
+          "prompt": "Send a reminder to the phone at 19:30 telling whoever was picked.",
+          "reply": "After a pick you now choose who it landed on; that name is saved in <code>input_text.dishes_tonight</code>, a helper the app owns. An automation the app owns, <code>automation.dishes_reminder</code>, sends the phone a message at 19:30 with that name, so it works with the page closed. The reminder goes to <code>notify.mobile_app_phone</code> only.",
+          "access": {
+            "calls": ["input_text.set_value", "notify.mobile_app_phone"],
+            "owns": ["input_text.dishes_tonight", "automation.dishes_reminder"],
+            "stores": [{ "what": "dish turns", "scope": "shared" }],
+            "sensitive": ["notify.mobile_app_phone"]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            { "when": "Choose Sam as tonight's person", "then": "The helper holds Sam", "call": "input_text.set_value", "target": "input_text.dishes_tonight" },
+            { "when": "It is 19:30 and Sam is saved", "then": "The phone gets \"Sam, it is your turn on the dishes\" once", "call": "notify.mobile_app_phone" },
+            { "when": "Press Remind now", "then": "The phone gets the same message at once", "call": "notify.mobile_app_phone" },
+            { "when": "Nobody has been chosen today", "then": "The 19:30 automation sends nothing" },
+            { "when": "Any time", "then": "The app never calls other notify services", "forbid": "notify.notify" }
+          ],
+          "preview": {
+            "state": { "alex": 6, "sam": 5, "riley": 7, "jordan": 4, "tonight": "Sam" },
+            "cards": [
+              {
+                "title": "Tonight",
+                "widgets": [
+                  { "type": "picker", "label": "Dishes tonight", "options": ["Alex", "Sam", "Riley", "Jordan"] },
+                  {
+                    "type": "choice",
+                    "label": "It landed on",
+                    "bind": "tonight",
+                    "options": [{ "value": "Alex", "label": "Alex" }, { "value": "Sam", "label": "Sam" }, { "value": "Riley", "label": "Riley" }, { "value": "Jordan", "label": "Jordan" }],
+                    "action": { "call": "input_text.set_value", "target": "input_text.dishes_tonight", "data": { "value": "$tonight" } }
+                  },
+                  { "type": "agenda", "items": [{ "time": "19:30", "title": "Reminder to {tonight}", "sub": "Sent by the app's automation", "icon": "bell" }] },
+                  { "type": "buttons", "items": [
+                    {
+                      "label": "Remind now",
+                      "icon": "send",
+                      "style": "primary",
+                      "action": { "call": "notify.mobile_app_phone", "data": { "title": "Dishes", "message": "{tonight}, it is your turn on the dishes" }, "toast": "Reminder sent" }
+                    }
+                  ] }
+                ]
+              },
+              {
+                "title": "Turns this month",
+                "widgets": [
+                  { "type": "tally", "items": [{ "label": "Alex", "bind": "alex" }, { "label": "Sam", "bind": "sam" }, { "label": "Riley", "bind": "riley" }, { "label": "Jordan", "bind": "jordan" }] },
+                  { "type": "bars", "sort": "desc", "items": [
+                    { "label": "Alex", "value": "=alex", "max": 10, "tone": "info" },
+                    { "label": "Sam", "value": "=sam", "max": 10, "tone": "info" },
+                    { "label": "Riley", "value": "=riley", "max": 10, "tone": "info" },
+                    { "label": "Jordan", "value": "=jordan", "max": 10, "tone": "info" }
+                  ] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "household-notes",
+      "name": "Household notes",
+      "icon": "note",
+      "blurb": "A shared notepad for the house: Wi-Fi, bin days, who has the spare key.",
+      "chip": "Shared notes for the household",
+      "outcome": "build",
+      "prompt": "A shared notepad for the whole household. Wi-Fi password hints, bin day, where the spare key is, that kind of thing.",
+      "reply": "Built a notepad with two notes, House info and Fridge door, that save as you type. Everyone who can open the app sees and edits the same text, kept in the app's own storage as shared. It reads no entities and calls no services. Do not type passwords you want to keep secret into it: anyone with access to the app can read it.",
+      "access": {
+        "stores": [{ "what": "notes", "scope": "shared" }]
+      },
+      "checks": [
+        { "when": "Type a line in House info and wait 2 seconds", "then": "It saves without a button" },
+        { "when": "Another family member opens the app", "then": "They see the same text" },
+        { "when": "Two people edit different notes at once", "then": "Neither loses their text" },
+        { "when": "Any time", "then": "The app reads no entities and calls nothing", "forbid": "homeassistant.turn_on" }
+      ],
+      "preview": {
+        "state": { "house": "Bins out Sunday night (blue week: recycling).\nSpare key: blue pot by the back door.\nBoiler reset: hold the button for 5 seconds.", "fridge": "Milk, eggs\nSam: soccer shoes Thursday" },
+        "cards": [
+          { "title": "House info", "widgets": [{ "type": "notes", "bind": "house", "placeholder": "Write something for the house" }] },
+          { "title": "Fridge door", "widgets": [{ "type": "notes", "bind": "fridge", "placeholder": "Short notes for this week" }] }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Add a private note each",
+          "prompt": "Can everyone also have their own private note that nobody else sees?",
+          "reply": "Added a third note, My notes, stored per user: each person sees only their own. The two shared notes are unchanged. Still no home access.",
+          "access": {
+            "stores": [{ "what": "notes", "scope": "shared" }, { "what": "personal notes", "scope": "user" }]
+          },
+          "checks": [
+            { "when": "Alex writes in My notes", "then": "Sam opening the app does not see it" },
+            { "when": "Alex reopens the app on another device signed in as Alex", "then": "The text is there" },
+            { "when": "Edit House info", "then": "Everyone still sees the change" },
+            { "when": "Any time", "then": "The app calls no services", "forbid": "homeassistant.turn_on" }
+          ],
+          "preview": {
+            "state": {
+              "house": "Bins out Sunday night (blue week: recycling).\nSpare key: blue pot by the back door.\nBoiler reset: hold the button for 5 seconds.",
+              "fridge": "Milk, eggs\nSam: soccer shoes Thursday",
+              "mine": "Gift idea for Riley: the green rucksack"
+            },
+            "cards": [
+              { "title": "House info", "widgets": [{ "type": "notes", "bind": "house", "placeholder": "Write something for the house" }] },
+              { "title": "Fridge door", "widgets": [{ "type": "notes", "bind": "fridge", "placeholder": "Short notes for this week" }] },
+              { "title": "My notes", "widgets": [{ "type": "notice", "tone": "info", "text": "Only you can see this note." }, { "type": "notes", "bind": "mine", "placeholder": "Just for you" }] }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "recipe-scaler",
+      "name": "Recipe scaler",
+      "icon": "oven",
+      "blurb": "Scales ingredient amounts when a recipe serves more or fewer people.",
+      "outcome": "build",
+      "prompt": "Recipe scaler: I enter how many the recipe serves and how many I am cooking for, and it works out the ingredients. Start it with my pancake recipe.",
+      "reply": "Built a scaler with your pancake recipe for 4 as the starting point. Enter the number it serves and the number you want and every amount is recalculated, with eggs rounded to whole eggs. It touches nothing in your home and stores nothing.",
+      "access": {},
+      "checks": [
+        { "when": "Serves 4, wanted 6", "then": "Flour shows 375 g, milk 675 ml and eggs 3" },
+        { "when": "Serves 4, wanted 2", "then": "Flour shows 125 g and eggs 1" },
+        { "when": "Set wanted to 0", "then": "Amounts show 0 without an error" },
+        { "when": "Any time", "then": "The app reads no entities and calls nothing", "forbid": "homeassistant.turn_on" }
+      ],
+      "preview": {
+        "state": { "serves": 4, "want": 6 },
+        "cards": [
+          {
+            "title": "Pancakes",
+            "widgets": [
+              {
+                "type": "compute",
+                "inputs": [{ "label": "Recipe serves", "bind": "serves", "step": 1 }, { "label": "I am cooking for", "bind": "want", "step": 1 }],
+                "outputs": [
+                  { "label": "Scale", "expr": "want / max(serves, 1)", "unit": "x", "digits": 2 },
+                  { "label": "Flour", "expr": "250 * want / max(serves, 1)", "unit": "g", "digits": 0 },
+                  { "label": "Milk", "expr": "450 * want / max(serves, 1)", "unit": "ml", "digits": 0 },
+                  { "label": "Eggs", "expr": "round(2 * want / max(serves, 1))", "digits": 0 },
+                  { "label": "Butter", "expr": "30 * want / max(serves, 1)", "unit": "g", "digits": 0 },
+                  { "label": "Sugar", "expr": "2 * want / max(serves, 1)", "unit": "tbsp", "digits": 1 }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Amounts",
+            "widgets": [
+              { "type": "bars", "items": [
+                { "label": "Flour (g)", "value": "=250 * want / max(serves, 1)", "max": 1000, "tone": "info" },
+                { "label": "Milk (ml)", "value": "=450 * want / max(serves, 1)", "max": 1000, "tone": "info" },
+                { "label": "Butter (g)", "value": "=30 * want / max(serves, 1)", "max": 1000, "tone": "info" }
+              ] }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "loan-calculator",
+      "name": "Loan payment calculator",
+      "icon": "chart",
+      "blurb": "Monthly payment, total cost and interest for a loan, with the balance over time.",
+      "chip": "Loan payment calculator",
+      "outcome": "build",
+      "prompt": "Loan calculator: amount, interest rate and years in, monthly payment and total interest out. Show me how the balance goes down.",
+      "reply": "Built a loan calculator. Enter the amount, the yearly rate and the term in years; it shows the monthly payment, the total paid and the interest, and a chart of the remaining balance each year. The last amount and term are kept in the app's own storage, per user. It touches nothing in your home.",
+      "access": {
+        "stores": [{ "what": "last loan", "scope": "user" }]
+      },
+      "checks": [
+        { "when": "Enter 20000 at 6.5% for 5 years", "then": "The payment is 391.32 a month and the interest 3,479.20" },
+        { "when": "Enter a rate of 0", "then": "The payment is the amount divided by the months" },
+        { "when": "Look at the balance chart", "then": "It starts at the amount and reaches 0 in the last year" },
+        { "when": "Reopen the app", "then": "The last amount and term are filled in" },
+        { "when": "Any time", "then": "The app reads no entities and calls nothing", "forbid": "homeassistant.turn_on" }
+      ],
+      "preview": {
+        "state": { "amount": 20000, "term": 5 },
+        "cards": [
+          {
+            "title": "Loan at 6.5% a year",
+            "widgets": [
+              {
+                "type": "compute",
+                "inputs": [{ "label": "Amount", "bind": "amount", "unit": "$", "step": 500 }],
+                "outputs": [
+                  { "label": "Monthly payment", "expr": "amount * (term == 3 ? 0.030647 : term == 5 ? 0.019566 : 0.014848)", "unit": "$", "digits": 2 },
+                  { "label": "Total paid", "expr": "amount * (term == 3 ? 0.030647 : term == 5 ? 0.019566 : 0.014848) * term * 12", "unit": "$", "digits": 2 },
+                  { "label": "Interest", "expr": "amount * (term == 3 ? 0.030647 : term == 5 ? 0.019566 : 0.014848) * term * 12 - amount", "unit": "$", "digits": 2 }
+                ]
+              },
+              {
+                "type": "choice",
+                "label": "Term",
+                "bind": "term",
+                "options": [{ "value": 3, "label": "3 years" }, { "value": 5, "label": "5 years" }, { "value": 7, "label": "7 years" }],
+                "action": { "toast": "Term set" }
+              },
+              { "type": "rings", "items": [{ "label": "Interest share", "value": "=(term == 3 ? 0.030647 : term == 5 ? 0.019566 : 0.014848) * term * 12 * 100 - 100", "max": 40, "unit": "%", "tone": "warn" }] }
+            ]
+          },
+          {
+            "title": "Balance, 20,000 over 5 years",
+            "widgets": [{ "type": "chart", "kind": "line", "labels": ["Start", "Year 1", "Year 2", "Year 3", "Year 4", "Year 5"], "values": [20000, 16500, 12754, 8773, 4543, 0], "unit": "$", "now": 0 }]
+          }
+        ]
+      }
+    },
+    {
+      "id": "paint-flooring",
+      "name": "Paint and flooring calculator",
+      "icon": "home",
+      "blurb": "Litres of paint and boxes of flooring for a room, from its measurements.",
+      "chip": "Paint and flooring calculator",
+      "outcome": "build",
+      "prompt": "I'm redoing the living room. Enter length, width, ceiling height, doors and windows and tell me how much paint and flooring to buy, with some spare.",
+      "reply": "Built a room calculator. Enter length, width and ceiling height in metres and the number of doors and windows, plus the coats. It shows the floor area on a small plan, the wall area, the litres of paint (10 square metres a litre) and the boxes of flooring with 10 percent extra for cuts (2.2 square metres a box). It touches nothing in your home and stores nothing.",
+      "access": {},
+      "checks": [
+        { "when": "Room 5 by 4 m, ceiling 2.4 m, 2 openings, 2 coats", "then": "Floor 20 m2, walls 39.6 m2 after openings, paint 7.9 litres" },
+        { "when": "Same room", "then": "Flooring needs 10 boxes with the 10 percent extra" },
+        { "when": "Set coats to 1", "then": "The paint litres halve" },
+        { "when": "Set a width of 0", "then": "Floor area is 0 and nothing shows as an error" },
+        { "when": "Any time", "then": "The app reads no entities and calls nothing", "forbid": "homeassistant.turn_on" }
+      ],
+      "preview": {
+        "state": { "len": 5, "wid": 4, "high": 2.4, "open": 2, "coats": 2 },
+        "cards": [
+          {
+            "widgets": [
+              {
+                "type": "compute",
+                "inputs": [
+                  { "label": "Length", "bind": "len", "unit": "m", "step": 0.1 },
+                  { "label": "Width", "bind": "wid", "unit": "m", "step": 0.1 },
+                  { "label": "Ceiling height", "bind": "high", "unit": "m", "step": 0.1 },
+                  { "label": "Doors and windows", "bind": "open", "step": 1 },
+                  { "label": "Coats", "bind": "coats", "step": 1 }
+                ],
+                "outputs": [
+                  { "label": "Floor area", "expr": "len * wid", "unit": "m2", "digits": 1 },
+                  { "label": "Wall area", "expr": "max(2 * (len + wid) * high - open * 1.8, 0)", "unit": "m2", "digits": 1 },
+                  { "label": "Paint", "expr": "max(2 * (len + wid) * high - open * 1.8, 0) * coats / 10", "unit": "litres", "digits": 1 },
+                  { "label": "Flooring with 10% extra", "expr": "len * wid * 1.1", "unit": "m2", "digits": 1 },
+                  { "label": "Boxes of flooring", "expr": "ceil(len * wid * 11 / 22)", "digits": 0 }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Plan",
+            "widgets": [
+              { "type": "floorplan", "rooms": [{ "name": "Room", "x": 1, "y": 1, "w": 8, "h": 6, "on": true, "value": "{=len * wid|fixed1} m2", "tone": "info" }] }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

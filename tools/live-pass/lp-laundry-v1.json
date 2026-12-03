@@ -1,0 +1,85 @@
+{
+  "plan": {
+    "say": "Here is the plan.",
+    "steps": [
+      {
+        "tool": "propose_plan",
+        "args": {
+          "request": "A laundry timer with a done automation",
+          "entities": [
+            {
+              "name": "Laundry cycle",
+              "entity_id": "timer.ab_lp_laundry_cycle",
+              "role": "own"
+            },
+            {
+              "name": "Laundry done",
+              "entity_id": "automation.ab_lp_laundry_done",
+              "role": "own"
+            }
+          ],
+          "manifest": {
+            "calls": [
+              "timer.start",
+              "timer.cancel"
+            ],
+            "owns": [
+              "timer.ab_lp_laundry_cycle",
+              "automation.ab_lp_laundry_done"
+            ]
+          },
+          "summary": "A 45 minute laundry timer the app owns, Start and Cancel buttons, and an automation that clears the timer when it finishes."
+        }
+      }
+    ]
+  },
+  "rounds": [
+    {
+      "say": "The app is written.",
+      "steps": [
+        {
+          "write": {
+            "path": "app.json",
+            "content": "{\n  \"schema\": 1,\n  \"id\": \"lp-laundry\",\n  \"name\": \"Laundry cycle\",\n  \"icon\": \"washer-icon\",\n  \"access\": {\n    \"reads\": [],\n    \"calls\": [\n      \"timer.start\",\n      \"timer.cancel\"\n    ],\n    \"owns\": [\n      \"timer.ab_lp_laundry_cycle\",\n      \"automation.ab_lp_laundry_done\"\n    ],\n    \"stores\": [],\n    \"internet\": [],\n    \"sensitive\": []\n  },\n  \"requires\": []\n}\n"
+          }
+        },
+        {
+          "write": {
+            "path": "index.html",
+            "content": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Laundry cycle</title>\n</head>\n<body>\n<main>\n  <h1>Laundry cycle</h1>\n  <div id=\"tiles\"></div>\n  <p><button id=\"start\" type=\"button\" class=\"ab-btn\">Start the cycle</button>\n  <button id=\"cancel\" type=\"button\" class=\"ab-btn\">Cancel the cycle</button></p>\n</main>\n<script type=\"module\">\n  await ha.ready;\n  ha.ui.render(document.getElementById('tiles'), {\n    cards: [{ title: 'Laundry', widgets: [{ type: 'tile', entity: 'timer.ab_lp_laundry_cycle' }] }],\n  });\n  document.getElementById('start').addEventListener('click', () => {\n    ha.call('timer', 'start', {}, { entity_id: 'timer.ab_lp_laundry_cycle' });\n  });\n  document.getElementById('cancel').addEventListener('click', () => {\n    ha.call('timer', 'cancel', {}, { entity_id: 'timer.ab_lp_laundry_cycle' });\n  });\n</script>\n</body>\n</html>\n"
+          }
+        },
+        {
+          "write": {
+            "path": "owned/timer.ab_lp_laundry_cycle.json",
+            "content": "{\n  \"entity_id\": \"timer.ab_lp_laundry_cycle\",\n  \"config\": {\n    \"name\": \"Laundry cycle\",\n    \"duration\": \"00:45:00\"\n  }\n}\n"
+          }
+        },
+        {
+          "write": {
+            "path": "owned/automation.ab_lp_laundry_done.json",
+            "content": "{\n  \"entity_id\": \"automation.ab_lp_laundry_done\",\n  \"config\": {\n    \"alias\": \"Laundry done\",\n    \"description\": \"\",\n    \"mode\": \"single\",\n    \"triggers\": [\n      {\n        \"trigger\": \"event\",\n        \"event_type\": \"timer.finished\",\n        \"event_data\": {\n          \"entity_id\": \"timer.ab_lp_laundry_cycle\"\n        }\n      }\n    ],\n    \"actions\": [\n      {\n        \"action\": \"timer.cancel\",\n        \"target\": {\n          \"entity_id\": \"timer.ab_lp_laundry_cycle\"\n        }\n      }\n    ]\n  }\n}\n"
+          }
+        },
+        {
+          "write": {
+            "path": "tests/acceptance.json",
+            "content": "{\n  \"schema\": 1,\n  \"fixtures\": {\n    \"states\": [\n      {\n        \"entity_id\": \"timer.ab_lp_laundry_cycle\",\n        \"state\": \"idle\",\n        \"attributes\": {\n          \"friendly_name\": \"Laundry cycle\",\n          \"duration\": \"0:45:00\",\n          \"editable\": true\n        }\n      }\n    ]\n  },\n  \"tests\": [\n    {\n      \"name\": \"starts the cycle\",\n      \"checks\": [],\n      \"viewports\": [\n        \"phone\",\n        \"desktop\"\n      ],\n      \"steps\": [\n        {\n          \"expect_text\": \"Laundry cycle\"\n        },\n        {\n          \"click\": {\n            \"role\": \"button\",\n            \"name\": \"Start the cycle\"\n          }\n        },\n        {\n          \"advance\": 500\n        }\n      ],\n      \"expect\": {\n        \"calls\": [\n          {\n            \"service\": \"timer.start\",\n            \"target\": [\n              \"timer.ab_lp_laundry_cycle\"\n            ]\n          }\n        ],\n        \"forbid\": [\n          \"timer.pause\"\n        ]\n      }\n    },\n    {\n      \"name\": \"cancels the cycle\",\n      \"checks\": [],\n      \"viewports\": [\n        \"phone\"\n      ],\n      \"steps\": [\n        {\n          \"click\": {\n            \"role\": \"button\",\n            \"name\": \"Cancel the cycle\"\n          }\n        },\n        {\n          \"advance\": 500\n        }\n      ],\n      \"expect\": {\n        \"calls\": [\n          {\n            \"service\": \"timer.cancel\",\n            \"target\": [\n              \"timer.ab_lp_laundry_cycle\"\n            ]\n          }\n        ]\n      }\n    }\n  ]\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "say": "The icon is fixed.",
+      "expect_message": "check bundle: fail",
+      "steps": [
+        {
+          "write": {
+            "path": "app.json",
+            "content": "{\n  \"schema\": 1,\n  \"id\": \"lp-laundry\",\n  \"name\": \"Laundry cycle\",\n  \"icon\": \"mdi:washing-machine\",\n  \"access\": {\n    \"reads\": [],\n    \"calls\": [\n      \"timer.start\",\n      \"timer.cancel\"\n    ],\n    \"owns\": [\n      \"timer.ab_lp_laundry_cycle\",\n      \"automation.ab_lp_laundry_done\"\n    ],\n    \"stores\": [],\n    \"internet\": [],\n    \"sensitive\": []\n  },\n  \"requires\": []\n}\n"
+          }
+        }
+      ]
+    }
+  ]
+}

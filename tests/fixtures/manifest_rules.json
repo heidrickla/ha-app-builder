@@ -1,0 +1,7988 @@
+{
+  "catalogue": {
+    "device_classes": {
+      "cover": [
+        "blind",
+        "door",
+        "garage",
+        "gate"
+      ],
+      "sensor": [
+        "battery",
+        "temperature"
+      ]
+    },
+    "ha_version": "2026.9.2",
+    "platforms": [
+      "alarm_control_panel",
+      "automation",
+      "camera",
+      "climate",
+      "cover",
+      "light",
+      "lock",
+      "media_player",
+      "remote",
+      "scene",
+      "script",
+      "sensor",
+      "switch",
+      "tts",
+      "update"
+    ],
+    "services": {
+      "alarm_control_panel.alarm_disarm": {
+        "fields": [
+          "code"
+        ],
+        "selectors": {
+          "code": "text"
+        },
+        "target": [
+          "alarm_control_panel"
+        ]
+      },
+      "automation.turn_on": {
+        "fields": [],
+        "target": [
+          "automation"
+        ]
+      },
+      "backup.create": {
+        "fields": []
+      },
+      "camera.snapshot": {
+        "fields": [
+          "filename"
+        ],
+        "selectors": {
+          "filename": "text"
+        },
+        "target": [
+          "camera"
+        ]
+      },
+      "camera.turn_on": {
+        "fields": [],
+        "target": [
+          "camera"
+        ]
+      },
+      "climate.set_temperature": {
+        "fields": [
+          "temperature"
+        ],
+        "selectors": {
+          "temperature": "number"
+        },
+        "target": [
+          "climate"
+        ]
+      },
+      "conversation.process": {
+        "fields": [
+          "language",
+          "text"
+        ],
+        "selectors": {
+          "language": "language",
+          "text": "text"
+        }
+      },
+      "cover.open_cover": {
+        "fields": [],
+        "target": [
+          "cover"
+        ]
+      },
+      "demo.aim": {
+        "fields": [
+          "count",
+          "device",
+          "level",
+          "room",
+          "scope",
+          "tag"
+        ],
+        "selectors": {
+          "count": "number",
+          "device": "device",
+          "level": "floor",
+          "room": "area",
+          "scope": "target",
+          "tag": "label"
+        },
+        "target": []
+      },
+      "hassio.host_reboot": {
+        "fields": []
+      },
+      "homeassistant.restart": {
+        "fields": []
+      },
+      "homeassistant.stop": {
+        "fields": []
+      },
+      "homeassistant.toggle": {
+        "fields": [],
+        "target": []
+      },
+      "homeassistant.turn_on": {
+        "fields": [],
+        "target": []
+      },
+      "homeassistant.update_entity": {
+        "fields": [
+          "entity_id"
+        ],
+        "selectors": {
+          "entity_id": "entity"
+        }
+      },
+      "light.turn_off": {
+        "fields": [
+          "transition"
+        ],
+        "selectors": {
+          "transition": "number"
+        },
+        "target": [
+          "light"
+        ]
+      },
+      "light.turn_on": {
+        "fields": [
+          "brightness_pct",
+          "color_name",
+          "transition",
+          "xy_color"
+        ],
+        "selectors": {
+          "brightness_pct": "number",
+          "color_name": "select",
+          "transition": "number",
+          "xy_color": "object"
+        },
+        "target": [
+          "light"
+        ]
+      },
+      "lock.lock": {
+        "fields": [
+          "code"
+        ],
+        "selectors": {
+          "code": "text"
+        },
+        "target": [
+          "lock"
+        ]
+      },
+      "lookup.find": {
+        "fields": [
+          "query"
+        ],
+        "response": {
+          "optional": false
+        },
+        "selectors": {
+          "query": "text"
+        },
+        "target": [
+          "lookup"
+        ]
+      },
+      "media_player.browse_media": {
+        "fields": [
+          "media_content_id",
+          "media_content_type"
+        ],
+        "response": {
+          "optional": false
+        },
+        "selectors": {
+          "media_content_id": "text",
+          "media_content_type": "text"
+        },
+        "target": [
+          "media_player"
+        ]
+      },
+      "media_player.play_media": {
+        "fields": [
+          "media"
+        ],
+        "selectors": {
+          "media": "media"
+        },
+        "target": [
+          "media_player"
+        ]
+      },
+      "persistent_notification.create": {
+        "fields": [
+          "message",
+          "title"
+        ],
+        "selectors": {
+          "message": "text",
+          "title": "text"
+        }
+      },
+      "remote.learn_command": {
+        "fields": [
+          "command"
+        ],
+        "selectors": {
+          "command": "object"
+        },
+        "target": [
+          "remote"
+        ]
+      },
+      "remote.send_command": {
+        "fields": [
+          "command",
+          "device",
+          "num_repeats"
+        ],
+        "selectors": {
+          "command": "object",
+          "device": "text",
+          "num_repeats": "number"
+        },
+        "target": [
+          "remote"
+        ]
+      },
+      "scene.apply": {
+        "fields": [
+          "entities",
+          "transition"
+        ],
+        "selectors": {
+          "entities": "object",
+          "transition": "number"
+        }
+      },
+      "scene.turn_on": {
+        "fields": [
+          "transition"
+        ],
+        "selectors": {
+          "transition": "number"
+        },
+        "target": [
+          "scene"
+        ]
+      },
+      "script.turn_on": {
+        "fields": [
+          "variables"
+        ],
+        "selectors": {
+          "variables": "object"
+        },
+        "target": [
+          "script"
+        ]
+      },
+      "switch.toggle": {
+        "fields": [],
+        "target": [
+          "switch"
+        ]
+      },
+      "tts.speak": {
+        "fields": [
+          "media_player_entity_id",
+          "message",
+          "options"
+        ],
+        "selectors": {
+          "media_player_entity_id": "entity",
+          "message": "text",
+          "options": "object"
+        },
+        "target": [
+          "tts"
+        ]
+      },
+      "update.install": {
+        "fields": [
+          "backup"
+        ],
+        "selectors": {
+          "backup": "boolean"
+        },
+        "target": [
+          "update"
+        ]
+      },
+      "weather.get_forecasts": {
+        "fields": [
+          "type"
+        ],
+        "response": {
+          "optional": false
+        },
+        "selectors": {
+          "type": "select"
+        },
+        "target": [
+          "weather"
+        ]
+      },
+      "zwave_js.set_lock_usercode": {
+        "fields": [
+          "code_slot",
+          "usercode"
+        ],
+        "selectors": {
+          "code_slot": "number",
+          "usercode": "text"
+        },
+        "target": [
+          "lock"
+        ]
+      }
+    }
+  },
+  "constants": {
+    "BOUNDED_RESPONSE_SERVICES": {
+      "calendar.get_events": "answers the events of the calendars the target names",
+      "schedule.get_schedule": "answers the schedule of the helpers the target names",
+      "todo.get_items": "answers the items of the lists the target names",
+      "weather.get_forecasts": "answers the forecasts of the weather entities the target names"
+    },
+    "CORE_SERVICE_DOMAINS": [
+      "automation",
+      "backup",
+      "group",
+      "hassio",
+      "homeassistant",
+      "logbook",
+      "notify",
+      "persistent_notification",
+      "recorder",
+      "scene",
+      "script",
+      "system_log",
+      "tts",
+      "zone"
+    ],
+    "DATA_REACH_SERVICES": {
+      "assist_satellite.announce": "plays any media on the satellite, a camera of this home among them",
+      "camera.record": "writes a recording to any file Home Assistant may write to, replacing what is there, and renders the file name as a template, which can read any state",
+      "camera.snapshot": "writes a picture to any file Home Assistant may write to, replacing what is there, and renders the file name as a template, which can read any state",
+      "image.snapshot": "writes the image to any file Home Assistant may write to, replacing what is there",
+      "media_player.browse_media": "lists and shows any media source the player can reach, the cameras of this home among them",
+      "media_player.play_media": "plays any media on the player, a camera of this home or a file Home Assistant serves among them",
+      "media_player.search_media": "finds and shows any media source the player can reach, the cameras of this home among them"
+    },
+    "GENERIC_TARGET_SERVICES": [
+      "homeassistant.toggle",
+      "homeassistant.turn_off",
+      "homeassistant.turn_on"
+    ],
+    "HELPER_DOMAINS": [
+      "counter",
+      "input_boolean",
+      "input_button",
+      "input_datetime",
+      "input_number",
+      "input_select",
+      "input_text",
+      "schedule",
+      "timer"
+    ],
+    "MAX_EXPANDED": 2048,
+    "MOBILE_APP": "notify.mobile_app_",
+    "NO_TARGET_ALLOWED": [
+      "homeassistant.update_entity"
+    ],
+    "OTHER_ENTITY_DOMAINS": [
+      "automation",
+      "group",
+      "person",
+      "scene",
+      "script",
+      "sun",
+      "zone"
+    ],
+    "OWNABLE": [
+      "automation",
+      "script"
+    ],
+    "OWNED_TRIGGER_PLATFORMS": {
+      "calendar": "calendar",
+      "conversation": "grant",
+      "device": "device",
+      "event": "event",
+      "geo_location": "geo_location",
+      "homeassistant": "none",
+      "mqtt": "none",
+      "numeric_state": "numeric",
+      "persistent_notification": "none",
+      "state": "entities",
+      "sun": "none",
+      "tag": "none",
+      "template": "template",
+      "time": "time",
+      "time_pattern": "none",
+      "zone": "zone"
+    },
+    "PROXY_DOMAINS": [
+      "script",
+      "automation",
+      "scene"
+    ],
+    "RESOLVING_SELECTORS": {
+      "area": "area_id",
+      "device": "device_id",
+      "entity": "entity_id",
+      "floor": "floor_id",
+      "label": "label_id",
+      "target": null
+    },
+    "RISKY_COVER_CLASSES": [
+      "garage",
+      "gate",
+      "door"
+    ],
+    "SENSITIVE_DOMAINS": [
+      "lock",
+      "alarm_control_panel"
+    ],
+    "SENSITIVE_READS": [
+      "camera"
+    ],
+    "SENSITIVE_SERVICES": [
+      "update.install",
+      "homeassistant.restart",
+      "homeassistant.stop",
+      "remote.send_command",
+      "remote.learn_command",
+      "remote.delete_command"
+    ],
+    "SENSITIVE_SERVICE_DOMAINS": [
+      "hassio",
+      "backup"
+    ],
+    "TARGET_KEYS": [
+      "entity_id",
+      "device_id",
+      "area_id",
+      "floor_id",
+      "label_id"
+    ]
+  },
+  "functions": {
+    "Catalogue.is_core_domain": [
+      {
+        "input": "light",
+        "output": true
+      },
+      {
+        "input": "counter",
+        "output": true
+      },
+      {
+        "input": "zone",
+        "output": true
+      },
+      {
+        "input": "hassio",
+        "output": true
+      },
+      {
+        "input": "notify",
+        "output": true
+      },
+      {
+        "input": "zwave_js",
+        "output": false
+      }
+    ],
+    "Catalogue.is_entity_domain": [
+      {
+        "input": "light",
+        "output": true
+      },
+      {
+        "input": "timer",
+        "output": true
+      },
+      {
+        "input": "person",
+        "output": true
+      },
+      {
+        "input": "hassio",
+        "output": false
+      },
+      {
+        "input": "toaster",
+        "output": false
+      }
+    ],
+    "Service.description": [
+      {
+        "input": "light.turn_on",
+        "output": {
+          "fields": {
+            "brightness_pct": {
+              "selector": {
+                "number": {}
+              }
+            },
+            "color_name": {
+              "selector": {
+                "select": {}
+              }
+            },
+            "transition": {
+              "selector": {
+                "number": {}
+              }
+            },
+            "xy_color": {
+              "selector": {
+                "object": {}
+              }
+            }
+          },
+          "target": {
+            "entity": [
+              {
+                "domain": [
+                  "light"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": "homeassistant.turn_on",
+        "output": {
+          "fields": {},
+          "target": {}
+        }
+      },
+      {
+        "input": "backup.create",
+        "output": {
+          "fields": {}
+        }
+      },
+      {
+        "input": "scene.apply",
+        "output": {
+          "fields": {
+            "entities": {
+              "selector": {
+                "object": {}
+              }
+            },
+            "transition": {
+              "selector": {
+                "number": {}
+              }
+            }
+          }
+        }
+      },
+      {
+        "input": "weather.get_forecasts",
+        "output": {
+          "fields": {
+            "type": {
+              "selector": {
+                "select": {}
+              }
+            }
+          },
+          "response": {
+            "optional": false
+          },
+          "target": {
+            "entity": [
+              {
+                "domain": [
+                  "weather"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": "nope.nothing",
+        "output": null
+      }
+    ],
+    "access_errors": [
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "switch.toggle"
+            ],
+            "reads": [
+              "switch.*"
+            ],
+            "sensitive": [
+              "switch.door"
+            ]
+          },
+          "requires": [],
+          "siblings": {
+            "lock.door": [
+              "switch.door"
+            ],
+            "switch.door": [
+              "lock.door"
+            ],
+            "switch.lamp": [
+              "sensor.x"
+            ]
+          }
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "switch.toggle"
+            ],
+            "reads": [
+              "switch.*"
+            ]
+          },
+          "requires": [],
+          "siblings": {
+            "lock.door": [
+              "switch.door"
+            ],
+            "switch.door": [
+              "lock.door"
+            ],
+            "switch.lamp": [
+              "sensor.x"
+            ]
+          }
+        },
+        "output": [
+          "`switch.*` is sensitive: list it in access.sensitive"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "switch.toggle"
+            ],
+            "reads": [
+              "switch.*"
+            ],
+            "sensitive": [
+              "switch.lamp"
+            ]
+          },
+          "requires": [],
+          "siblings": {
+            "lock.door": [
+              "switch.door"
+            ],
+            "switch.door": [
+              "lock.door"
+            ],
+            "switch.lamp": [
+              "sensor.x"
+            ]
+          }
+        },
+        "output": [
+          "`switch.*` is sensitive: list it in access.sensitive",
+          "`switch.lamp` is in access.sensitive but nothing here makes it sensitive"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "switch.toggle"
+            ],
+            "reads": [
+              "switch.*"
+            ],
+            "sensitive": [
+              "switch.*"
+            ]
+          },
+          "requires": [],
+          "siblings": {
+            "lock.door": [
+              "switch.door"
+            ],
+            "switch.door": [
+              "lock.door"
+            ],
+            "switch.lamp": [
+              "sensor.x"
+            ]
+          }
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "light.turn_off"
+            ],
+            "reads": [
+              "light.*"
+            ]
+          },
+          "requires": []
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "light.turn_off"
+            ],
+            "reads": [
+              "light.*"
+            ],
+            "sensitive": [
+              "exact:light.turn_off:00000000000000000000000000000000"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "`exact:light.turn_off:00000000000000000000000000000000` is in access.sensitive but nothing here makes it sensitive"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "remote.learn_command"
+            ],
+            "reads": [
+              "remote.*"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "`remote.learn_command` is sensitive: list it in access.sensitive"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "remote.learn_command"
+            ],
+            "reads": [
+              "remote.*"
+            ],
+            "sensitive": [
+              "remote.learn_command"
+            ]
+          },
+          "requires": []
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "Light.x"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "read `Light.x` is not `*`, `domain.*`, `domain.*[class]` or an entity id"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "light.turn_off"
+            ],
+            "reads": [
+              "*"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "`*` is sensitive: list it in access.sensitive"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "light.turn_off"
+            ],
+            "reads": [
+              "*"
+            ],
+            "sensitive": [
+              "*"
+            ]
+          },
+          "requires": []
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "homeassistant.update_entity"
+            ],
+            "reads": [
+              "*"
+            ],
+            "sensitive": [
+              "*"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "`*` is in access.sensitive but nothing here makes it sensitive"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "homeassistant.update_entity"
+            ],
+            "reads": [
+              "*"
+            ],
+            "sensitive": [
+              "*"
+            ]
+          },
+          "needed_elsewhere": [
+            "*"
+          ],
+          "requires": []
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "light.turn_off"
+            ],
+            "reads": [
+              "light.*"
+            ],
+            "sensitive": [
+              "trigger:conversation"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "`trigger:conversation` is in access.sensitive but nothing here makes it sensitive"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "light.turn_off"
+            ],
+            "reads": [
+              "light.*"
+            ],
+            "sensitive": [
+              "trigger:conversation"
+            ]
+          },
+          "needed_elsewhere": [
+            "trigger:conversation",
+            "event:x"
+          ],
+          "requires": []
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "light.turn_off"
+            ],
+            "reads": [
+              "light.*"
+            ],
+            "sensitive": [
+              "trigger:conversation",
+              "light.kitchen"
+            ]
+          },
+          "needed_elsewhere": [
+            "trigger:conversation"
+          ],
+          "requires": []
+        },
+        "output": [
+          "`light.kitchen` is in access.sensitive but nothing here makes it sensitive"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "homeassistant.update_entity"
+            ],
+            "reads": [
+              "*"
+            ]
+          },
+          "requires": []
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "persistent_notification.create"
+            ],
+            "reads": [
+              "*"
+            ],
+            "sensitive": [
+              "persistent_notification.create"
+            ]
+          },
+          "requires": []
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "toaster.*"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "read `toaster.*`: `toaster` is not an entity domain"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "sensor.*[loud]"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "read `sensor.*[loud]`: `loud` is not a sensor device class"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "light.*[x]"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "read `light.*[x]`: `x` is not a light device class"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "sensor.*[battery]",
+              "input_number.level",
+              "person.alex"
+            ]
+          },
+          "requires": []
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "toaster.main"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "read `toaster.main`: `toaster` is not an entity domain"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "owns": [
+              "light.porch"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "owns `light.porch`: an app owns automations, scripts and helpers only"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "owns": [
+              "timer.*"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "owns `timer.*`: an app owns automations, scripts and helpers only"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "owns": [
+              "automation.ab_x_a",
+              "script.ab_x_b",
+              "timer.ab_x_t"
+            ]
+          },
+          "requires": []
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "owns": [
+              "timer.ab_x_t"
+            ],
+            "reads": [
+              "timer.ab_x_t"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "`timer.ab_x_t` is owned, so it is not also listed as a read"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "notify.mobile_app_pixel"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "`notify.mobile_app_pixel` is sensitive: list it in access.sensitive"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "notify.mobile_app_pixel"
+            ],
+            "sensitive": [
+              "notify.mobile_app_pixel"
+            ]
+          },
+          "requires": []
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "notify.mobile_app_Pixel 7"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "call `notify.mobile_app_Pixel 7` is not a mobile app notify service",
+          "`notify.mobile_app_Pixel 7` is sensitive: list it in access.sensitive"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "lock.unlock"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "`lock.unlock` is not a service in Home Assistant 2026.9.2"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "zwave_js.set_lock_usercode"
+            ],
+            "reads": [
+              "lock.front"
+            ],
+            "sensitive": [
+              "lock.front",
+              "zwave_js.set_lock_usercode"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "`zwave_js.set_lock_usercode` comes from the `zwave_js` integration: add it to `requires`"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "zwave_js.set_lock_usercode"
+            ],
+            "reads": [
+              "lock.front"
+            ],
+            "sensitive": [
+              "lock.front",
+              "zwave_js.set_lock_usercode"
+            ]
+          },
+          "requires": [
+            "zwave_js"
+          ]
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "zwave_js.set_lock_usercode"
+            ],
+            "reads": [
+              "lock.front"
+            ],
+            "sensitive": [
+              "lock.front"
+            ]
+          },
+          "requires": [
+            "zwave_js"
+          ]
+        },
+        "output": [
+          "`zwave_js.set_lock_usercode` is sensitive: list it in access.sensitive"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "light.turn_on"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "`light.turn_on` acts on light entities, and the app reads or owns none"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "light.turn_on"
+            ],
+            "reads": [
+              "switch.fan"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "`light.turn_on` acts on light entities, and the app reads or owns none"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "homeassistant.turn_on"
+            ],
+            "reads": [
+              "bad"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "read `bad` is not `*`, `domain.*`, `domain.*[class]` or an entity id",
+          "`homeassistant.turn_on` acts on any entities, and the app reads or owns none"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "homeassistant.turn_on"
+            ],
+            "reads": [
+              "light.*"
+            ]
+          },
+          "requires": []
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "light.turn_on"
+            ],
+            "owns": [
+              "script.ab_x_run"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "`light.turn_on` acts on light entities, and the app reads or owns none"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "light.turn_on",
+              "light.turn_on"
+            ],
+            "reads": [
+              "light.a",
+              "light.a"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "`light.a` is listed twice",
+          "`light.turn_on` is listed twice"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "camera.a"
+            ],
+            "sensitive": [
+              "camera.a",
+              "camera.a"
+            ]
+          },
+          "requires": []
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "stores": [
+              {
+                "scope": "user",
+                "what": "  "
+              }
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "a store's `what` is 1 to 40 characters"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "stores": [
+              {
+                "scope": "shared",
+                "what": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+              }
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "a store's `what` is 1 to 40 characters"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "stores": [
+              {
+                "scope": "user",
+                "what": "history"
+              }
+            ]
+          },
+          "requires": []
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "internet": [
+              "api.example.com"
+            ],
+            "sensitive": []
+          },
+          "requires": []
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "internet": [
+              "1.2.3.4"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "internet `1.2.3.4` is not a bare host name"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "internet": [
+              "https://api.example.com"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "internet `https://api.example.com` is not a bare host name"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "camera.porch"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "`camera.porch` is sensitive: list it in access.sensitive"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "light.*"
+            ],
+            "sensitive": [
+              "light.*"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "`light.*` is in access.sensitive but nothing here makes it sensitive"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "camera.porch"
+            ],
+            "sensitive": [
+              "camera.porch"
+            ]
+          },
+          "requires": []
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "cover.open_cover"
+            ],
+            "reads": [
+              "cover.main_door"
+            ],
+            "sensitive": [
+              "cover.main_door"
+            ]
+          },
+          "classes": {
+            "cover.main_door": "door"
+          },
+          "requires": []
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "cover.open_cover"
+            ],
+            "reads": [
+              "cover.main_door"
+            ],
+            "sensitive": []
+          },
+          "classes": {
+            "cover.main_door": "door"
+          },
+          "requires": []
+        },
+        "output": [
+          "`cover.main_door` is sensitive: list it in access.sensitive"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "cover.open_cover"
+            ],
+            "reads": [
+              "cover.garage_door"
+            ],
+            "sensitive": [
+              "cover.garage_door"
+            ]
+          },
+          "classes": {
+            "cover.garage_door": "blind"
+          },
+          "requires": []
+        },
+        "output": [
+          "`cover.garage_door` is in access.sensitive but nothing here makes it sensitive"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "cover.open_cover"
+            ],
+            "reads": [
+              "cover.garage_door"
+            ],
+            "sensitive": [
+              "cover.garage_door"
+            ]
+          },
+          "classes": {},
+          "requires": []
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "scene.turn_on"
+            ],
+            "reads": [
+              "scene.*"
+            ],
+            "sensitive": [
+              "scene.a",
+              "scene.b"
+            ]
+          },
+          "requires": []
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "scene.turn_on"
+            ],
+            "reads": [
+              "scene.*"
+            ],
+            "sensitive": []
+          },
+          "requires": []
+        },
+        "output": [
+          "`scene.*` is sensitive: list it in access.sensitive"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "scene.turn_on"
+            ],
+            "reads": [
+              "scene.*"
+            ],
+            "sensitive": [
+              "scene.*"
+            ]
+          },
+          "requires": []
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "scene.turn_on"
+            ],
+            "reads": [
+              "scene.a"
+            ],
+            "sensitive": [
+              "scene.b"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "`scene.a` is sensitive: list it in access.sensitive",
+          "`scene.b` is in access.sensitive but nothing here makes it sensitive"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "light.turn_off"
+            ],
+            "reads": [
+              "light.*"
+            ],
+            "sensitive": [
+              "light.kitchen"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "`light.kitchen` is in access.sensitive but nothing here makes it sensitive"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "cover.open_cover"
+            ],
+            "reads": [
+              "cover.*"
+            ],
+            "sensitive": [
+              "cover.garage_door"
+            ]
+          },
+          "requires": []
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "cover.open_cover"
+            ],
+            "reads": [
+              "cover.*"
+            ],
+            "sensitive": [
+              "cover.kitchen_blind"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "`cover.*` is sensitive: list it in access.sensitive",
+          "`cover.kitchen_blind` is in access.sensitive but nothing here makes it sensitive"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "cover.open_cover"
+            ],
+            "reads": [
+              "cover.*[garage]"
+            ],
+            "sensitive": [
+              "cover.side"
+            ]
+          },
+          "classes": {
+            "cover.side": "garage"
+          },
+          "requires": []
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "cover.open_cover"
+            ],
+            "reads": [
+              "cover.*[garage]"
+            ],
+            "sensitive": [
+              "cover.side"
+            ]
+          },
+          "classes": {
+            "cover.side": "blind"
+          },
+          "requires": []
+        },
+        "output": [
+          "`cover.*[garage]` is sensitive: list it in access.sensitive",
+          "`cover.side` is in access.sensitive but nothing here makes it sensitive"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "persistent_notification.create"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "`persistent_notification.create` is sensitive: list it in access.sensitive"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "scene.apply"
+            ],
+            "reads": [
+              "light.*"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "`scene.apply` is sensitive: list it in access.sensitive"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "scene.apply"
+            ],
+            "reads": [
+              "light.*"
+            ],
+            "sensitive": [
+              "scene.apply"
+            ]
+          },
+          "requires": []
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "light.turn_on"
+            ],
+            "reads": [
+              "light.*"
+            ],
+            "sensitive": [
+              "light.turn_on"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "`light.turn_on` is in access.sensitive but nothing here makes it sensitive"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "light.turn_off"
+            ],
+            "reads": [
+              "light.*"
+            ],
+            "sensitive": [
+              "light.turn_off"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "`light.turn_off` is in access.sensitive but nothing here makes it sensitive"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "light.*"
+            ],
+            "sensitive": [
+              "light.turn_on"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "`light.turn_on` is in access.sensitive but nothing here makes it sensitive"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "script.turn_on"
+            ],
+            "reads": [
+              "script.*"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "`script.*` is sensitive: list it in access.sensitive"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "script.turn_on"
+            ],
+            "reads": [
+              "script.*"
+            ],
+            "sensitive": [
+              "script.*"
+            ]
+          },
+          "requires": []
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "script.turn_on"
+            ],
+            "reads": [
+              "script.*"
+            ],
+            "sensitive": [
+              "script.*",
+              "script.turn_on"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "`script.turn_on` is in access.sensitive but nothing here makes it sensitive"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "script.turn_on"
+            ],
+            "owns": [
+              "script.ab_x_run"
+            ]
+          },
+          "requires": []
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "homeassistant.toggle"
+            ],
+            "reads": [
+              "lock.front"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "`lock.front` is sensitive: list it in access.sensitive"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "cover.open_cover"
+            ],
+            "reads": [
+              "cover.all_doors"
+            ]
+          },
+          "members": {
+            "cover.all_doors": [
+              "cover.garage_door"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "`cover.all_doors` is sensitive: list it in access.sensitive"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "cover.open_cover"
+            ],
+            "reads": [
+              "cover.all_doors"
+            ],
+            "sensitive": [
+              "cover.all_doors"
+            ]
+          },
+          "members": {
+            "cover.all_doors": [
+              "cover.garage_door"
+            ]
+          },
+          "requires": []
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "cover.open_cover"
+            ],
+            "reads": [
+              "cover.all_doors"
+            ],
+            "sensitive": [
+              "cover.all_doors"
+            ]
+          },
+          "requires": []
+        },
+        "output": [
+          "`cover.all_doors` is in access.sensitive but nothing here makes it sensitive"
+        ]
+      }
+    ],
+    "acts_indirectly": [
+      {
+        "input": {
+          "entity": "light.kitchen",
+          "service": "light.turn_on"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "entity": "camera.porch",
+          "service": "light.turn_on"
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "entity": "lock.front_door",
+          "service": "lock.lock"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "entity": "light.kitchen",
+          "service": "lock.lock"
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "entity": "light.kitchen",
+          "service": "homeassistant.turn_on"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "entity": "camera.porch",
+          "service": "homeassistant.turn_on"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "entity": "lock.front_door",
+          "service": "homeassistant.turn_on"
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "entity": "homeassistant.x",
+          "service": "homeassistant.turn_on"
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "entity": "switch.lamp",
+          "service": "homeassistant.toggle"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "entity": "light.kitchen",
+          "service": "homeassistant.toggle"
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "entity": "light.kitchen",
+          "service": "zwave_js.set_lock_usercode"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "entity": "camera.porch",
+          "service": "demo.aim"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "entity": "lock.front_door",
+          "service": "scene.apply"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "description": null,
+          "entity": "camera.porch",
+          "service": "light.turn_on"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "description": {
+            "fields": {},
+            "target": {
+              "entity": {
+                "domain": "demo"
+              }
+            }
+          },
+          "entity": "light.a",
+          "service": "demo.x"
+        },
+        "output": false
+      }
+    ],
+    "call_plan": [
+      {
+        "input": {
+          "data": {
+            "entity_id": "media_player.den",
+            "media": {
+              "media_content_id": "media-source://camera/camera.porch",
+              "media_content_type": "image/jpeg"
+            }
+          },
+          "service": "media_player.play_media"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [
+              "`media_player.play_media` plays any media on the player, a camera of this home or a file Home Assistant serves among them, so it needs a grant whatever it carries"
+            ],
+            "targets": [
+              {
+                "entity_id": [
+                  "media_player.den"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "entity_id": "media_player.den",
+            "media": "media-source://camera"
+          },
+          "service": "media_player.play_media"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [
+              "`media_player.play_media` plays any media on the player, a camera of this home or a file Home Assistant serves among them, so it needs a grant whatever it carries"
+            ],
+            "targets": [
+              {
+                "entity_id": [
+                  "media_player.den"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "entity_id": "media_player.den",
+            "media": "/api/camera_proxy/camera.porch"
+          },
+          "service": "media_player.play_media"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [
+              "`media_player.play_media` plays any media on the player, a camera of this home or a file Home Assistant serves among them, so it needs a grant whatever it carries"
+            ],
+            "targets": [
+              {
+                "entity_id": [
+                  "media_player.den"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "entity_id": "tts.cloud",
+            "message": "media-source://camera/camera.porch"
+          },
+          "service": "tts.speak"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": [
+              {
+                "entity_id": [
+                  "tts.cloud"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "entity_id": "light.a",
+            "payload": {
+              "image": [
+                "x",
+                "media-source://camera/camera.porch"
+              ]
+            }
+          },
+          "description": {
+            "fields": {
+              "payload": {
+                "selector": {
+                  "object": {}
+                }
+              }
+            },
+            "target": {}
+          },
+          "service": "demo.show"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [
+              "`demo.show` is the `demo` integration's own service, which does what the integration decides with what it is given, so what it reaches cannot be checked"
+            ],
+            "targets": [
+              {
+                "entity_id": [
+                  "light.a"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "entity_id": "light.a",
+            "payload": {
+              "anything": {
+                "nested": [
+                  1,
+                  true,
+                  null
+                ]
+              }
+            }
+          },
+          "description": {
+            "fields": {
+              "payload": {
+                "selector": {
+                  "object": {}
+                }
+              }
+            },
+            "target": {}
+          },
+          "service": "demo.show"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [
+              "`demo.show` is the `demo` integration's own service, which does what the integration decides with what it is given, so what it reaches cannot be checked"
+            ],
+            "targets": [
+              {
+                "entity_id": [
+                  "light.a"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "entity_id": "camera.porch",
+            "filename": "/config/www/{{ now() }}.jpg"
+          },
+          "service": "camera.snapshot"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [
+              "`camera.snapshot` writes a picture to any file Home Assistant may write to, replacing what is there, and renders the file name as a template, which can read any state, so it needs a grant whatever it carries"
+            ],
+            "targets": [
+              {
+                "entity_id": [
+                  "camera.porch"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "brightness_pct": 50,
+            "entity_id": "light.kitchen"
+          },
+          "service": "light.turn_on"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": [
+              {
+                "entity_id": [
+                  "light.kitchen"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "color_name": "red",
+            "entity_id": [
+              "light.a",
+              "light.b"
+            ],
+            "transition": 2
+          },
+          "service": "light.turn_on"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": [
+              {
+                "entity_id": [
+                  "light.a",
+                  "light.b"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {},
+          "service": "light.turn_on"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": []
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "area_id": "kitchen",
+            "entity_id": []
+          },
+          "service": "light.turn_on"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": [
+              {
+                "area_id": [
+                  "kitchen"
+                ],
+                "entity_id": []
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "entity_id": "light.a, Light.B"
+          },
+          "service": "light.turn_on"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": [
+              {
+                "entity_id": [
+                  "light.a",
+                  "light.b"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "entity_id": "light.kitchen,cover.garage_door"
+          },
+          "service": "light.turn_on"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": [
+              {
+                "entity_id": [
+                  "light.kitchen",
+                  "cover.garage_door"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "entity_id": "all"
+          },
+          "service": "light.turn_on"
+        },
+        "output": {
+          "error": "`entity_id: all` names every entity, which the app cannot be checked against: list the entities"
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "entity_id": "none"
+          },
+          "service": "light.turn_on"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": [
+              {
+                "entity_id": []
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "entity_id": "{{ x }}"
+          },
+          "service": "light.turn_on"
+        },
+        "output": {
+          "error": "`entity_id` holds a template, which a call does not render"
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "entity_id": [
+              [
+                "light.a"
+              ]
+            ]
+          },
+          "service": "light.turn_on"
+        },
+        "output": {
+          "error": "`entity_id` is not a text or a list of texts"
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "device_id": "Dev 1"
+          },
+          "service": "light.turn_on"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": [
+              {
+                "device_id": [
+                  "Dev 1"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "entity_id": "light.a",
+            "xy_color": [
+              0.1,
+              0.2
+            ]
+          },
+          "service": "light.turn_on"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": [
+              {
+                "entity_id": [
+                  "light.a"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "bogus": {
+              "any": "thing"
+            },
+            "entity_id": "light.a"
+          },
+          "service": "light.turn_on"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": [
+              {
+                "entity_id": [
+                  "light.a"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "entities": {
+              "light.a": {
+                "state": "on"
+              },
+              "lock.front_door": "unlocked"
+            }
+          },
+          "service": "scene.apply"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": false,
+            "sensitive": [
+              "`scene.apply` takes no target, so what it reaches cannot be checked"
+            ],
+            "targets": []
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "command": [
+              "a",
+              "b"
+            ],
+            "entity_id": "remote.tv"
+          },
+          "service": "remote.learn_command"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [
+              "`remote.learn_command` needs a grant whatever it carries"
+            ],
+            "targets": [
+              {
+                "entity_id": [
+                  "remote.tv"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "text": "unlock the front door"
+          },
+          "service": "conversation.process"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": false,
+            "sensitive": [
+              "`conversation.process` takes no target, so what it reaches cannot be checked"
+            ],
+            "targets": []
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {},
+          "service": "homeassistant.restart"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": false,
+            "sensitive": [
+              "`homeassistant.restart` needs a grant whatever it carries",
+              "`homeassistant.restart` takes no target, so what it reaches cannot be checked"
+            ],
+            "targets": []
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "entity_id": "light.a"
+          },
+          "service": "homeassistant.update_entity"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": [
+              {
+                "entity_id": [
+                  "light.a"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {},
+          "service": "homeassistant.update_entity"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": false,
+            "sensitive": [],
+            "targets": []
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "code_slot": 1,
+            "entity_id": "lock.front",
+            "usercode": "1234"
+          },
+          "service": "zwave_js.set_lock_usercode"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [
+              "`zwave_js.set_lock_usercode` is the `zwave_js` integration's own service, which does what the integration decides with what it is given, so what it reaches cannot be checked"
+            ],
+            "targets": [
+              {
+                "entity_id": [
+                  "lock.front"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "count": 3,
+            "device": "0123456789abcdef0123456789abcdef",
+            "level": "ground",
+            "room": "kitchen",
+            "scope": {
+              "area_id": "hall",
+              "entity_id": "light.a"
+            },
+            "tag": "cosy"
+          },
+          "service": "demo.aim"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [
+              "`demo.aim` is the `demo` integration's own service, which does what the integration decides with what it is given, so what it reaches cannot be checked"
+            ],
+            "targets": [
+              {
+                "device_id": [
+                  "0123456789abcdef0123456789abcdef"
+                ]
+              },
+              {
+                "floor_id": [
+                  "ground"
+                ]
+              },
+              {
+                "area_id": [
+                  "kitchen"
+                ]
+              },
+              {
+                "area_id": [
+                  "hall"
+                ],
+                "entity_id": [
+                  "light.a"
+                ]
+              },
+              {
+                "label_id": [
+                  "cosy"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "entity_id": "light.b",
+            "room": [
+              "a",
+              "b"
+            ]
+          },
+          "service": "demo.aim"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [
+              "`demo.aim` is the `demo` integration's own service, which does what the integration decides with what it is given, so what it reaches cannot be checked"
+            ],
+            "targets": [
+              {
+                "entity_id": [
+                  "light.b"
+                ]
+              },
+              {
+                "area_id": [
+                  "a",
+                  "b"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "scope": {
+              "entity_id": "light.a",
+              "gizmo": "x"
+            }
+          },
+          "service": "demo.aim"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [
+              "`demo.aim` is the `demo` integration's own service, which does what the integration decides with what it is given, so what it reaches cannot be checked"
+            ],
+            "targets": [
+              {
+                "entity_id": [
+                  "light.a"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "scope": {
+              "entity_id": "all"
+            }
+          },
+          "service": "demo.aim"
+        },
+        "output": {
+          "error": "`entity_id: all` names every entity, which the app cannot be checked against: list the entities"
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "scope": "light.a"
+          },
+          "service": "demo.aim"
+        },
+        "output": {
+          "error": "`scope` is not a target"
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "device": 7
+          },
+          "service": "demo.aim"
+        },
+        "output": {
+          "error": "`device_id` is not a text or a list of texts"
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "room": "Hall"
+          },
+          "service": "demo.aim"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [
+              "`demo.aim` is the `demo` integration's own service, which does what the integration decides with what it is given, so what it reaches cannot be checked"
+            ],
+            "targets": [
+              {
+                "area_id": [
+                  "Hall"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "entity_id": "tts.cloud",
+            "media_player_entity_id": "media_player.kitchen",
+            "message": "hi"
+          },
+          "service": "tts.speak"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": [
+              {
+                "entity_id": [
+                  "tts.cloud"
+                ]
+              },
+              {
+                "entity_id": [
+                  "media_player.kitchen"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "entity_id": "tts.cloud",
+            "message": "hi",
+            "options": {
+              "voice": "x"
+            }
+          },
+          "service": "tts.speak"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": [
+              {
+                "entity_id": [
+                  "tts.cloud"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "entity_id": "tts.cloud",
+            "media_player_entity_id": "Media_Player.X"
+          },
+          "service": "tts.speak"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": [
+              {
+                "entity_id": [
+                  "tts.cloud"
+                ]
+              },
+              {
+                "entity_id": [
+                  "media_player.x"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "data": {
+              "image": "/api/camera_proxy/camera.porch"
+            },
+            "message": "hi",
+            "title": "t"
+          },
+          "service": "notify.mobile_app_pixel"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": false,
+            "sensitive": [
+              "`notify.mobile_app_pixel` sends a notification to a phone, which can show any camera, open any link and run commands on the phone"
+            ],
+            "targets": []
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "data": {
+              "entity_id": "camera.porch"
+            },
+            "message": "hi"
+          },
+          "service": "notify.mobile_app_pixel"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": false,
+            "sensitive": [
+              "`notify.mobile_app_pixel` sends a notification to a phone, which can show any camera, open any link and run commands on the phone"
+            ],
+            "targets": []
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "entity_id": "light.a",
+            "message": "hi"
+          },
+          "service": "notify.mobile_app_pixel"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [
+              "`notify.mobile_app_pixel` sends a notification to a phone, which can show any camera, open any link and run commands on the phone"
+            ],
+            "targets": [
+              {
+                "entity_id": [
+                  "light.a"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "bogus": 1,
+            "message": "hi"
+          },
+          "service": "notify.mobile_app_pixel"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": false,
+            "sensitive": [
+              "`notify.mobile_app_pixel` sends a notification to a phone, which can show any camera, open any link and run commands on the phone"
+            ],
+            "targets": []
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "entity_id": "light.a",
+            "x": 1
+          },
+          "description": null,
+          "service": "nope.nothing"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [
+              "`nope.nothing` has no description to check a call against"
+            ],
+            "targets": [
+              {
+                "entity_id": [
+                  "light.a"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "where": "hall"
+          },
+          "description": {
+            "fields": {
+              "adv": {
+                "collapsed": true,
+                "fields": {
+                  "where": {
+                    "selector": {
+                      "area": {}
+                    }
+                  }
+                }
+              }
+            },
+            "target": {
+              "entity": {
+                "domain": "demo"
+              }
+            }
+          },
+          "service": "demo.sec"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": [
+              {
+                "area_id": [
+                  "hall"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "adv": {
+              "where": "hall"
+            }
+          },
+          "description": {
+            "fields": {
+              "adv": {
+                "collapsed": true,
+                "fields": {
+                  "where": {
+                    "selector": {
+                      "area": {}
+                    }
+                  }
+                }
+              }
+            },
+            "target": {
+              "entity": {
+                "domain": "demo"
+              }
+            }
+          },
+          "service": "demo.sec"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": []
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "entity_id": "light.a"
+          },
+          "description": {
+            "fields": {
+              "entity_id": {
+                "selector": {
+                  "text": {}
+                }
+              }
+            },
+            "target": {}
+          },
+          "service": "demo.t"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [
+              "`demo.t` is the `demo` integration's own service, which does what the integration decides with what it is given, so what it reaches cannot be checked"
+            ],
+            "targets": [
+              {
+                "entity_id": [
+                  "light.a"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "data": {
+            "entity_id": "light.a"
+          },
+          "description": {
+            "fields": {
+              "entity_id": {
+                "selector": {
+                  "object": {}
+                }
+              }
+            },
+            "target": {}
+          },
+          "service": "demo.t"
+        },
+        "output": {
+          "ok": {
+            "expects_entities": true,
+            "sensitive": [
+              "`demo.t` is the `demo` integration's own service, which does what the integration decides with what it is given, so what it reaches cannot be checked"
+            ],
+            "targets": [
+              {
+                "entity_id": [
+                  "light.a"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "call_refusal": [
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "switch.toggle"
+            ],
+            "reads": [
+              "switch.*"
+            ]
+          },
+          "classes": {},
+          "granted": [],
+          "plan": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": []
+          },
+          "reached": [
+            "switch.door"
+          ],
+          "service": "switch.toggle",
+          "siblings": {
+            "lock.door": [
+              "switch.door"
+            ],
+            "switch.door": [
+              "lock.door"
+            ],
+            "switch.lamp": [
+              "sensor.x"
+            ]
+          }
+        },
+        "output": {
+          "code": "not_granted",
+          "message": "`switch.door` needs an admin grant"
+        }
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "camera.play_stream"
+            ],
+            "reads": [
+              "media_player.*",
+              "camera.*"
+            ]
+          },
+          "classes": {},
+          "granted": [],
+          "plan": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": []
+          },
+          "reached": [
+            "media_player.den",
+            "camera.porch"
+          ],
+          "service": "camera.play_stream",
+          "siblings": {}
+        },
+        "output": {
+          "code": "not_granted",
+          "message": "`camera.porch` needs an admin grant"
+        }
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "camera.play_stream"
+            ],
+            "reads": [
+              "media_player.*",
+              "camera.*"
+            ],
+            "sensitive": [
+              "camera.*"
+            ]
+          },
+          "classes": {},
+          "granted": [
+            "camera.*"
+          ],
+          "plan": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": []
+          },
+          "reached": [
+            "media_player.den",
+            "camera.porch"
+          ],
+          "service": "camera.play_stream",
+          "siblings": {}
+        },
+        "output": null
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "camera.play_stream"
+            ],
+            "reads": [
+              "media_player.*"
+            ]
+          },
+          "classes": {},
+          "granted": [],
+          "plan": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": []
+          },
+          "reached": [
+            "media_player.den",
+            "camera.porch"
+          ],
+          "service": "camera.play_stream",
+          "siblings": {}
+        },
+        "output": {
+          "code": "outside_manifest",
+          "message": "`camera.porch` is not in the app's reads or owns"
+        }
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "switch.toggle"
+            ],
+            "reads": [
+              "switch.*"
+            ],
+            "sensitive": [
+              "switch.door"
+            ]
+          },
+          "classes": {},
+          "granted": [
+            "switch.door"
+          ],
+          "plan": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": []
+          },
+          "reached": [
+            "switch.door"
+          ],
+          "service": "switch.toggle",
+          "siblings": {
+            "lock.door": [
+              "switch.door"
+            ],
+            "switch.door": [
+              "lock.door"
+            ],
+            "switch.lamp": [
+              "sensor.x"
+            ]
+          }
+        },
+        "output": null
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "light.turn_on"
+            ],
+            "reads": [
+              "light.*"
+            ]
+          },
+          "classes": {},
+          "granted": [],
+          "plan": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": []
+          },
+          "reached": [
+            "light.a"
+          ],
+          "service": "light.turn_on"
+        },
+        "output": null
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "light.turn_on"
+            ],
+            "reads": [
+              "light.*"
+            ]
+          },
+          "classes": {},
+          "granted": [],
+          "plan": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": []
+          },
+          "reached": [
+            "light.a"
+          ],
+          "service": "light.turn_off"
+        },
+        "output": {
+          "code": "outside_manifest",
+          "message": "`light.turn_off` is not in the app's calls"
+        }
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "scene.apply"
+            ],
+            "reads": [
+              "light.*"
+            ]
+          },
+          "classes": {},
+          "granted": [],
+          "plan": {
+            "expects_entities": false,
+            "sensitive": [
+              "`scene.apply` takes no target, so what it reaches cannot be checked"
+            ],
+            "targets": []
+          },
+          "reached": [],
+          "service": "scene.apply"
+        },
+        "output": {
+          "code": "not_granted",
+          "message": "`scene.apply` needs an admin grant"
+        }
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "scene.apply"
+            ],
+            "reads": [
+              "light.*"
+            ],
+            "sensitive": [
+              "scene.apply"
+            ]
+          },
+          "classes": {},
+          "granted": [],
+          "plan": {
+            "expects_entities": false,
+            "sensitive": [
+              "`scene.apply` takes no target, so what it reaches cannot be checked"
+            ],
+            "targets": []
+          },
+          "reached": [],
+          "service": "scene.apply"
+        },
+        "output": {
+          "code": "not_granted",
+          "message": "`scene.apply` needs an admin grant"
+        }
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "scene.apply"
+            ],
+            "reads": [
+              "light.*"
+            ],
+            "sensitive": [
+              "scene.apply"
+            ]
+          },
+          "classes": {},
+          "granted": [
+            "scene.apply"
+          ],
+          "plan": {
+            "expects_entities": false,
+            "sensitive": [
+              "`scene.apply` takes no target, so what it reaches cannot be checked"
+            ],
+            "targets": []
+          },
+          "reached": [],
+          "service": "scene.apply"
+        },
+        "output": null
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "scene.apply"
+            ],
+            "reads": [
+              "light.*"
+            ]
+          },
+          "classes": {},
+          "granted": [
+            "scene.apply"
+          ],
+          "plan": {
+            "expects_entities": false,
+            "sensitive": [
+              "`scene.apply` takes no target, so what it reaches cannot be checked"
+            ],
+            "targets": []
+          },
+          "reached": [],
+          "service": "scene.apply"
+        },
+        "output": {
+          "code": "not_granted",
+          "message": "`scene.apply` needs an admin grant"
+        }
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "scene.apply"
+            ],
+            "reads": [
+              "light.*"
+            ],
+            "sensitive": [
+              "scene.apply"
+            ]
+          },
+          "classes": {},
+          "granted": [
+            "scene.apply"
+          ],
+          "plan": {
+            "expects_entities": false,
+            "sensitive": [
+              "x"
+            ],
+            "targets": []
+          },
+          "reached": [],
+          "service": "scene.apply"
+        },
+        "output": null
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "light.turn_on"
+            ],
+            "reads": [
+              "light.*"
+            ]
+          },
+          "classes": {},
+          "granted": [],
+          "plan": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": []
+          },
+          "reached": [
+            "light.a",
+            "switch.b",
+            "switch.c"
+          ],
+          "service": "light.turn_on"
+        },
+        "output": {
+          "code": "outside_manifest",
+          "message": "`switch.b` is not in the app's reads or owns"
+        }
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "light.turn_on"
+            ],
+            "reads": [
+              "light.*"
+            ]
+          },
+          "classes": {},
+          "granted": [],
+          "plan": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": []
+          },
+          "reached": [],
+          "service": "light.turn_on"
+        },
+        "output": {
+          "code": "invalid_target",
+          "message": "the target resolves to no entity"
+        }
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "light.turn_on"
+            ],
+            "reads": [
+              "light.*"
+            ]
+          },
+          "classes": {},
+          "granted": [],
+          "plan": {
+            "expects_entities": false,
+            "sensitive": [],
+            "targets": []
+          },
+          "reached": [],
+          "service": "light.turn_on"
+        },
+        "output": null
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "lock.lock"
+            ],
+            "reads": [
+              "lock.*"
+            ]
+          },
+          "classes": {},
+          "granted": [],
+          "plan": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": []
+          },
+          "reached": [
+            "lock.front"
+          ],
+          "service": "lock.lock"
+        },
+        "output": {
+          "code": "not_granted",
+          "message": "`lock.front` needs an admin grant"
+        }
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "lock.lock"
+            ],
+            "reads": [
+              "lock.*"
+            ],
+            "sensitive": [
+              "lock.*"
+            ]
+          },
+          "classes": {},
+          "granted": [],
+          "plan": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": []
+          },
+          "reached": [
+            "lock.front"
+          ],
+          "service": "lock.lock"
+        },
+        "output": {
+          "code": "not_granted",
+          "message": "`lock.front` needs an admin grant"
+        }
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "lock.lock"
+            ],
+            "reads": [
+              "lock.*"
+            ],
+            "sensitive": [
+              "lock.*"
+            ]
+          },
+          "classes": {},
+          "granted": [
+            "lock.*"
+          ],
+          "plan": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": []
+          },
+          "reached": [
+            "lock.front"
+          ],
+          "service": "lock.lock"
+        },
+        "output": null
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "script.turn_on"
+            ],
+            "reads": [
+              "script.*"
+            ]
+          },
+          "classes": {},
+          "granted": [],
+          "plan": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": []
+          },
+          "reached": [
+            "script.bedtime"
+          ],
+          "service": "script.turn_on"
+        },
+        "output": {
+          "code": "not_granted",
+          "message": "`script.bedtime` needs an admin grant"
+        }
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "script.turn_on"
+            ],
+            "reads": [
+              "script.*"
+            ],
+            "sensitive": [
+              "script.*"
+            ]
+          },
+          "classes": {},
+          "granted": [
+            "script.*"
+          ],
+          "plan": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": []
+          },
+          "reached": [
+            "script.bedtime"
+          ],
+          "service": "script.turn_on"
+        },
+        "output": null
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "script.turn_on"
+            ],
+            "owns": [
+              "script.ab_x_run"
+            ]
+          },
+          "classes": {},
+          "granted": [],
+          "plan": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": []
+          },
+          "reached": [
+            "script.ab_x_run"
+          ],
+          "service": "script.turn_on"
+        },
+        "output": null
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "cover.open_cover"
+            ],
+            "reads": [
+              "cover.all_doors"
+            ]
+          },
+          "classes": {
+            "cover.garage_door": "garage"
+          },
+          "granted": [],
+          "plan": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": []
+          },
+          "reached": [
+            "cover.all_doors",
+            "cover.garage_door"
+          ],
+          "service": "cover.open_cover"
+        },
+        "output": {
+          "code": "outside_manifest",
+          "message": "`cover.garage_door` is not in the app's reads or owns"
+        }
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "cover.open_cover"
+            ],
+            "reads": [
+              "cover.*"
+            ],
+            "sensitive": [
+              "cover.*"
+            ]
+          },
+          "classes": {
+            "cover.garage_door": "garage"
+          },
+          "granted": [
+            "cover.*"
+          ],
+          "plan": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": []
+          },
+          "reached": [
+            "cover.all_doors",
+            "cover.garage_door"
+          ],
+          "service": "cover.open_cover"
+        },
+        "output": null
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "cover.open_cover"
+            ],
+            "reads": [
+              "cover.*"
+            ]
+          },
+          "classes": {
+            "cover.garage_door": "garage"
+          },
+          "granted": [],
+          "plan": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": []
+          },
+          "reached": [
+            "cover.all_doors",
+            "cover.garage_door"
+          ],
+          "service": "cover.open_cover"
+        },
+        "output": {
+          "code": "not_granted",
+          "message": "`cover.garage_door` needs an admin grant"
+        }
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "camera.turn_on"
+            ],
+            "reads": [
+              "camera.porch"
+            ],
+            "sensitive": [
+              "camera.porch"
+            ]
+          },
+          "classes": {},
+          "granted": [],
+          "plan": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": []
+          },
+          "reached": [
+            "camera.porch"
+          ],
+          "service": "camera.turn_on"
+        },
+        "output": {
+          "code": "not_granted",
+          "message": "`camera.porch` needs an admin grant"
+        }
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "camera.turn_on"
+            ],
+            "reads": [
+              "camera.porch"
+            ],
+            "sensitive": [
+              "camera.porch"
+            ]
+          },
+          "classes": {},
+          "granted": [
+            "camera.porch"
+          ],
+          "plan": {
+            "expects_entities": true,
+            "sensitive": [],
+            "targets": []
+          },
+          "reached": [
+            "camera.porch"
+          ],
+          "service": "camera.turn_on"
+        },
+        "output": null
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "media_player.play_media"
+            ],
+            "reads": [
+              "media_player.*"
+            ]
+          },
+          "classes": {},
+          "granted": [],
+          "plan": {
+            "expects_entities": false,
+            "sensitive": [
+              "`media_player.play_media` plays any media on the player, a camera of this home or a file Home Assistant serves among them, so it needs a grant whatever it carries"
+            ],
+            "targets": []
+          },
+          "reached": [
+            "media_player.den"
+          ],
+          "service": "media_player.play_media"
+        },
+        "output": {
+          "code": "not_granted",
+          "message": "`media_player.play_media` needs an admin grant"
+        }
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "media_player.play_media"
+            ],
+            "reads": [
+              "media_player.*"
+            ],
+            "sensitive": [
+              "media_player.play_media"
+            ]
+          },
+          "classes": {},
+          "granted": [
+            "media_player.play_media"
+          ],
+          "plan": {
+            "expects_entities": false,
+            "sensitive": [
+              "`media_player.play_media` plays any media on the player, a camera of this home or a file Home Assistant serves among them, so it needs a grant whatever it carries"
+            ],
+            "targets": []
+          },
+          "reached": [
+            "media_player.den"
+          ],
+          "service": "media_player.play_media"
+        },
+        "output": null
+      }
+    ],
+    "catalogue_spec": [
+      {
+        "input": {
+          "description": "Path to the file",
+          "selector": {
+            "text": {}
+          }
+        },
+        "output": null
+      },
+      {
+        "input": {
+          "selector": {
+            "select": {
+              "custom_value": true,
+              "options": [
+                "a"
+              ]
+            }
+          }
+        },
+        "output": null
+      },
+      {
+        "input": {
+          "selector": {
+            "entity": {
+              "domain": "light"
+            }
+          }
+        },
+        "output": null
+      },
+      {
+        "input": {
+          "description": "No selector"
+        },
+        "output": null
+      },
+      {
+        "input": {
+          "description": "Which agent",
+          "selector": {
+            "conversation_agent": {}
+          }
+        },
+        "output": {
+          "selector": {
+            "conversation_agent": {}
+          }
+        }
+      },
+      {
+        "input": {
+          "selector": {
+            "entity": {
+              "filter": [
+                {
+                  "domain": "conversation"
+                }
+              ]
+            }
+          }
+        },
+        "output": {
+          "selector": {
+            "entity": {
+              "filter": [
+                {
+                  "domain": "conversation"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "covered": [
+      {
+        "input": {
+          "access": {
+            "owns": [
+              "automation.ab_x_done"
+            ]
+          },
+          "entity": "automation.ab_x_done"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "*"
+            ]
+          },
+          "entity": "light.kitchen"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "light.*"
+            ]
+          },
+          "entity": "light.kitchen"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "light.*"
+            ]
+          },
+          "entity": "switch.fan"
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "sensor.*[battery]"
+            ]
+          },
+          "entity": "sensor.anything"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "sensor.*[battery]"
+            ]
+          },
+          "entity": "light.kitchen"
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "light.kitchen"
+            ]
+          },
+          "entity": "light.kitchen"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "light.kitchen"
+            ]
+          },
+          "entity": "light.porch"
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "access": {
+            "owns": [
+              "automation.ab_x_done"
+            ]
+          },
+          "entity": "automation.ab_x_other"
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "*"
+            ]
+          },
+          "entity": "light.*"
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "*"
+            ]
+          },
+          "entity": "kitchen"
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "Bad.read",
+              "light"
+            ]
+          },
+          "entity": "light.kitchen"
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "access": {},
+          "entity": "light.kitchen"
+        },
+        "output": false
+      }
+    ],
+    "covered_runtime": [
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "camera.*"
+            ],
+            "sensitive": [
+              "camera.porch"
+            ]
+          },
+          "camera_needs_grant": true,
+          "classes": {
+            "cover.x": "garage"
+          },
+          "entity": "camera.porch",
+          "granted": [
+            "camera.porch"
+          ]
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "camera.*"
+            ],
+            "sensitive": [
+              "camera.porch"
+            ]
+          },
+          "camera_needs_grant": true,
+          "classes": {
+            "cover.x": "garage"
+          },
+          "entity": "camera.yard",
+          "granted": [
+            "camera.porch"
+          ]
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "access": {
+            "owns": [
+              "automation.ab_x_a"
+            ]
+          },
+          "camera_needs_grant": true,
+          "classes": {
+            "cover.x": "garage"
+          },
+          "entity": "automation.ab_x_a",
+          "granted": []
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "light.*"
+            ]
+          },
+          "camera_needs_grant": true,
+          "classes": {
+            "cover.x": "garage"
+          },
+          "entity": "light.a",
+          "granted": []
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "light.*"
+            ]
+          },
+          "camera_needs_grant": true,
+          "classes": {
+            "cover.x": "garage"
+          },
+          "entity": "switch.a",
+          "granted": []
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "cover.*[garage]"
+            ]
+          },
+          "camera_needs_grant": true,
+          "classes": {
+            "cover.x": "garage"
+          },
+          "entity": "cover.x",
+          "granted": []
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "cover.*[door]"
+            ]
+          },
+          "camera_needs_grant": true,
+          "classes": {
+            "cover.x": "garage"
+          },
+          "entity": "cover.x",
+          "granted": []
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "camera.porch"
+            ]
+          },
+          "camera_needs_grant": true,
+          "classes": {
+            "cover.x": "garage"
+          },
+          "entity": "camera.porch",
+          "granted": []
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "camera.porch"
+            ],
+            "sensitive": [
+              "camera.porch"
+            ]
+          },
+          "camera_needs_grant": true,
+          "classes": {
+            "cover.x": "garage"
+          },
+          "entity": "camera.porch",
+          "granted": []
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "camera.porch"
+            ],
+            "sensitive": [
+              "camera.porch"
+            ]
+          },
+          "camera_needs_grant": true,
+          "classes": {
+            "cover.x": "garage"
+          },
+          "entity": "camera.porch",
+          "granted": [
+            "camera.porch"
+          ]
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "camera.porch"
+            ]
+          },
+          "camera_needs_grant": true,
+          "classes": {
+            "cover.x": "garage"
+          },
+          "entity": "camera.porch",
+          "granted": [
+            "camera.porch"
+          ]
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "camera.porch"
+            ]
+          },
+          "camera_needs_grant": false,
+          "classes": {
+            "cover.x": "garage"
+          },
+          "entity": "camera.porch",
+          "granted": []
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "camera.*"
+            ],
+            "sensitive": [
+              "camera.*"
+            ]
+          },
+          "camera_needs_grant": true,
+          "classes": {
+            "cover.x": "garage"
+          },
+          "entity": "camera.porch",
+          "granted": [
+            "camera.*"
+          ]
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "access": {},
+          "camera_needs_grant": true,
+          "classes": {
+            "cover.x": "garage"
+          },
+          "entity": "light.a",
+          "granted": []
+        },
+        "output": false
+      }
+    ],
+    "domain_of": [
+      {
+        "input": "light.turn_on",
+        "output": "light"
+      },
+      {
+        "input": "light",
+        "output": "light"
+      },
+      {
+        "input": "",
+        "output": ""
+      },
+      {
+        "input": "a.b.c",
+        "output": "a"
+      }
+    ],
+    "entity_id_arg": [
+      {
+        "input": "light.kitchen",
+        "output": {
+          "ok": "light.kitchen"
+        }
+      },
+      {
+        "input": "Light.Kitchen",
+        "output": {
+          "ok": "light.kitchen"
+        }
+      },
+      {
+        "input": " light.kitchen ",
+        "output": {
+          "ok": "light.kitchen"
+        }
+      },
+      {
+        "input": [
+          "light.kitchen"
+        ],
+        "output": {
+          "error": "`entity_id` is not a text"
+        }
+      },
+      {
+        "input": null,
+        "output": {
+          "error": "`entity_id` is not a text"
+        }
+      },
+      {
+        "input": "light.kitchen,light.porch",
+        "output": {
+          "error": "`entity_id` names 2 entities, not one"
+        }
+      },
+      {
+        "input": "none",
+        "output": {
+          "error": "`entity_id` names 0 entities, not one"
+        }
+      },
+      {
+        "input": "all",
+        "output": {
+          "error": "`entity_id: all` names every entity, which the app cannot be checked against: list the entities"
+        }
+      },
+      {
+        "input": "",
+        "output": {
+          "error": "`entity_id` holds ``, which is not an entity id"
+        }
+      }
+    ],
+    "entity_needs_grant": [
+      {
+        "input": {
+          "access": {},
+          "entity": "switch.door",
+          "siblings": {
+            "lock.door": [
+              "switch.door"
+            ],
+            "switch.door": [
+              "lock.door"
+            ],
+            "switch.lamp": [
+              "sensor.x"
+            ]
+          }
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "access": {},
+          "entity": "switch.lamp",
+          "siblings": {
+            "lock.door": [
+              "switch.door"
+            ],
+            "switch.door": [
+              "lock.door"
+            ],
+            "switch.lamp": [
+              "sensor.x"
+            ]
+          }
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "access": {},
+          "classes": {
+            "cover.g": "garage"
+          },
+          "entity": "switch.g",
+          "siblings": {
+            "switch.g": [
+              "cover.g"
+            ]
+          }
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "access": {},
+          "classes": {
+            "cover.g": "blind"
+          },
+          "entity": "switch.g",
+          "siblings": {
+            "switch.g": [
+              "cover.g"
+            ]
+          }
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "access": {},
+          "entity": "switch.c",
+          "siblings": {
+            "switch.c": [
+              "camera.porch"
+            ]
+          }
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "access": {},
+          "entity": "switch.door",
+          "siblings": {
+            "switch.door": [
+              "switch.door"
+            ]
+          }
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "access": {},
+          "entity": "switch.relay",
+          "siblings": {
+            "switch.relay": [
+              "scene.welcome"
+            ]
+          }
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "access": {},
+          "entity": "switch.relay",
+          "siblings": {
+            "switch.relay": [
+              "script.panic"
+            ]
+          }
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "access": {
+            "owns": [
+              "script.ab_x_run"
+            ]
+          },
+          "entity": "switch.relay",
+          "siblings": {
+            "switch.relay": [
+              "script.ab_x_run"
+            ]
+          }
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "access": {
+            "owns": [
+              "script.ab_x_run"
+            ]
+          },
+          "entity": "switch.relay",
+          "siblings": {
+            "switch.relay": [
+              "script.ab_x_run",
+              "automation.porch"
+            ]
+          }
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "access": {},
+          "classes": {},
+          "entity": "lock.front"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "access": {},
+          "classes": {},
+          "entity": "alarm_control_panel.home"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "access": {},
+          "classes": {},
+          "entity": "camera.porch"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "access": {},
+          "classes": {
+            "cover.main_door": "door"
+          },
+          "entity": "cover.main_door"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "access": {},
+          "classes": {
+            "cover.side": "garage"
+          },
+          "entity": "cover.side"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "access": {},
+          "classes": {
+            "cover.side": "gate"
+          },
+          "entity": "cover.side"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "access": {},
+          "classes": {},
+          "entity": "cover.garage_door"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "access": {},
+          "classes": {},
+          "entity": "cover.main_gate"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "access": {},
+          "classes": {
+            "cover.garage_door": "blind"
+          },
+          "entity": "cover.garage_door"
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "access": {},
+          "classes": {},
+          "entity": "cover.blinds"
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "access": {},
+          "classes": {},
+          "entity": "cover.all_doors"
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "access": {},
+          "classes": {},
+          "entity": "script.bedtime"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "access": {},
+          "classes": {},
+          "entity": "automation.porch"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "access": {},
+          "classes": {},
+          "entity": "scene.relax"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "access": {
+            "owns": [
+              "script.ab_x_run"
+            ]
+          },
+          "classes": {},
+          "entity": "script.ab_x_run"
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "access": {
+            "owns": [
+              "script.ab_x_run"
+            ]
+          },
+          "classes": {},
+          "entity": "script.bedtime"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "access": {},
+          "classes": {},
+          "entity": "light.kitchen"
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "access": {},
+          "classes": {},
+          "entity": "script"
+        },
+        "output": false
+      }
+    ],
+    "expand_members": [
+      {
+        "input": {
+          "ids": [
+            "light.a"
+          ],
+          "members": {}
+        },
+        "output": {
+          "ok": [
+            "light.a"
+          ]
+        }
+      },
+      {
+        "input": {
+          "ids": [
+            "cover.all_doors"
+          ],
+          "members": {
+            "cover.all_doors": [
+              "cover.garage_door",
+              "cover.front_door"
+            ]
+          }
+        },
+        "output": {
+          "ok": [
+            "cover.all_doors",
+            "cover.front_door",
+            "cover.garage_door"
+          ]
+        }
+      },
+      {
+        "input": {
+          "ids": [
+            "group.house"
+          ],
+          "members": {
+            "group.floor": [
+              "lock.front"
+            ],
+            "group.house": [
+              "group.floor"
+            ]
+          }
+        },
+        "output": {
+          "ok": [
+            "group.floor",
+            "group.house",
+            "lock.front"
+          ]
+        }
+      },
+      {
+        "input": {
+          "ids": [
+            "group.a"
+          ],
+          "members": {
+            "group.a": [
+              "group.b"
+            ],
+            "group.b": [
+              "group.a",
+              "light.x"
+            ]
+          }
+        },
+        "output": {
+          "ok": [
+            "group.a",
+            "group.b",
+            "light.x"
+          ]
+        }
+      },
+      {
+        "input": {
+          "ids": [
+            "group.a"
+          ],
+          "members": {
+            "group.a": [
+              "Bad.Id",
+              "x",
+              "light.ok",
+              "light.a,light.b"
+            ]
+          }
+        },
+        "output": {
+          "ok": [
+            "group.a",
+            "light.ok"
+          ]
+        }
+      },
+      {
+        "input": {
+          "ids": [
+            "light.a",
+            "light.b"
+          ],
+          "members": {
+            "light.a": [
+              "light.b"
+            ]
+          }
+        },
+        "output": {
+          "ok": [
+            "light.a",
+            "light.b"
+          ]
+        }
+      },
+      {
+        "input": {
+          "ids": [],
+          "members": {}
+        },
+        "output": {
+          "ok": []
+        }
+      }
+    ],
+    "grant_errors": [
+      {
+        "input": {
+          "access": {},
+          "grant": null
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "sensitive": [
+              "camera.porch"
+            ]
+          },
+          "grant": {
+            "err": "Without it the porch is hidden.",
+            "text": "Shows <code>camera.porch</code>."
+          }
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "internet": [
+              "api.example.com"
+            ]
+          },
+          "grant": {
+            "err": "Without it the porch is hidden.",
+            "text": "Shows <code>camera.porch</code>."
+          }
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "sensitive": [
+              "camera.porch"
+            ]
+          },
+          "grant": null
+        },
+        "output": [
+          "sensitive access or an internet site needs a `grant`"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "internet": [
+              "api.example.com"
+            ]
+          },
+          "grant": null
+        },
+        "output": [
+          "sensitive access or an internet site needs a `grant`"
+        ]
+      },
+      {
+        "input": {
+          "access": {},
+          "grant": {
+            "err": "Without it the porch is hidden.",
+            "text": "Shows <code>camera.porch</code>."
+          }
+        },
+        "output": [
+          "a `grant` is only for sensitive access or an internet site"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "sensitive": [
+              "camera.porch"
+            ]
+          },
+          "grant": {
+            "err": "y",
+            "text": "<b>x</b>"
+          }
+        },
+        "output": [
+          "grant text carries markup other than <code>"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "sensitive": [
+              "camera.porch"
+            ]
+          },
+          "grant": {
+            "err": "<i>y</i>",
+            "text": "x"
+          }
+        },
+        "output": [
+          "grant text carries markup other than <code>"
+        ]
+      }
+    ],
+    "has_grant": [
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "scene.turn_on"
+            ],
+            "reads": [
+              "scene.*"
+            ],
+            "sensitive": [
+              "scene.movie"
+            ]
+          },
+          "classes": {},
+          "entity": "scene.movie",
+          "granted": [
+            "scene.movie"
+          ]
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "scene.turn_on"
+            ],
+            "reads": [
+              "scene.*"
+            ],
+            "sensitive": [
+              "scene.movie"
+            ]
+          },
+          "classes": {},
+          "entity": "scene.party",
+          "granted": [
+            "scene.movie"
+          ]
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "scene.turn_on"
+            ],
+            "reads": [
+              "scene.*"
+            ],
+            "sensitive": [
+              "scene.movie"
+            ]
+          },
+          "classes": {},
+          "entity": "scene.movie",
+          "granted": []
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "script.turn_on"
+            ],
+            "reads": [
+              "script.*"
+            ],
+            "sensitive": [
+              "script.turn_on"
+            ]
+          },
+          "classes": {},
+          "entity": "script.turn_on",
+          "granted": [
+            "script.turn_on"
+          ]
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "lock.*"
+            ],
+            "sensitive": [
+              "lock.*"
+            ]
+          },
+          "classes": {},
+          "entity": "lock.front",
+          "granted": [
+            "lock.*"
+          ]
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "lock.*"
+            ],
+            "sensitive": [
+              "lock.*"
+            ]
+          },
+          "classes": {},
+          "entity": "lock.front",
+          "granted": []
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "lock.*"
+            ]
+          },
+          "classes": {},
+          "entity": "lock.front",
+          "granted": [
+            "lock.*"
+          ]
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "lock.back"
+            ],
+            "sensitive": [
+              "lock.back"
+            ]
+          },
+          "classes": {},
+          "entity": "lock.front",
+          "granted": [
+            "lock.back"
+          ]
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "script.*"
+            ],
+            "sensitive": [
+              "script.*"
+            ]
+          },
+          "classes": {},
+          "entity": "script.bedtime",
+          "granted": [
+            "script.*"
+          ]
+        },
+        "output": true
+      }
+    ],
+    "is_host": [
+      {
+        "input": "api.example.com",
+        "output": true
+      },
+      {
+        "input": "example.com",
+        "output": true
+      },
+      {
+        "input": "a.b",
+        "output": true
+      },
+      {
+        "input": "1.example.com",
+        "output": true
+      },
+      {
+        "input": "10.0.0.1.example.com",
+        "output": true
+      },
+      {
+        "input": "my-site.example.com",
+        "output": true
+      },
+      {
+        "input": "",
+        "output": false
+      },
+      {
+        "input": "localhost",
+        "output": false
+      },
+      {
+        "input": "a..b.com",
+        "output": false
+      },
+      {
+        "input": ".example.com",
+        "output": false
+      },
+      {
+        "input": "example.com.",
+        "output": false
+      },
+      {
+        "input": "-a.example.com",
+        "output": false
+      },
+      {
+        "input": "a-.example.com",
+        "output": false
+      },
+      {
+        "input": "Example.com",
+        "output": false
+      },
+      {
+        "input": "ex ample.com",
+        "output": false
+      },
+      {
+        "input": "example_site.com",
+        "output": false
+      },
+      {
+        "input": "https://example.com",
+        "output": false
+      },
+      {
+        "input": "example.com:8080",
+        "output": false
+      },
+      {
+        "input": "example.com/path",
+        "output": false
+      },
+      {
+        "input": "1.2.3.4",
+        "output": false
+      },
+      {
+        "input": "192.168.0.1",
+        "output": false
+      },
+      {
+        "input": "0.0.0.0",
+        "output": false
+      },
+      {
+        "input": "127.1",
+        "output": false
+      },
+      {
+        "input": "a.b.123",
+        "output": false
+      },
+      {
+        "input": "::1",
+        "output": false
+      },
+      {
+        "input": "2001:db8::1",
+        "output": false
+      },
+      {
+        "input": "[::1]",
+        "output": false
+      },
+      {
+        "input": "::ffff:192.0.2.1",
+        "output": false
+      }
+    ],
+    "is_slug": [
+      {
+        "input": "",
+        "output": false
+      },
+      {
+        "input": "kitchen",
+        "output": true
+      },
+      {
+        "input": "a_1",
+        "output": true
+      },
+      {
+        "input": "Kitchen",
+        "output": false
+      },
+      {
+        "input": "a-b",
+        "output": false
+      },
+      {
+        "input": "a b",
+        "output": false
+      },
+      {
+        "input": "a.b",
+        "output": false
+      }
+    ],
+    "markup_ok": [
+      {
+        "input": "plain text",
+        "output": true
+      },
+      {
+        "input": "<code>light.kitchen</code> is read",
+        "output": true
+      },
+      {
+        "input": "<b>bold</b>",
+        "output": false
+      },
+      {
+        "input": "<code>x</code><i>y</i>",
+        "output": false
+      },
+      {
+        "input": "a < b",
+        "output": false
+      },
+      {
+        "input": "a > b",
+        "output": false
+      }
+    ],
+    "no_target_allowed": [
+      {
+        "input": "notify.mobile_app_pixel",
+        "output": false
+      },
+      {
+        "input": "notify.mobile_app_",
+        "output": false
+      },
+      {
+        "input": "homeassistant.update_entity",
+        "output": true
+      },
+      {
+        "input": "scene.apply",
+        "output": false
+      },
+      {
+        "input": "persistent_notification.create",
+        "output": false
+      },
+      {
+        "input": "notify.send_message",
+        "output": false
+      }
+    ],
+    "owned_prefix": [
+      {
+        "input": "kitchen",
+        "output": "ab_kitchen_"
+      },
+      {
+        "input": "kitchen-run",
+        "output": "ab_kitchen_run_"
+      }
+    ],
+    "owns_errors": [
+      {
+        "input": {
+          "app_id": "kitchen",
+          "others": {
+            "kitchen-run": [
+              "script.ab_kitchen_run_unlock"
+            ]
+          },
+          "owns": [
+            "script.ab_kitchen_run_unlock"
+          ]
+        },
+        "output": [
+          "app id `kitchen` and app `kitchen-run` have owned prefixes that start one another: choose an id that is not a prefix of another app's, with `-` read as `_`",
+          "owned id `script.ab_kitchen_run_unlock` is owned by app `kitchen-run`"
+        ]
+      },
+      {
+        "input": {
+          "app_id": "kitchen",
+          "others": {
+            "kitchen-run": []
+          },
+          "owns": [
+            "script.ab_kitchen_run_unlock"
+          ]
+        },
+        "output": [
+          "app id `kitchen` and app `kitchen-run` have owned prefixes that start one another: choose an id that is not a prefix of another app's, with `-` read as `_`",
+          "owned id `script.ab_kitchen_run_unlock` falls under the prefix of app `kitchen-run`"
+        ]
+      },
+      {
+        "input": {
+          "app_id": "kitchen",
+          "others": {
+            "bath": [
+              "script.ab_bath_x"
+            ]
+          },
+          "owns": [
+            "script.ab_kitchen_x"
+          ]
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "app_id": "kitchen",
+          "others": {
+            "kitchen": [
+              "script.ab_kitchen_x"
+            ]
+          },
+          "owns": [
+            "script.ab_kitchen_x"
+          ]
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "app_id": "kitchen",
+          "others": {
+            "bath": [
+              "script.ab_bath_x"
+            ]
+          },
+          "owns": [
+            "script.ab_bath_x"
+          ]
+        },
+        "output": [
+          "owned id `script.ab_bath_x` must start with `ab_kitchen_` after the domain",
+          "owned id `script.ab_bath_x` is owned by app `bath`"
+        ]
+      },
+      {
+        "input": {
+          "app_id": "kitchen",
+          "others": {},
+          "owns": [
+            "script.other"
+          ]
+        },
+        "output": [
+          "owned id `script.other` must start with `ab_kitchen_` after the domain"
+        ]
+      },
+      {
+        "input": {
+          "app_id": "kitchen",
+          "others": {},
+          "owns": [
+            "bogus"
+          ]
+        },
+        "output": []
+      }
+    ],
+    "parse_entity": [
+      {
+        "input": "light.kitchen",
+        "output": [
+          "light",
+          "kitchen"
+        ]
+      },
+      {
+        "input": "light.*",
+        "output": null
+      },
+      {
+        "input": "sensor.*[battery]",
+        "output": null
+      },
+      {
+        "input": "*",
+        "output": null
+      },
+      {
+        "input": "kitchen",
+        "output": null
+      }
+    ],
+    "parse_sel": [
+      {
+        "input": "*",
+        "output": {
+          "kind": "all"
+        }
+      },
+      {
+        "input": "light.*",
+        "output": {
+          "class": null,
+          "domain": "light",
+          "kind": "domain"
+        }
+      },
+      {
+        "input": "sensor.*[battery]",
+        "output": {
+          "class": "battery",
+          "domain": "sensor",
+          "kind": "domain"
+        }
+      },
+      {
+        "input": "light.kitchen",
+        "output": {
+          "domain": "light",
+          "kind": "entity",
+          "object": "kitchen"
+        }
+      },
+      {
+        "input": "",
+        "output": null
+      },
+      {
+        "input": "light",
+        "output": null
+      },
+      {
+        "input": "**",
+        "output": null
+      },
+      {
+        "input": ".kitchen",
+        "output": null
+      },
+      {
+        "input": "Light.kitchen",
+        "output": null
+      },
+      {
+        "input": "light.",
+        "output": null
+      },
+      {
+        "input": "light.Kitchen",
+        "output": null
+      },
+      {
+        "input": "light.kit.chen",
+        "output": null
+      },
+      {
+        "input": "light.*[]",
+        "output": null
+      },
+      {
+        "input": "light.*[Bad]",
+        "output": null
+      },
+      {
+        "input": "light.*[battery",
+        "output": null
+      },
+      {
+        "input": "*.kitchen",
+        "output": null
+      }
+    ],
+    "prefix_conflict": [
+      {
+        "input": {
+          "a": "kitchen",
+          "b": "kitchen-run"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "a": "kitchen-run",
+          "b": "kitchen"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "a": "kitchen",
+          "b": "kitchen"
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "a": "kitchen",
+          "b": "bath"
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "a": "a-b",
+          "b": "a-c"
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "a": "a-b",
+          "b": "a"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "a": "ab",
+          "b": "a"
+        },
+        "output": false
+      }
+    ],
+    "read_matches": [
+      {
+        "input": {
+          "classes": {},
+          "entity": "light.a",
+          "read": "*"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "classes": {},
+          "entity": "light.a",
+          "read": "light.*"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "classes": {},
+          "entity": "switch.a",
+          "read": "light.*"
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "classes": {
+            "cover.x": "garage"
+          },
+          "entity": "cover.x",
+          "read": "cover.*[garage]"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "classes": {
+            "cover.x": "door"
+          },
+          "entity": "cover.x",
+          "read": "cover.*[garage]"
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "classes": {},
+          "entity": "cover.x",
+          "read": "cover.*[garage]"
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "classes": {},
+          "entity": "light.kitchen",
+          "read": "light.kitchen"
+        },
+        "output": true
+      },
+      {
+        "input": {
+          "classes": {},
+          "entity": "light.porch",
+          "read": "light.kitchen"
+        },
+        "output": false
+      },
+      {
+        "input": {
+          "classes": {},
+          "entity": "light.kitchen",
+          "read": "bad"
+        },
+        "output": false
+      }
+    ],
+    "required_sensitive": [
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "switch.toggle"
+            ],
+            "reads": [
+              "switch.door"
+            ]
+          },
+          "siblings": {
+            "lock.door": [
+              "switch.door"
+            ],
+            "switch.door": [
+              "lock.door"
+            ],
+            "switch.lamp": [
+              "sensor.x"
+            ]
+          }
+        },
+        "output": [
+          "switch.door"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "switch.toggle"
+            ],
+            "reads": [
+              "switch.*"
+            ]
+          },
+          "siblings": {
+            "lock.door": [
+              "switch.door"
+            ],
+            "switch.door": [
+              "lock.door"
+            ],
+            "switch.lamp": [
+              "sensor.x"
+            ]
+          }
+        },
+        "output": [
+          "switch.*"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "switch.toggle"
+            ],
+            "reads": [
+              "switch.*"
+            ]
+          },
+          "siblings": {
+            "switch.lamp": [
+              "sensor.x"
+            ]
+          }
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "light.turn_off"
+            ],
+            "reads": [
+              "switch.*"
+            ]
+          },
+          "siblings": {
+            "lock.door": [
+              "switch.door"
+            ],
+            "switch.door": [
+              "lock.door"
+            ],
+            "switch.lamp": [
+              "sensor.x"
+            ]
+          }
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "switch.toggle"
+            ],
+            "reads": [
+              "switch.g"
+            ]
+          },
+          "classes": {
+            "cover.g": "garage"
+          },
+          "siblings": {
+            "switch.g": [
+              "cover.g"
+            ]
+          }
+        },
+        "output": [
+          "switch.g"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "switch.toggle"
+            ],
+            "reads": [
+              "switch.g"
+            ]
+          },
+          "classes": {
+            "cover.g": "blind"
+          },
+          "siblings": {
+            "switch.g": [
+              "cover.g"
+            ]
+          }
+        },
+        "output": []
+      },
+      {
+        "input": {},
+        "output": []
+      },
+      {
+        "input": {
+          "calls": [
+            "light.turn_off"
+          ],
+          "reads": [
+            "*"
+          ]
+        },
+        "output": [
+          "*"
+        ]
+      },
+      {
+        "input": {
+          "calls": [
+            "homeassistant.turn_on"
+          ],
+          "reads": [
+            "*"
+          ]
+        },
+        "output": [
+          "*"
+        ]
+      },
+      {
+        "input": {
+          "calls": [
+            "homeassistant.update_entity",
+            "persistent_notification.create"
+          ],
+          "reads": [
+            "*"
+          ]
+        },
+        "output": [
+          "persistent_notification.create"
+        ]
+      },
+      {
+        "input": {
+          "reads": [
+            "*"
+          ]
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "reads": [
+            "camera.porch"
+          ]
+        },
+        "output": [
+          "camera.porch"
+        ]
+      },
+      {
+        "input": {
+          "reads": [
+            "camera.*"
+          ]
+        },
+        "output": [
+          "camera.*"
+        ]
+      },
+      {
+        "input": {
+          "calls": [
+            "light.turn_on"
+          ],
+          "reads": [
+            "camera.*[x]"
+          ]
+        },
+        "output": [
+          "camera.*[x]"
+        ]
+      },
+      {
+        "input": {
+          "calls": [
+            "lock.lock"
+          ],
+          "reads": [
+            "lock.front",
+            "light.kitchen"
+          ]
+        },
+        "output": [
+          "lock.front"
+        ]
+      },
+      {
+        "input": {
+          "calls": [
+            "light.turn_on"
+          ],
+          "reads": [
+            "lock.front"
+          ]
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "calls": [
+            "zwave_js.set_lock_usercode"
+          ],
+          "reads": [
+            "lock.*"
+          ]
+        },
+        "output": [
+          "lock.*",
+          "zwave_js.set_lock_usercode"
+        ]
+      },
+      {
+        "input": {
+          "calls": [
+            "media_player.play_media"
+          ],
+          "reads": [
+            "media_player.*"
+          ]
+        },
+        "output": [
+          "media_player.play_media"
+        ]
+      },
+      {
+        "input": {
+          "calls": [
+            "camera.snapshot"
+          ],
+          "reads": [
+            "camera.porch"
+          ]
+        },
+        "output": [
+          "camera.porch",
+          "camera.snapshot"
+        ]
+      },
+      {
+        "input": {
+          "calls": [
+            "alarm_control_panel.alarm_disarm"
+          ],
+          "reads": [
+            "alarm_control_panel.home"
+          ]
+        },
+        "output": [
+          "alarm_control_panel.home"
+        ]
+      },
+      {
+        "input": {
+          "reads": [
+            "alarm_control_panel.home"
+          ]
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "calls": [
+            "cover.open_cover"
+          ],
+          "reads": [
+            "cover.*"
+          ]
+        },
+        "output": [
+          "cover.*"
+        ]
+      },
+      {
+        "input": {
+          "calls": [
+            "cover.open_cover"
+          ],
+          "reads": [
+            "cover.*[garage]"
+          ]
+        },
+        "output": [
+          "cover.*[garage]"
+        ]
+      },
+      {
+        "input": {
+          "calls": [
+            "cover.open_cover"
+          ],
+          "reads": [
+            "cover.*[gate]"
+          ]
+        },
+        "output": [
+          "cover.*[gate]"
+        ]
+      },
+      {
+        "input": {
+          "calls": [
+            "cover.open_cover"
+          ],
+          "reads": [
+            "cover.*[door]"
+          ]
+        },
+        "output": [
+          "cover.*[door]"
+        ]
+      },
+      {
+        "input": {
+          "calls": [
+            "cover.open_cover"
+          ],
+          "reads": [
+            "cover.*[blind]"
+          ]
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "reads": [
+            "cover.*[garage]"
+          ]
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "calls": [
+            "cover.open_cover"
+          ],
+          "reads": [
+            "cover.garage_door"
+          ]
+        },
+        "output": [
+          "cover.garage_door"
+        ]
+      },
+      {
+        "input": {
+          "calls": [
+            "cover.open_cover"
+          ],
+          "reads": [
+            "cover.main_gate"
+          ]
+        },
+        "output": [
+          "cover.main_gate"
+        ]
+      },
+      {
+        "input": {
+          "calls": [
+            "cover.open_cover"
+          ],
+          "reads": [
+            "cover.blinds"
+          ]
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "calls": [
+            "update.install"
+          ]
+        },
+        "output": [
+          "update.install"
+        ]
+      },
+      {
+        "input": {
+          "calls": [
+            "homeassistant.restart",
+            "homeassistant.stop"
+          ]
+        },
+        "output": [
+          "homeassistant.restart",
+          "homeassistant.stop"
+        ]
+      },
+      {
+        "input": {
+          "calls": [
+            "homeassistant.turn_on"
+          ]
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "calls": [
+            "hassio.host_reboot",
+            "backup.create"
+          ]
+        },
+        "output": [
+          "backup.create",
+          "hassio.host_reboot"
+        ]
+      },
+      {
+        "input": {
+          "calls": [
+            "unknown.service"
+          ]
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "cover.open_cover"
+            ],
+            "reads": [
+              "cover.main_door"
+            ]
+          },
+          "classes": {
+            "cover.main_door": "door"
+          }
+        },
+        "output": [
+          "cover.main_door"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "cover.open_cover"
+            ],
+            "reads": [
+              "cover.side"
+            ]
+          },
+          "classes": {
+            "cover.side": "garage"
+          }
+        },
+        "output": [
+          "cover.side"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "cover.open_cover"
+            ],
+            "reads": [
+              "cover.side"
+            ]
+          },
+          "classes": {
+            "cover.side": "gate"
+          }
+        },
+        "output": [
+          "cover.side"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "cover.open_cover"
+            ],
+            "reads": [
+              "cover.side"
+            ]
+          },
+          "classes": {
+            "cover.side": "blind"
+          }
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "cover.open_cover"
+            ],
+            "reads": [
+              "cover.garage_door"
+            ]
+          },
+          "classes": {
+            "cover.garage_door": "blind"
+          }
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "cover.open_cover"
+            ],
+            "reads": [
+              "cover.main_gate"
+            ]
+          },
+          "classes": {
+            "cover.main_gate": "shutter"
+          }
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "cover.open_cover"
+            ],
+            "reads": [
+              "cover.garage_door"
+            ]
+          },
+          "classes": {
+            "cover.other": "door"
+          }
+        },
+        "output": [
+          "cover.garage_door"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "cover.open_cover"
+            ],
+            "reads": [
+              "cover.side"
+            ]
+          },
+          "classes": {}
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "cover.open_cover"
+            ],
+            "reads": [
+              "cover.*"
+            ]
+          },
+          "classes": {
+            "cover.side": "blind"
+          }
+        },
+        "output": [
+          "cover.*"
+        ]
+      },
+      {
+        "input": {
+          "calls": [
+            "scene.apply"
+          ]
+        },
+        "output": [
+          "scene.apply"
+        ]
+      },
+      {
+        "input": {
+          "calls": [
+            "conversation.process"
+          ]
+        },
+        "output": [
+          "conversation.process"
+        ]
+      },
+      {
+        "input": {
+          "calls": [
+            "persistent_notification.create"
+          ]
+        },
+        "output": [
+          "persistent_notification.create"
+        ]
+      },
+      {
+        "input": {
+          "calls": [
+            "homeassistant.update_entity"
+          ]
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "calls": [
+            "notify.mobile_app_pixel"
+          ]
+        },
+        "output": [
+          "notify.mobile_app_pixel"
+        ]
+      },
+      {
+        "input": {
+          "calls": [
+            "light.turn_on"
+          ]
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "calls": [
+            "script.turn_on"
+          ],
+          "reads": [
+            "script.*"
+          ]
+        },
+        "output": [
+          "script.*"
+        ]
+      },
+      {
+        "input": {
+          "calls": [
+            "script.turn_on"
+          ],
+          "reads": [
+            "script.bedtime"
+          ]
+        },
+        "output": [
+          "script.bedtime"
+        ]
+      },
+      {
+        "input": {
+          "calls": [
+            "automation.turn_on"
+          ],
+          "reads": [
+            "automation.*"
+          ]
+        },
+        "output": [
+          "automation.*"
+        ]
+      },
+      {
+        "input": {
+          "calls": [
+            "scene.turn_on"
+          ],
+          "reads": [
+            "scene.*"
+          ]
+        },
+        "output": [
+          "scene.*"
+        ]
+      },
+      {
+        "input": {
+          "calls": [
+            "light.turn_on"
+          ],
+          "reads": [
+            "script.*"
+          ]
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "calls": [
+            "homeassistant.turn_on"
+          ],
+          "reads": [
+            "script.*"
+          ]
+        },
+        "output": [
+          "script.*"
+        ]
+      },
+      {
+        "input": {
+          "calls": [
+            "homeassistant.toggle"
+          ],
+          "reads": [
+            "lock.front"
+          ]
+        },
+        "output": [
+          "lock.front"
+        ]
+      },
+      {
+        "input": {
+          "calls": [
+            "homeassistant.toggle"
+          ],
+          "reads": [
+            "cover.blinds"
+          ]
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "calls": [
+            "script.turn_on"
+          ],
+          "owns": [
+            "script.ab_x_run"
+          ]
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "cover.open_cover"
+            ],
+            "reads": [
+              "cover.all_doors"
+            ]
+          },
+          "members": {
+            "cover.all_doors": [
+              "cover.garage_door"
+            ]
+          }
+        },
+        "output": [
+          "cover.all_doors"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "cover.open_cover"
+            ],
+            "reads": [
+              "cover.all_doors"
+            ]
+          },
+          "members": {}
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "homeassistant.toggle"
+            ],
+            "reads": [
+              "group.house"
+            ]
+          },
+          "members": {
+            "group.floor": [
+              "lock.front"
+            ],
+            "group.house": [
+              "group.floor"
+            ]
+          }
+        },
+        "output": [
+          "group.house"
+        ]
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "cover.open_cover"
+            ],
+            "reads": [
+              "cover.all_blinds"
+            ]
+          },
+          "members": {
+            "cover.all_blinds": [
+              "cover.blind_a"
+            ]
+          }
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "light.turn_on"
+            ],
+            "reads": [
+              "group.x"
+            ]
+          },
+          "members": {
+            "group.x": [
+              "lock.front"
+            ]
+          }
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "light.turn_on"
+            ],
+            "reads": [
+              "group.x"
+            ]
+          },
+          "members": {
+            "group.x": [
+              "script.bedtime"
+            ]
+          }
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "homeassistant.toggle"
+            ],
+            "reads": [
+              "group.*"
+            ]
+          },
+          "members": {
+            "group.a": [
+              "lock.front"
+            ]
+          }
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "homeassistant.toggle"
+            ],
+            "reads": [
+              "group.x"
+            ]
+          },
+          "members": {
+            "group.x": [
+              "group.x"
+            ]
+          }
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "access": {
+            "calls": [
+              "cover.open_cover"
+            ],
+            "reads": [
+              "cover.all"
+            ]
+          },
+          "classes": {
+            "cover.side": "door"
+          },
+          "members": {
+            "cover.all": [
+              "cover.side"
+            ]
+          }
+        },
+        "output": [
+          "cover.all"
+        ]
+      }
+    ],
+    "requires_errors": [
+      {
+        "input": [],
+        "output": []
+      },
+      {
+        "input": [
+          "zwave_js"
+        ],
+        "output": []
+      },
+      {
+        "input": [
+          "light"
+        ],
+        "output": [
+          "requires `light`: not an integration with services outside core"
+        ]
+      },
+      {
+        "input": [
+          "notify"
+        ],
+        "output": [
+          "requires `notify`: not an integration with services outside core"
+        ]
+      },
+      {
+        "input": [
+          "nope"
+        ],
+        "output": [
+          "requires `nope`: not an integration with services outside core"
+        ]
+      },
+      {
+        "input": [
+          "zwave_js",
+          "nope",
+          "backup"
+        ],
+        "output": [
+          "requires `nope`: not an integration with services outside core",
+          "requires `backup`: not an integration with services outside core"
+        ]
+      }
+    ],
+    "resolving": [
+      {
+        "input": null,
+        "output": null
+      },
+      {
+        "input": "entity",
+        "output": "entity"
+      },
+      {
+        "input": "device",
+        "output": "device"
+      },
+      {
+        "input": "area",
+        "output": "area"
+      },
+      {
+        "input": "floor",
+        "output": "floor"
+      },
+      {
+        "input": "label",
+        "output": "label"
+      },
+      {
+        "input": "target",
+        "output": "target"
+      },
+      {
+        "input": "number",
+        "output": null
+      },
+      {
+        "input": "text",
+        "output": null
+      },
+      {
+        "input": "select",
+        "output": null
+      },
+      {
+        "input": "object",
+        "output": null
+      },
+      {
+        "input": "template",
+        "output": null
+      },
+      {
+        "input": "media",
+        "output": null
+      },
+      {
+        "input": "notification_data",
+        "output": null
+      },
+      {
+        "input": "conversation_agent",
+        "output": null
+      },
+      {
+        "input": "unheard_of",
+        "output": null
+      },
+      {
+        "input": "",
+        "output": null
+      }
+    ],
+    "service_fields": [
+      {
+        "input": "light.turn_on",
+        "output": [
+          "brightness_pct",
+          "color_name",
+          "transition",
+          "xy_color"
+        ]
+      },
+      {
+        "input": "alarm_control_panel.alarm_disarm",
+        "output": [
+          "code"
+        ]
+      },
+      {
+        "input": "backup.create",
+        "output": []
+      },
+      {
+        "input": "notify.mobile_app_pixel",
+        "output": [
+          "data",
+          "message",
+          "title"
+        ]
+      },
+      {
+        "input": "notify.mobile_app_",
+        "output": [
+          "data",
+          "message",
+          "title"
+        ]
+      },
+      {
+        "input": "nope.nothing",
+        "output": null
+      },
+      {
+        "input": "",
+        "output": null
+      }
+    ],
+    "service_needs_grant": [
+      {
+        "input": "update.install",
+        "output": true
+      },
+      {
+        "input": "remote.learn_command",
+        "output": true
+      },
+      {
+        "input": "remote.send_command",
+        "output": true
+      },
+      {
+        "input": "backup.create",
+        "output": true
+      },
+      {
+        "input": "hassio.host_reboot",
+        "output": true
+      },
+      {
+        "input": "hassio.not_listed",
+        "output": true
+      },
+      {
+        "input": "homeassistant.restart",
+        "output": true
+      },
+      {
+        "input": "scene.apply",
+        "output": true
+      },
+      {
+        "input": "conversation.process",
+        "output": true
+      },
+      {
+        "input": "persistent_notification.create",
+        "output": true
+      },
+      {
+        "input": "light.turn_on",
+        "output": false
+      },
+      {
+        "input": "homeassistant.update_entity",
+        "output": false
+      },
+      {
+        "input": "homeassistant.toggle",
+        "output": false
+      },
+      {
+        "input": "script.turn_on",
+        "output": false
+      },
+      {
+        "input": "notify.mobile_app_pixel",
+        "output": true
+      },
+      {
+        "input": "media_player.play_media",
+        "output": true
+      },
+      {
+        "input": "camera.snapshot",
+        "output": true
+      },
+      {
+        "input": "camera.turn_on",
+        "output": false
+      },
+      {
+        "input": "zwave_js.set_lock_usercode",
+        "output": true
+      },
+      {
+        "input": "demo.aim",
+        "output": true
+      },
+      {
+        "input": "nope.nothing",
+        "output": false
+      }
+    ],
+    "service_reasons": [
+      {
+        "input": {
+          "service": "homeassistant.restart"
+        },
+        "output": [
+          "`homeassistant.restart` needs a grant whatever it carries",
+          "`homeassistant.restart` takes no target, so what it reaches cannot be checked"
+        ]
+      },
+      {
+        "input": {
+          "service": "hassio.host_reboot"
+        },
+        "output": [
+          "`hassio.host_reboot` needs a grant whatever it carries",
+          "`hassio.host_reboot` takes no target, so what it reaches cannot be checked"
+        ]
+      },
+      {
+        "input": {
+          "service": "update.install"
+        },
+        "output": [
+          "`update.install` needs a grant whatever it carries"
+        ]
+      },
+      {
+        "input": {
+          "service": "light.turn_on"
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "service": "scene.apply"
+        },
+        "output": [
+          "`scene.apply` takes no target, so what it reaches cannot be checked"
+        ]
+      },
+      {
+        "input": {
+          "service": "conversation.process"
+        },
+        "output": [
+          "`conversation.process` takes no target, so what it reaches cannot be checked"
+        ]
+      },
+      {
+        "input": {
+          "service": "homeassistant.update_entity"
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "service": "homeassistant.toggle"
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "description": null,
+          "service": "notify.mobile_app_pixel"
+        },
+        "output": [
+          "`notify.mobile_app_pixel` sends a notification to a phone, which can show any camera, open any link and run commands on the phone"
+        ]
+      },
+      {
+        "input": {
+          "service": "media_player.play_media"
+        },
+        "output": [
+          "`media_player.play_media` plays any media on the player, a camera of this home or a file Home Assistant serves among them, so it needs a grant whatever it carries"
+        ]
+      },
+      {
+        "input": {
+          "service": "camera.snapshot"
+        },
+        "output": [
+          "`camera.snapshot` writes a picture to any file Home Assistant may write to, replacing what is there, and renders the file name as a template, which can read any state, so it needs a grant whatever it carries"
+        ]
+      },
+      {
+        "input": {
+          "service": "camera.turn_on"
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "service": "zwave_js.set_lock_usercode"
+        },
+        "output": [
+          "`zwave_js.set_lock_usercode` is the `zwave_js` integration's own service, which does what the integration decides with what it is given, so what it reaches cannot be checked"
+        ]
+      },
+      {
+        "input": {
+          "service": "demo.aim"
+        },
+        "output": [
+          "`demo.aim` is the `demo` integration's own service, which does what the integration decides with what it is given, so what it reaches cannot be checked"
+        ]
+      },
+      {
+        "input": {
+          "service": "homeassistant.turn_on"
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "description": {
+            "fields": {},
+            "target": {
+              "entity": [
+                {
+                  "domain": [
+                    "media_player"
+                  ],
+                  "integration": "sonos"
+                }
+              ]
+            }
+          },
+          "service": "sonos.join"
+        },
+        "output": [
+          "`sonos.join` is the `sonos` integration's own service, which does what the integration decides with what it is given, so what it reaches cannot be checked"
+        ]
+      },
+      {
+        "input": {
+          "description": {
+            "fields": {},
+            "target": {
+              "entity": {
+                "domain": "demo"
+              }
+            }
+          },
+          "service": "demo.x"
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "description": {
+            "fields": {},
+            "target": {
+              "entity": [
+                {
+                  "domain": [
+                    "light"
+                  ]
+                },
+                {
+                  "domain": [
+                    "demo"
+                  ]
+                }
+              ]
+            }
+          },
+          "service": "demo.x"
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "description": null,
+          "service": "light.turn_on"
+        },
+        "output": [
+          "`light.turn_on` has no description to check a call against"
+        ]
+      },
+      {
+        "input": {
+          "description": {
+            "fields": {}
+          },
+          "service": "demo.x"
+        },
+        "output": [
+          "`demo.x` takes no target, so what it reaches cannot be checked"
+        ]
+      },
+      {
+        "input": {
+          "description": {
+            "fields": {},
+            "target": {}
+          },
+          "service": "demo.x"
+        },
+        "output": [
+          "`demo.x` is the `demo` integration's own service, which does what the integration decides with what it is given, so what it reaches cannot be checked"
+        ]
+      },
+      {
+        "input": {
+          "description": null,
+          "service": "hassio.nothing"
+        },
+        "output": [
+          "`hassio.nothing` needs a grant whatever it carries",
+          "`hassio.nothing` has no description to check a call against"
+        ]
+      },
+      {
+        "input": {
+          "service": "remote.learn_command"
+        },
+        "output": [
+          "`remote.learn_command` needs a grant whatever it carries"
+        ]
+      },
+      {
+        "input": {
+          "description": {
+            "fields": {},
+            "target": {
+              "entity": [
+                {
+                  "domain": [
+                    "remote"
+                  ]
+                }
+              ]
+            }
+          },
+          "service": "remote.delete_command"
+        },
+        "output": [
+          "`remote.delete_command` needs a grant whatever it carries"
+        ]
+      },
+      {
+        "input": {
+          "service": "media_player.browse_media"
+        },
+        "output": [
+          "`media_player.browse_media` lists and shows any media source the player can reach, the cameras of this home among them, so it needs a grant whatever it carries"
+        ]
+      },
+      {
+        "input": {
+          "service": "weather.get_forecasts"
+        },
+        "output": []
+      },
+      {
+        "input": {
+          "service": "lookup.find"
+        },
+        "output": [
+          "`lookup.find` answers with a response that no review shows holds only what its target holds, so what it answers cannot be checked"
+        ]
+      },
+      {
+        "input": {
+          "description": {
+            "fields": {},
+            "response": {
+              "optional": true
+            },
+            "target": {
+              "entity": [
+                {
+                  "domain": [
+                    "light"
+                  ]
+                }
+              ]
+            }
+          },
+          "service": "light.turn_on"
+        },
+        "output": [
+          "`light.turn_on` answers with a response that no review shows holds only what its target holds, so what it answers cannot be checked"
+        ]
+      },
+      {
+        "input": {
+          "description": {
+            "fields": {},
+            "response": {
+              "optional": false
+            }
+          },
+          "service": "demo.x"
+        },
+        "output": [
+          "`demo.x` takes no target, so what it reaches cannot be checked"
+        ]
+      }
+    ],
+    "target_fits": [
+      {
+        "input": {
+          "call": "light.turn_off",
+          "target": "light.kitchen"
+        },
+        "output": {
+          "ok": true
+        }
+      },
+      {
+        "input": {
+          "call": "light.turn_off",
+          "target": "light.*"
+        },
+        "output": {
+          "error": "target `light.*` is not an entity id",
+          "ok": false
+        }
+      },
+      {
+        "input": {
+          "call": "light.turn_off",
+          "target": "switch.fan"
+        },
+        "output": {
+          "error": "`light.turn_off` targets light entities, not `switch.fan`",
+          "ok": false
+        }
+      },
+      {
+        "input": {
+          "call": "homeassistant.turn_on",
+          "target": "switch.fan"
+        },
+        "output": {
+          "ok": true
+        }
+      },
+      {
+        "input": {
+          "call": "persistent_notification.create",
+          "target": "light.kitchen"
+        },
+        "output": {
+          "error": "`persistent_notification.create` takes no target",
+          "ok": false
+        }
+      },
+      {
+        "input": {
+          "call": "notify.mobile_app_pixel",
+          "target": "light.kitchen"
+        },
+        "output": {
+          "ok": true
+        }
+      },
+      {
+        "input": {
+          "call": "unknown.service",
+          "target": "light.kitchen"
+        },
+        "output": {
+          "ok": true
+        }
+      }
+    ],
+    "target_ids": [
+      {
+        "input": {
+          "key": "entity_id",
+          "value": "light.kitchen"
+        },
+        "output": {
+          "ok": [
+            "light.kitchen"
+          ]
+        }
+      },
+      {
+        "input": {
+          "key": "entity_id",
+          "value": [
+            "light.a",
+            "switch.b"
+          ]
+        },
+        "output": {
+          "ok": [
+            "light.a",
+            "switch.b"
+          ]
+        }
+      },
+      {
+        "input": {
+          "key": "entity_id",
+          "value": []
+        },
+        "output": {
+          "ok": []
+        }
+      },
+      {
+        "input": {
+          "key": "entity_id",
+          "value": "light.a, Light.B"
+        },
+        "output": {
+          "ok": [
+            "light.a",
+            "light.b"
+          ]
+        }
+      },
+      {
+        "input": {
+          "key": "entity_id",
+          "value": "light.kitchen,cover.garage_door"
+        },
+        "output": {
+          "ok": [
+            "light.kitchen",
+            "cover.garage_door"
+          ]
+        }
+      },
+      {
+        "input": {
+          "key": "entity_id",
+          "value": " Light.Kitchen "
+        },
+        "output": {
+          "ok": [
+            "light.kitchen"
+          ]
+        }
+      },
+      {
+        "input": {
+          "key": "entity_id",
+          "value": [
+            "Light.A"
+          ]
+        },
+        "output": {
+          "ok": [
+            "light.a"
+          ]
+        }
+      },
+      {
+        "input": {
+          "key": "entity_id",
+          "value": [
+            "light.a, light.b"
+          ]
+        },
+        "output": {
+          "error": "`entity_id` holds `light.a, light.b`, which is not an entity id"
+        }
+      },
+      {
+        "input": {
+          "key": "entity_id",
+          "value": [
+            " light.a"
+          ]
+        },
+        "output": {
+          "error": "`entity_id` holds ` light.a`, which is not an entity id"
+        }
+      },
+      {
+        "input": {
+          "key": "entity_id",
+          "value": ""
+        },
+        "output": {
+          "error": "`entity_id` holds ``, which is not an entity id"
+        }
+      },
+      {
+        "input": {
+          "key": "entity_id",
+          "value": "light.a,"
+        },
+        "output": {
+          "error": "`entity_id` holds ``, which is not an entity id"
+        }
+      },
+      {
+        "input": {
+          "key": "entity_id",
+          "value": "light._a"
+        },
+        "output": {
+          "error": "`entity_id` holds `light._a`, which is not an entity id"
+        }
+      },
+      {
+        "input": {
+          "key": "entity_id",
+          "value": "light.a__b"
+        },
+        "output": {
+          "error": "`entity_id` holds `light.a__b`, which is not an entity id"
+        }
+      },
+      {
+        "input": {
+          "key": "entity_id",
+          "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        },
+        "output": {
+          "error": "`entity_id` holds `AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...`, which is not an entity id"
+        }
+      },
+      {
+        "input": {
+          "key": "entity_id",
+          "value": "none"
+        },
+        "output": {
+          "ok": []
+        }
+      },
+      {
+        "input": {
+          "key": "entity_id",
+          "value": "NONE"
+        },
+        "output": {
+          "ok": []
+        }
+      },
+      {
+        "input": {
+          "key": "entity_id",
+          "value": null
+        },
+        "output": {
+          "ok": []
+        }
+      },
+      {
+        "input": {
+          "key": "entity_id",
+          "value": [
+            "none"
+          ]
+        },
+        "output": {
+          "error": "`entity_id` holds `none`, which is not an entity id"
+        }
+      },
+      {
+        "input": {
+          "key": "entity_id",
+          "value": "all"
+        },
+        "output": {
+          "error": "`entity_id: all` names every entity, which the app cannot be checked against: list the entities"
+        }
+      },
+      {
+        "input": {
+          "key": "entity_id",
+          "value": "All"
+        },
+        "output": {
+          "error": "`entity_id: all` names every entity, which the app cannot be checked against: list the entities"
+        }
+      },
+      {
+        "input": {
+          "key": "entity_id",
+          "value": [
+            "all"
+          ]
+        },
+        "output": {
+          "error": "`entity_id` holds `all`, which is not an entity id"
+        }
+      },
+      {
+        "input": {
+          "key": "entity_id",
+          "value": "all, light.a"
+        },
+        "output": {
+          "error": "`entity_id` holds `all`, which is not an entity id"
+        }
+      },
+      {
+        "input": {
+          "key": "entity_id",
+          "value": "{{ states.light }}"
+        },
+        "output": {
+          "error": "`entity_id` holds a template, which a call does not render"
+        }
+      },
+      {
+        "input": {
+          "key": "entity_id",
+          "value": [
+            "light.a",
+            "{{ x }}"
+          ]
+        },
+        "output": {
+          "error": "`entity_id` holds a template, which a call does not render"
+        }
+      },
+      {
+        "input": {
+          "key": "entity_id",
+          "value": [
+            [
+              "light.a"
+            ]
+          ]
+        },
+        "output": {
+          "error": "`entity_id` is not a text or a list of texts"
+        }
+      },
+      {
+        "input": {
+          "key": "entity_id",
+          "value": 5
+        },
+        "output": {
+          "error": "`entity_id` is not a text or a list of texts"
+        }
+      },
+      {
+        "input": {
+          "key": "entity_id",
+          "value": true
+        },
+        "output": {
+          "error": "`entity_id` is not a text or a list of texts"
+        }
+      },
+      {
+        "input": {
+          "key": "entity_id",
+          "value": {
+            "light.a": 1
+          }
+        },
+        "output": {
+          "error": "`entity_id` is not a text or a list of texts"
+        }
+      },
+      {
+        "input": {
+          "key": "entity_id",
+          "value": [
+            "light.a",
+            null
+          ]
+        },
+        "output": {
+          "error": "`entity_id` is not a text or a list of texts"
+        }
+      },
+      {
+        "input": {
+          "key": "device_id",
+          "value": "0123456789abcdef0123456789abcdef"
+        },
+        "output": {
+          "ok": [
+            "0123456789abcdef0123456789abcdef"
+          ]
+        }
+      },
+      {
+        "input": {
+          "key": "device_id",
+          "value": "none"
+        },
+        "output": {
+          "ok": []
+        }
+      },
+      {
+        "input": {
+          "key": "device_id",
+          "value": "NONE"
+        },
+        "output": {
+          "ok": [
+            "NONE"
+          ]
+        }
+      },
+      {
+        "input": {
+          "key": "device_id",
+          "value": null
+        },
+        "output": {
+          "ok": []
+        }
+      },
+      {
+        "input": {
+          "key": "area_id",
+          "value": "living_room"
+        },
+        "output": {
+          "ok": [
+            "living_room"
+          ]
+        }
+      },
+      {
+        "input": {
+          "key": "area_id",
+          "value": "Living Room"
+        },
+        "output": {
+          "ok": [
+            "Living Room"
+          ]
+        }
+      },
+      {
+        "input": {
+          "key": "area_id",
+          "value": "kitchen,garage"
+        },
+        "output": {
+          "ok": [
+            "kitchen,garage"
+          ]
+        }
+      },
+      {
+        "input": {
+          "key": "floor_id",
+          "value": "all"
+        },
+        "output": {
+          "ok": [
+            "all"
+          ]
+        }
+      },
+      {
+        "input": {
+          "key": "label_id",
+          "value": [
+            "cosy",
+            "bright"
+          ]
+        },
+        "output": {
+          "ok": [
+            "cosy",
+            "bright"
+          ]
+        }
+      },
+      {
+        "input": {
+          "key": "label_id",
+          "value": "{% if x %}a{% endif %}"
+        },
+        "output": {
+          "ok": [
+            "{% if x %}a{% endif %}"
+          ]
+        }
+      },
+      {
+        "input": {
+          "key": "device_id",
+          "value": 5
+        },
+        "output": {
+          "error": "`device_id` is not a text or a list of texts"
+        }
+      },
+      {
+        "input": {
+          "key": "area_id",
+          "value": [
+            "a",
+            5
+          ]
+        },
+        "output": {
+          "error": "`area_id` is not a text or a list of texts"
+        }
+      },
+      {
+        "input": {
+          "key": "area_id",
+          "value": [
+            [
+              "a"
+            ]
+          ]
+        },
+        "output": {
+          "error": "`area_id` is not a text or a list of texts"
+        }
+      },
+      {
+        "input": {
+          "key": "area_id",
+          "value": {
+            "a": 1
+          }
+        },
+        "output": {
+          "error": "`area_id` is not a text or a list of texts"
+        }
+      }
+    ],
+    "target_ok": [
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "light.*"
+            ]
+          },
+          "call": "light.turn_off",
+          "target": "light.kitchen"
+        },
+        "output": {
+          "ok": true
+        }
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "light.*"
+            ]
+          },
+          "call": "light.turn_off",
+          "target": "light.*"
+        },
+        "output": {
+          "error": "target `light.*` is not an entity id",
+          "ok": false
+        }
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "light.*"
+            ]
+          },
+          "call": "light.turn_off",
+          "target": "kitchen"
+        },
+        "output": {
+          "error": "target `kitchen` is not an entity id",
+          "ok": false
+        }
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "light.porch"
+            ]
+          },
+          "call": "light.turn_off",
+          "target": "light.kitchen"
+        },
+        "output": {
+          "error": "target `light.kitchen` is neither read nor owned",
+          "ok": false
+        }
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "*"
+            ]
+          },
+          "call": "light.turn_off",
+          "target": "switch.fan"
+        },
+        "output": {
+          "error": "`light.turn_off` targets light entities, not `switch.fan`",
+          "ok": false
+        }
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "*"
+            ]
+          },
+          "call": "zwave_js.set_lock_usercode",
+          "target": "light.kitchen"
+        },
+        "output": {
+          "error": "`zwave_js.set_lock_usercode` targets lock entities, not `light.kitchen`",
+          "ok": false
+        }
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "*"
+            ]
+          },
+          "call": "homeassistant.turn_on",
+          "target": "light.kitchen"
+        },
+        "output": {
+          "ok": true
+        }
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "*"
+            ]
+          },
+          "call": "persistent_notification.create",
+          "target": "light.kitchen"
+        },
+        "output": {
+          "error": "`persistent_notification.create` takes no target",
+          "ok": false
+        }
+      },
+      {
+        "input": {
+          "access": {
+            "owns": [
+              "script.ab_x_run"
+            ]
+          },
+          "call": "light.turn_on",
+          "target": "script.ab_x_run"
+        },
+        "output": {
+          "error": "`light.turn_on` targets light entities, not `script.ab_x_run`",
+          "ok": false
+        }
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "*"
+            ]
+          },
+          "call": "notify.mobile_app_pixel",
+          "target": "light.kitchen"
+        },
+        "output": {
+          "ok": true
+        }
+      },
+      {
+        "input": {
+          "access": {
+            "reads": [
+              "*"
+            ]
+          },
+          "call": "unknown.service",
+          "target": "light.kitchen"
+        },
+        "output": {
+          "ok": true
+        }
+      }
+    ]
+  },
+  "note": "Generated by addon/crates/manifest-rules/tests/fixture.rs. functions.<name> is an array of {input, output}. A bare input is the function's one argument; an object input names the arguments; required_sensitive takes a bare access object, or {access, classes, members, siblings} where classes maps an entity id to its live device class, members maps an entity id to the entities it lists in its entity_id attribute, and siblings maps an entity id to the other entities on its device (the entities of a domain are the ids the map holds); entity_needs_grant and call_refusal take the same classes and siblings; access_errors takes {access, requires} and the same optional classes, members and siblings, and an optional needed_elsewhere list of sensitive items something other than the access rows needs; owns_errors takes {app_id, owns, others} with others mapping each other app id to the entity ids it owns; prefix_conflict takes {a, b}; owned_prefix takes an app id. Functions that read a service take {service, description?, ...}: description is the service as Home Assistant describes it ({fields: {name: {selector: {type: {}}} | {fields: {...}} for a section}, target?, response?}); absent, it is Service.description of the catalogue entry; null, the service has no description. acts_indirectly takes {service, description?, entity}, and Home Assistant has a service when the catalogue lists it. granted lists the items an admin granted. target_ids, entity_id_arg, call_plan and expand_members output {ok} or {error}; the plan holds targets (the call's own target keys, then one map per resolving field), sensitive (service_reasons: why the service needs a grant) and expects_entities; resolving takes a selector type or null and outputs the RESOLVING_SELECTORS name or null; RESOLVING_SELECTORS maps a selector type to the target key its value is filed under (null: a whole target, whose target keys are read and whose other keys are ignored); call_refusal outputs null or {code, message} and takes the plan as call_plan gives it. The catalogue argument of every function that takes one is the top-level catalogue. target_ok outputs {ok: true} or {ok: false, error}. parse_sel outputs null or {kind: all | domain | entity, ...}.",
+  "schema": 1
+}

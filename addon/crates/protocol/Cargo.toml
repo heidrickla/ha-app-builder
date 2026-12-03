@@ -1,0 +1,37 @@
+[package]
+name = "protocol"
+version = "0.1.0"
+description = "The channel between the App Builder warden and the processes it serves: the messages, the passing of file descriptors and the checks on both"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[features]
+# The requests that exist for tests: a start of any program as a stand-in user, and the hold of
+# a user's lock. A build without it cannot parse them, so the add-on's warden refuses them.
+stand-in = []
+
+[dependencies]
+rustix = { version = "1.1", default-features = false, features = ["std", "fs", "net", "pipe", "process", "pty", "stdio", "time"] }
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+# To ask a channel's socket for timestamps, the ancillary data no peer sends.
+nix = { version = "0.31", default-features = false, features = ["socket"] }
+rustix = { version = "1.1", default-features = false, features = ["std", "fs", "net", "pipe", "process", "pty"] }
+tempfile.workspace = true
+
+# The workspace table, except that this crate implements what disallowed_methods and
+# disallowed_types refuse (crates/programs/tests/root_paths.rs compares the two).
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing_errors_doc = "allow"
+too_many_lines = "allow"
+disallowed_methods = "allow"
+disallowed_types = "allow"

@@ -1,0 +1,56 @@
+[package]
+name = "supervise"
+version = "0.1.0"
+description = "The builder's side of the warden: every child the App Builder add-on starts is started, held and ended by the warden, in its own group, ended by group and by uid"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+# A warden that answers starts with descriptors of the wrong kind, or floods the client, for
+# the client's checks. Only a stand-in build has it.
+[[bin]]
+name = "hostile-warden"
+path = "tests/fakes/hostile_warden.rs"
+test = false
+required-features = ["stand-in"]
+
+[features]
+# Specs for stand-in users, stand-in starts, and a warden of the process's own and the choice
+# of it, for tests that run as root. Never on in the add-on. The warden the tests start must be
+# a stand-in build too (crates/warden).
+stand-in = ["protocol/stand-in"]
+
+[dependencies]
+programs = { version = "0.1.0", path = "../programs" }
+protocol = { version = "0.1.0", path = "../protocol" }
+rootfs = { version = "0.1.0", path = "../rootfs" }
+rustix = { version = "1.1", default-features = false, features = ["std", "fs", "net", "process", "stdio", "termios"] }
+tokio = { workspace = true, features = ["process", "io-util", "rt-multi-thread", "time"] }
+tracing.workspace = true
+
+[dev-dependencies]
+supervise = { path = ".", features = ["stand-in"] }
+# The lifetime test starts stand-ins with the specs these crates build.
+agents = { version = "0.4.0", path = "../agents" }
+harness = { version = "0.1.0", path = "../harness" }
+builder = { version = "0.4.0", path = "../builder" }
+# The table's rules, which the lifetime test feeds the add-on's own specs through.
+warden = { version = "0.4.0", path = "../warden" }
+proc-macro2 = "1"
+syn = { version = "2", features = ["full", "visit"] }
+tempfile.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "time", "process"] }
+
+# The workspace table, except that this crate implements what disallowed_methods and
+# disallowed_types refuse (crates/programs/tests/root_paths.rs compares the two).
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing_errors_doc = "allow"
+too_many_lines = "allow"
+disallowed_methods = "allow"
+disallowed_types = "allow"

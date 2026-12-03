@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "fixtures": {
+    "states": [],
+    "stores": { "user": {}, "shared": {} }
+  },
+  "tests": [
+    {
+      "name": "multiplies, refuses to divide by zero and keeps the person's results",
+      "checks": [0, 1, 2, 3],
+      "viewports": ["phone", "desktop"],
+      "steps": [
+        { "fill": { "role": "spinbutton", "name": "First number" }, "value": "12" },
+        { "fill": { "role": "spinbutton", "name": "Second number" }, "value": "3" },
+        { "click": { "role": "button", "name": "Multiply" } },
+        { "expect_text": "36" },
+        { "fill": { "role": "spinbutton", "name": "Second number" }, "value": "0" },
+        { "click": { "role": "button", "name": "Divide" } },
+        { "expect_text": "Error" }
+      ],
+      "expect": {
+        "calls": [],
+        "forbid": ["homeassistant.turn_on"]
+      }
+    }
+  ]
+}

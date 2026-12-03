@@ -1,0 +1,1055 @@
+{
+  "category": { "id": "dashboards", "name": "Wall dashboards", "icon": "tablet" },
+  "samples": [
+    {
+      "id": "hallway-panel",
+      "name": "Hallway panel",
+      "icon": "door",
+      "blurb": "A panel by the front door with the time, weather, who is home and a switch-off-on-leaving button.",
+      "chip": "Hallway panel by the front door",
+      "outcome": "build",
+      "prompt": "I want a panel on the tablet by the front door. Time, weather, who's home, and a button that turns off all the lights when we leave.",
+      "reply": "Reads <code>weather.home</code>, every <code>person</code> and every <code>light</code>, so a new person or light appears without a rebuild. The Leaving button turns off the lights that are on and nothing else; the app never turns a light on. Give the tablet's user access and it opens without an admin login. A card per room shows which lights are on.",
+      "access": {
+        "reads": ["weather.home", "person.*", "light.*"],
+        "calls": ["light.turn_off", "weather.get_forecasts"]
+      },
+      "checks": [
+        { "when": "Press Leaving with three lights on", "then": "All three turn off and the count reads 0 lights on", "call": "light.turn_off", "target": "light.hallway" },
+        { "when": "The lounge light is on", "then": "The Lounge card reads 1 light on and the other rooms read Off" },
+        { "when": "Sam leaves for work", "then": "S moves from the Home bubble to Away within a minute" },
+        { "when": "Open on a tablet in portrait", "then": "The clock, weather, people and button fit without scrolling" },
+        { "when": "A light is turned on at the wall", "then": "The count goes up by one within 5 seconds" },
+        { "when": "Any time", "then": "The app never turns a light on", "forbid": "light.turn_on" },
+        { "when": "Open the page", "then": "The three-day forecast strip loads", "call": "weather.get_forecasts", "target": "weather.home" }
+      ],
+      "preview": {
+        "state": { "temp": 12, "sky": "cloudy", "hall": true, "lounge": true, "kitchen": true },
+        "cards": [
+          {
+            "widgets": [
+              { "type": "clock", "format": "datetime" },
+              {
+                "type": "weather",
+                "condition": "$sky",
+                "temp": "$temp",
+                "unit": "°C",
+                "sub": "Rain from 15:00, take a coat",
+                "forecast": [
+                  { "day": "Thu", "condition": "rainy", "hi": 12, "lo": 7 },
+                  { "day": "Fri", "condition": "cloudy", "hi": 13, "lo": 8 },
+                  { "day": "Sat", "condition": "sunny", "hi": 16, "lo": 8 },
+                  { "day": "Sun", "condition": "partlycloudy", "hi": 15, "lo": 7 }
+                ],
+                "ranges": true
+              }
+            ]
+          },
+          {
+            "title": "Who's home",
+            "widgets": [
+              { "type": "zones", "items": [
+                { "name": "Home", "icon": "home", "people": ["Alex", "Riley"] },
+                { "name": "Work", "icon": "books", "people": ["Sam"] },
+                { "name": "School", "icon": "school", "people": [] }
+              ] }
+            ]
+          },
+          {
+            "title": "Leaving",
+            "widgets": [
+              { "type": "room", "items": [{ "name": "Hall", "icon": "door", "lights": "=hall" }, { "name": "Lounge", "icon": "tv", "lights": "=lounge" }, { "name": "Kitchen", "icon": "fork", "lights": "=kitchen" }] },
+              { "type": "stats", "items": [{ "label": "Lights on", "value": "{=hall + lounge + kitchen}" }] },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Leaving: lights off",
+                  "icon": "power",
+                  "style": "primary",
+                  "show": "=hall + lounge + kitchen > 0",
+                  "action": {
+                    "call": "light.turn_off",
+                    "target": ["light.hallway", "light.lounge", "light.kitchen"],
+                    "do": [{ "set": "hall", "to": false }, { "set": "lounge", "to": false }, { "set": "kitchen", "to": false }],
+                    "toast": "All lights off"
+                  }
+                }
+              ] },
+              { "type": "notice", "tone": "ok", "text": "All lights are off.", "show": "=hall + lounge + kitchen == 0" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "bedside-panel",
+      "name": "Bedside panel",
+      "icon": "bed",
+      "blurb": "A bedside tablet with a lamp slider, the bedroom thermostat and a goodnight button.",
+      "outcome": "build",
+      "prompt": "Bedside tablet: lamp brightness, the bedroom temperature, and a goodnight button that switches the lamp off.",
+      "reply": "Reads <code>light.bedroom_lamp</code> and <code>climate.bedroom</code>. The slider sets the lamp brightness, the dial sets the bedroom target, and Goodnight turns the lamp off. It does not change the heating mode, only the target temperature. Tablet access only, no admin login needed.",
+      "access": {
+        "reads": ["light.bedroom_lamp", "climate.bedroom"],
+        "calls": ["light.turn_on", "light.turn_off", "climate.set_temperature"]
+      },
+      "checks": [
+        { "when": "Drag the slider to 30% and release", "then": "The lamp is on at 30%", "call": "light.turn_on", "target": "light.bedroom_lamp" },
+        { "when": "Press plus twice on the dial from 18", "then": "The bedroom target is 19", "call": "climate.set_temperature", "target": "climate.bedroom" },
+        { "when": "Press Goodnight", "then": "The lamp turns off and the slider reads 0%", "call": "light.turn_off", "target": "light.bedroom_lamp" },
+        { "when": "Any time", "then": "The app never changes the heating mode", "forbid": "climate.set_hvac_mode" }
+      ],
+      "preview": {
+        "state": { "lamp": 40, "target": 18 },
+        "cards": [
+          {
+            "widgets": [
+              { "type": "clock", "format": "time" },
+              { "type": "thermostat", "label": "Bedroom", "current": 19.5, "bind": "target", "min": 15, "max": 24, "step": 0.5, "unit": "°C", "mode": "heat",
+                "action": { "call": "climate.set_temperature", "target": "climate.bedroom", "data": { "temperature": "$target" } } },
+              { "type": "slider", "label": "Lamp", "bind": "lamp", "min": 0, "max": 100, "step": 5, "unit": "%",
+                "action": { "call": "light.turn_on", "target": "light.bedroom_lamp", "data": { "brightness_pct": "$lamp" } } },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Goodnight",
+                  "icon": "moon",
+                  "style": "primary",
+                  "action": { "call": "light.turn_off", "target": "light.bedroom_lamp", "do": [{ "set": "lamp", "to": 0 }] }
+                }
+              ] }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Add a sleep timer",
+          "prompt": "Add a sleep timer so the lamp goes off by itself after 20 minutes.",
+          "reply": "Added a timer the app owns, <code>timer.bedside_sleep</code>, and an automation, <code>automation.bedside_sleep_off</code>, that turns the lamp off when it ends. Both run with the page closed, and both are removed with the app. The dial and slider are unchanged.",
+          "access": {
+            "reads": ["light.bedroom_lamp", "climate.bedroom"],
+            "calls": ["light.turn_on", "light.turn_off", "climate.set_temperature", "timer.start", "timer.cancel"],
+            "owns": ["timer.bedside_sleep", "automation.bedside_sleep_off"]
+          },
+          "checks": [
+            { "when": "Press Sleep in 20 min", "then": "The countdown starts at 20:00", "call": "timer.start", "target": "timer.bedside_sleep" },
+            { "when": "The countdown reaches 0 with the page closed", "then": "The lamp turns off", "call": "light.turn_off", "target": "light.bedroom_lamp" },
+            { "when": "Press Cancel timer at 12:00 left", "then": "The countdown stops and the lamp stays on", "call": "timer.cancel", "target": "timer.bedside_sleep" },
+            { "when": "Drag the slider to 30% and release", "then": "The lamp is on at 30%", "call": "light.turn_on", "target": "light.bedroom_lamp" },
+            { "when": "Press plus on the dial", "then": "The target goes up by 0.5", "call": "climate.set_temperature", "target": "climate.bedroom" }
+          ],
+          "preview": {
+            "state": { "lamp": 40, "target": 18, "sleep": 0 },
+            "tick": { "sleep": -1 },
+            "cards": [
+              {
+                "widgets": [
+                  { "type": "clock", "format": "time" },
+                  { "type": "thermostat", "label": "Bedroom", "current": 19.5, "bind": "target", "min": 15, "max": 24, "step": 0.5, "unit": "°C", "mode": "heat",
+                    "action": { "call": "climate.set_temperature", "target": "climate.bedroom", "data": { "temperature": "$target" } } },
+                  { "type": "slider", "label": "Lamp", "bind": "lamp", "min": 0, "max": 100, "step": 5, "unit": "%",
+                    "action": { "call": "light.turn_on", "target": "light.bedroom_lamp", "data": { "brightness_pct": "$lamp" } } },
+                  {
+                    "type": "timer",
+                    "label": "Sleep in 20 min",
+                    "bind": "sleep",
+                    "seconds": 1200,
+                    "start": { "call": "timer.start", "target": "timer.bedside_sleep", "data": { "duration": "00:20:00" } },
+                    "cancel": { "call": "timer.cancel", "target": "timer.bedside_sleep" }
+                  },
+                  { "type": "buttons", "items": [
+                    {
+                      "label": "Goodnight",
+                      "icon": "moon",
+                      "style": "primary",
+                      "action": { "call": "light.turn_off", "target": "light.bedroom_lamp", "do": [{ "set": "lamp", "to": 0 }] }
+                    }
+                  ] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "living-room-remote",
+      "name": "Living room remote",
+      "icon": "tv",
+      "blurb": "A wall remote with now playing, volume and the living room lights.",
+      "outcome": "build",
+      "prompt": "A remote panel for the living room wall: what's playing with play, pause and skip, a volume slider, and a dimmer for the lights.",
+      "reply": "Reads <code>media_player.living_room</code> and <code>light.living_room</code>. The now-playing card shows the track and its progress, and the controls play or pause, skip and set the volume. The dimmer sets the light brightness. The app never powers the speaker or the TV off.",
+      "access": {
+        "reads": ["media_player.living_room", "light.living_room"],
+        "calls": ["media_player.media_play_pause", "media_player.media_next_track", "media_player.media_previous_track", "media_player.volume_set", "light.turn_on"]
+      },
+      "checks": [
+        { "when": "Press pause while a track plays", "then": "The speaker pauses and the button changes to play", "call": "media_player.media_play_pause", "target": "media_player.living_room" },
+        { "when": "Press next", "then": "The title and artist change to the next track", "call": "media_player.media_next_track", "target": "media_player.living_room" },
+        { "when": "Press previous", "then": "The previous track plays", "call": "media_player.media_previous_track", "target": "media_player.living_room" },
+        { "when": "Drag volume to 35% and release", "then": "The speaker volume is 0.35", "call": "media_player.volume_set", "target": "media_player.living_room" },
+        { "when": "Drag the dimmer to 20% and release", "then": "The living room light is at 20%", "call": "light.turn_on", "target": "light.living_room" },
+        { "when": "Any time", "then": "The app never turns the speaker off", "forbid": "media_player.turn_off" }
+      ],
+      "preview": {
+        "state": { "playing": true, "vol": 35, "dim": 60, "pos": 83 },
+        "tick": { "pos": 1 },
+        "cards": [
+          {
+            "widgets": [
+              {
+                "type": "media",
+                "title": "Blue Hour",
+                "artist": "The Quiet Fields",
+                "sub": "Living room speaker",
+                "bind": "playing",
+                "duration": 214,
+                "position": "pos",
+                "play": { "call": "media_player.media_play_pause", "target": "media_player.living_room", "do": [{ "toggle": "playing" }] },
+                "pause": { "call": "media_player.media_play_pause", "target": "media_player.living_room", "do": [{ "toggle": "playing" }] },
+                "next": { "call": "media_player.media_next_track", "target": "media_player.living_room" },
+                "prev": { "call": "media_player.media_previous_track", "target": "media_player.living_room" }
+              },
+              { "type": "slider", "label": "Volume", "bind": "vol", "min": 0, "max": 100, "step": 5, "unit": "%",
+                "action": { "call": "media_player.volume_set", "target": "media_player.living_room", "data": { "volume_level": "=vol / 100" } } }
+            ]
+          },
+          {
+            "title": "Lights",
+            "widgets": [
+              { "type": "slider", "label": "Living room", "bind": "dim", "min": 0, "max": 100, "step": 10, "unit": "%",
+                "action": { "call": "light.turn_on", "target": "light.living_room", "data": { "brightness_pct": "$dim" } } }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "guest-welcome",
+      "name": "Guest room welcome",
+      "icon": "gift",
+      "blurb": "A welcome screen for the guest room with Wi-Fi name, weather, and light and heat controls.",
+      "outcome": "build",
+      "prompt": "Put a welcome screen on the tablet in the guest room. It should say hello, show the Wi-Fi name, today's weather and let them control the room light and the temperature. No other rooms.",
+      "reply": "Reads only <code>light.guest_room</code>, <code>climate.guest_room</code>, <code>weather.home</code> and <code>sun.sun</code> (for sunset), so guests see and change nothing outside their room. The Wi-Fi name is plain text you can edit. The password stays off the screen and is printed on the card on the desk. Give the guest tablet its own user with access to this app only. The dial says when the heating is running.",
+      "access": {
+        "reads": ["light.guest_room", "climate.guest_room", "weather.home", "sun.sun"],
+        "calls": ["light.turn_on", "light.turn_off", "climate.set_temperature", "weather.get_forecasts"]
+      },
+      "checks": [
+        { "when": "Press the light toggle", "then": "The guest room light switches on and the toggle shows on", "call": "light.turn_on", "target": "light.guest_room" },
+        { "when": "Press the light toggle again", "then": "The light switches off", "call": "light.turn_off", "target": "light.guest_room" },
+        { "when": "Press plus on the dial from 20", "then": "The guest room target is 20.5", "call": "climate.set_temperature", "target": "climate.guest_room" },
+        { "when": "Open the page", "then": "The daylight card shows sunrise and sunset for the stay" },
+        { "when": "Sign in as the guest tablet user", "then": "Only this app is listed and no other room appears" },
+        { "when": "Any time", "then": "The app never shows a password or any other room's controls", "forbid": "light.toggle" },
+        { "when": "Open the page", "then": "The forecast for the stay loads", "call": "weather.get_forecasts", "target": "weather.home" }
+      ],
+      "preview": {
+        "state": { "lamp": false, "target": 20 },
+        "cards": [
+          {
+            "widgets": [
+              { "type": "notice", "tone": "info", "text": "Welcome. Wi-Fi network: HomeGuest. The password is on the card on the desk." },
+              {
+                "type": "weather",
+                "condition": "partlycloudy",
+                "temp": 15,
+                "unit": "°C",
+                "sub": "Dry all day, a good afternoon for a walk",
+                "forecast": [{ "day": "Sat", "condition": "sunny", "hi": 17, "lo": 9 }, { "day": "Sun", "condition": "cloudy", "hi": 14, "lo": 9 }, { "day": "Mon", "condition": "rainy", "hi": 12, "lo": 8 }],
+                "ranges": true
+              }
+            ]
+          },
+          { "title": "Daylight", "widgets": [{ "type": "sun", "sunrise": "07:12", "sunset": "17:41", "dawn": "06:41", "noon": "12:27", "dusk": "18:12", "now": "14:05" }] },
+          {
+            "title": "Your room",
+            "widgets": [
+              { "type": "rows", "items": [
+                {
+                  "icon": "bulb",
+                  "name": "Room light",
+                  "toggle": "$lamp",
+                  "action": { "call": "light.turn_on", "target": "light.guest_room", "do": [{ "toggle": "lamp" }] }
+                }
+              ] },
+              {
+                "type": "thermostat",
+                "label": "Room",
+                "current": 19,
+                "bind": "target",
+                "min": 16,
+                "max": 24,
+                "step": 0.5,
+                "unit": "°C",
+                "mode": "heat",
+                "action": { "call": "climate.set_temperature", "target": "climate.guest_room", "data": { "temperature": "$target" } },
+                "hvac": "heating"
+              },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Light off",
+                  "icon": "bulb",
+                  "show": "$lamp",
+                  "action": { "call": "light.turn_off", "target": "light.guest_room", "do": [{ "set": "lamp", "to": false }] }
+                }
+              ] }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "bin-day",
+      "name": "Bin day",
+      "icon": "trash",
+      "blurb": "Which bin goes out this week, how many days are left, and a reminder the evening before.",
+      "outcome": "build",
+      "prompt": "Bin day screen for the hall: which bin this week (green and grey alternate, grey is this week), days until collection on Thursday, and ping Alex's phone at 7pm the night before. Mark when the bins are out.",
+      "reply": "Built a switch the app owns, <code>input_boolean.bins_out</code>, for the Bins are out button, and an automation, <code>automation.bin_reminder</code>, that sends a notice to Alex's phone at 19:00 on Wednesday unless the bins are already out. It runs with the page closed. The bins switch resets on Thursday at noon. The grey and green rotation is kept in the automation, not guessed. Each bin has its own colour and says how many days are left.",
+      "access": {
+        "reads": [],
+        "calls": ["input_boolean.turn_on", "input_boolean.turn_off", "notify.mobile_app_alex_phone"],
+        "owns": ["input_boolean.bins_out", "automation.bin_reminder"],
+        "sensitive": ["notify.mobile_app_alex_phone"]
+      },
+      "grant": {
+        "text": "Allow this app to send notifications to <code>notify.mobile_app_alex_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+        "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+      },
+      "checks": [
+        { "when": "Wednesday 19:00 with the bins not out", "then": "Alex's phone gets Grey bin out tonight", "call": "notify.mobile_app_alex_phone" },
+        { "when": "Wednesday 19:00 with the bins already out", "then": "No notice is sent" },
+        { "when": "Press Bins are out", "then": "The tile turns green and shows Done", "call": "input_boolean.turn_on", "target": "input_boolean.bins_out" },
+        { "when": "Thursday 12:00", "then": "The switch resets to not out", "call": "input_boolean.turn_off", "target": "input_boolean.bins_out" },
+        { "when": "Open the app", "then": "Each bin has its own colour with the days left, grey in 3 days and green in 10" },
+        { "when": "Open on Monday", "then": "It reads 3 days to grey bin collection" }
+      ],
+      "preview": {
+        "state": { "out": false, "days": 3 },
+        "cards": [
+          {
+            "title": "This week",
+            "widgets": [
+              { "type": "tile", "icon": "trash", "name": "Grey bin", "state": "Thursday", "tone": "warn", "on": "!$out" },
+              { "type": "stats", "items": [{ "label": "Days left", "value": "{days}" }, { "label": "Next week", "value": "Green" }] },
+              {
+                "type": "calendar",
+                "view": "list",
+                "next": true,
+                "calendars": [{ "id": "grey", "label": "Grey bin", "color": "grey", "icon": "trash" }, { "id": "green", "label": "Green bin", "color": "green", "icon": "leaf" }],
+                "events": [
+                  { "title": "Grey bin out", "calendar": "grey", "day": 3, "all_day": true, "sub": "Thursday" },
+                  { "title": "Green bin out", "calendar": "green", "day": 10, "all_day": true, "sub": "Thursday" },
+                  { "title": "Grey bin out", "calendar": "grey", "day": 17, "all_day": true, "sub": "Thursday" },
+                  { "title": "Green bin out", "calendar": "green", "day": 24, "all_day": true, "sub": "Thursday" }
+                ]
+              },
+              { "type": "notice", "tone": "ok", "text": "Done. The bins are out.", "show": "$out" },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Bins are out",
+                  "icon": "check",
+                  "style": "primary",
+                  "show": "!$out",
+                  "action": { "call": "input_boolean.turn_on", "target": "input_boolean.bins_out", "do": [{ "set": "out", "to": true }] }
+                },
+                {
+                  "label": "Not out yet",
+                  "style": "plain",
+                  "show": "$out",
+                  "action": { "call": "input_boolean.turn_off", "target": "input_boolean.bins_out", "do": [{ "set": "out", "to": false }] }
+                },
+                { "label": "Send a reminder now", "icon": "bell", "style": "plain", "action": { "call": "notify.mobile_app_alex_phone", "data": { "message": "Grey bin out tonight" }, "toast": "Reminder sent" } }
+              ] }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Remind both of us",
+          "prompt": "Also remind Sam.",
+          "reply": "The 19:00 reminder now goes to Alex's and Sam's phones. Each phone is a separate notify service, so the app can call two and nothing else.",
+          "access": {
+            "reads": [],
+            "calls": ["input_boolean.turn_on", "input_boolean.turn_off", "notify.mobile_app_alex_phone", "notify.mobile_app_sam_phone"],
+            "owns": ["input_boolean.bins_out", "automation.bin_reminder"],
+            "sensitive": ["notify.mobile_app_alex_phone", "notify.mobile_app_sam_phone"]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_alex_phone</code> and <code>notify.mobile_app_sam_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            { "when": "Wednesday 19:00 with the bins not out", "then": "Alex's phone gets the notice", "call": "notify.mobile_app_alex_phone" },
+            { "when": "Wednesday 19:00 with the bins not out", "then": "Sam's phone gets the same notice", "call": "notify.mobile_app_sam_phone" },
+            { "when": "Press Bins are out", "then": "The tile turns green", "call": "input_boolean.turn_on", "target": "input_boolean.bins_out" },
+            { "when": "Thursday 12:00", "then": "The switch resets", "call": "input_boolean.turn_off", "target": "input_boolean.bins_out" },
+            { "when": "Open the app", "then": "Each bin has its own colour with the days left, grey in 3 days and green in 10" },
+            { "when": "Any time", "then": "No other phone is notified", "forbid": "notify.notify" }
+          ],
+          "preview": {
+            "state": { "out": false, "days": 3 },
+            "cards": [
+              {
+                "title": "This week",
+                "widgets": [
+                  { "type": "tile", "icon": "trash", "name": "Grey bin", "state": "Thursday", "tone": "warn", "on": "!$out" },
+                  { "type": "stats", "items": [{ "label": "Days left", "value": "{days}" }, { "label": "Reminds", "value": "Alex, Sam" }] },
+                  {
+                    "type": "calendar",
+                    "view": "list",
+                    "next": true,
+                    "calendars": [{ "id": "grey", "label": "Grey bin", "color": "grey", "icon": "trash" }, { "id": "green", "label": "Green bin", "color": "green", "icon": "leaf" }],
+                    "events": [
+                      { "title": "Grey bin out", "calendar": "grey", "day": 3, "all_day": true, "sub": "Thursday" },
+                      { "title": "Green bin out", "calendar": "green", "day": 10, "all_day": true, "sub": "Thursday" },
+                      { "title": "Grey bin out", "calendar": "grey", "day": 17, "all_day": true, "sub": "Thursday" },
+                      { "title": "Green bin out", "calendar": "green", "day": 24, "all_day": true, "sub": "Thursday" }
+                    ]
+                  },
+                  { "type": "notice", "tone": "ok", "text": "Done. The bins are out.", "show": "$out" },
+                  { "type": "buttons", "items": [
+                    {
+                      "label": "Bins are out",
+                      "icon": "check",
+                      "style": "primary",
+                      "show": "!$out",
+                      "action": { "call": "input_boolean.turn_on", "target": "input_boolean.bins_out", "do": [{ "set": "out", "to": true }] }
+                    },
+                    {
+                      "label": "Not out yet",
+                      "style": "plain",
+                      "show": "$out",
+                      "action": { "call": "input_boolean.turn_off", "target": "input_boolean.bins_out", "do": [{ "set": "out", "to": false }] }
+                    },
+                    { "label": "Remind Alex", "icon": "bell", "style": "plain", "action": { "call": "notify.mobile_app_alex_phone", "data": { "message": "Grey bin out tonight" }, "toast": "Alex reminded" } },
+                    { "label": "Remind Sam", "icon": "bell", "style": "plain", "action": { "call": "notify.mobile_app_sam_phone", "data": { "message": "Grey bin out tonight" }, "toast": "Sam reminded" } }
+                  ] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "outdoor-big-numbers",
+      "name": "Outdoor weather, big numbers",
+      "icon": "cloudsun",
+      "blurb": "Garden station readings in large type for a screen by the back door.",
+      "chip": "Outdoor weather in big numbers",
+      "outcome": "build",
+      "prompt": "Big readable numbers by the back door from the garden weather station: temperature, wind, rain today, UV, plus the next few days.",
+      "reply": "Reads <code>weather.home</code> and four sensors from the garden station: temperature, wind speed, rain today and UV index. Numbers are large and the temperature history is one line over 24 hours. It only reads: the next few days come from <code>weather.get_forecasts</code> and it changes nothing. The temperature line is drawn over yesterday's, the forecast shows by the hour and as a range per day, and a daylight card reads <code>sun.sun</code>.",
+      "access": {
+        "reads": ["weather.home", "sensor.garden_temperature", "sensor.garden_wind_speed", "sensor.garden_rain_today", "sensor.garden_uv_index", "sun.sun"],
+        "calls": ["weather.get_forecasts"]
+      },
+      "checks": [
+        { "when": "Open the app from 2 metres away", "then": "The temperature is readable at a glance" },
+        { "when": "Wind rises from 10 to 25 km/h", "then": "The wind number updates within a minute" },
+        { "when": "The UV index is 6 or more", "then": "The UV gauge turns to the high band" },
+        { "when": "Compare the temperature line with the sensor history", "then": "The last point matches the current reading" },
+        { "when": "Compare the grey line with yesterday's history", "then": "Each point matches yesterday's reading at that hour" },
+        { "when": "The sun sets at 17:41", "then": "The daylight card shows the time left and the day length" },
+        { "when": "Open the page", "then": "The next few days load", "call": "weather.get_forecasts", "target": "weather.home" },
+        { "when": "Any time", "then": "The app changes nothing in the home", "forbid": "homeassistant.turn_off" }
+      ],
+      "preview": {
+        "state": {},
+        "cards": [
+          {
+            "widgets": [
+              { "type": "stats", "items": [{ "label": "Outside", "value": "14.6", "unit": "°C" }, { "label": "Wind", "value": "18", "unit": "km/h" }, { "label": "Rain today", "value": "2.4", "unit": "mm" }] },
+              { "type": "gauge", "label": "UV index", "value": 6, "min": 0, "max": 11, "unit": "" },
+              { "type": "chart", "kind": "line", "unit": "°C", "now": 9, "labels": ["00", "02", "04", "06", "08", "10", "12", "14", "16", "18", "20", "22"], "values": [8.1, 7.4, 6.9, 7.2, 9.8, 12.4, 14.9, 16.1, 15.3, 13.2, 10.8, 9.4],
+                "compare": { "label": "Yesterday", "values": [7.6, 7.0, 6.2, 6.5, 8.9, 11.6, 13.8, 15.2, 14.6, 12.5, 10.1, 8.8] } }
+            ]
+          },
+          {
+            "widgets": [
+              {
+                "type": "weather",
+                "condition": "partlycloudy",
+                "temp": 15,
+                "unit": "°C",
+                "sub": "Gusts to 32 km/h this afternoon",
+                "forecast": [
+                  { "day": "Wed", "condition": "rainy", "hi": 12, "lo": 7 },
+                  { "day": "Thu", "condition": "cloudy", "hi": 13, "lo": 8 },
+                  { "day": "Fri", "condition": "sunny", "hi": 17, "lo": 7 },
+                  { "day": "Sat", "condition": "sunny", "hi": 18, "lo": 9 }
+                ],
+                "hourly": [
+                  { "time": "13:00", "condition": "partlycloudy", "temp": 15, "rain": 0 },
+                  { "time": "14:00", "condition": "partlycloudy", "temp": 15, "rain": 5 },
+                  { "time": "15:00", "condition": "cloudy", "temp": 14, "rain": 10 },
+                  { "time": "16:00", "condition": "cloudy", "temp": 13, "rain": 20 },
+                  { "time": "17:00", "condition": "rainy", "temp": 12, "rain": 50 },
+                  { "time": "18:00", "condition": "rainy", "temp": 11, "rain": 35 },
+                  { "time": "19:00", "condition": "cloudy", "temp": 10, "rain": 10 },
+                  { "time": "20:00", "condition": "clear-night", "temp": 9, "rain": 0 }
+                ],
+                "sunrise": "07:12",
+                "sunset": "17:41",
+                "ranges": true
+              }
+            ]
+          },
+          { "title": "Daylight", "widgets": [{ "type": "sun", "sunrise": "07:12", "sunset": "17:41", "dawn": "06:41", "noon": "12:27", "dusk": "18:12", "now": "13:20" }] }
+        ]
+      }
+    },
+    {
+      "id": "energy-wall",
+      "name": "Energy wall display",
+      "icon": "bolt",
+      "blurb": "Live power flow between solar, battery, grid and home, with today's use and solar share.",
+      "outcome": "build",
+      "prompt": "Wall display for energy. I want to see live where the power is going between solar, the battery, the grid and the house, plus the day so far.",
+      "reply": "Reads the four live power sensors, the battery charge and today's energy for use and solar. The diagram's dots move faster for bigger flows and the rings show the battery and the solar share of today's use. It only reads, so it calls no services.",
+      "access": {
+        "reads": ["sensor.solar_power", "sensor.battery_power", "sensor.grid_power", "sensor.home_power", "sensor.battery_level", "sensor.home_energy_today", "sensor.solar_energy_today"]
+      },
+      "checks": [
+        { "when": "Solar produces 3.2 kW and the house uses 1.1 kW", "then": "The dots move from solar to the home, the battery and the grid" },
+        { "when": "At night with the grid importing 0.4 kW", "then": "The grid-to-home link moves and the solar link is still" },
+        { "when": "Compare solar share with the energy dashboard", "then": "They match within 1 percentage point" },
+        { "when": "The battery charge is 18%", "then": "The battery ring turns red" },
+        { "when": "Any time", "then": "The app never changes the battery mode", "forbid": "number.set_value" }
+      ],
+      "preview": {
+        "state": {},
+        "cards": [
+          {
+            "title": "Right now",
+            "widgets": [
+              {
+                "type": "flow",
+                "nodes": [
+                  { "id": "home", "icon": "home", "label": "Home", "value": 1.1, "unit": "kW", "pos": "center" },
+                  { "id": "solar", "icon": "solar", "label": "Solar", "value": 3.2, "unit": "kW", "pos": "top" },
+                  { "id": "grid", "icon": "bolt", "label": "Grid", "value": 0.4, "unit": "kW", "pos": "left" },
+                  { "id": "battery", "icon": "battery", "label": "Battery", "value": 1.7, "unit": "kW", "pos": "right" }
+                ],
+                "links": [{ "from": "solar", "to": "home", "value": 1.1 }, { "from": "solar", "to": "battery", "value": 1.7 }, { "from": "solar", "to": "grid", "value": 0.4 }]
+              }
+            ]
+          },
+          {
+            "title": "Today",
+            "widgets": [
+              { "type": "rings", "items": [
+                { "label": "Battery", "value": 64, "max": 100, "unit": "%", "tone": "ok" },
+                { "label": "Solar share", "value": 72, "max": 100, "unit": "%", "sub": "of today's use" },
+                { "label": "Used", "value": 9.8, "max": 18, "unit": "kWh", "sub": "of a typical 18" }
+              ] },
+              {
+                "type": "chart",
+                "kind": "bars",
+                "unit": "kW",
+                "now": 13,
+                "labels": ["06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19"],
+                "values": [0.1, 0.6, 1.4, 2.3, 3.0, 3.5, 3.8, 3.2, 2.6, 1.8, 1.0, 0.4, 0.1, 0]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Alert on heavy grid import",
+          "prompt": "Ping my phone if we pull more than 4 kW from the grid for 10 minutes.",
+          "reply": "Added an automation the app owns, <code>automation.grid_import_alert</code>. When <code>sensor.grid_power</code> stays above 4 kW for 10 minutes it sends one notice to Alex's phone, then waits until the import drops below 4 kW before it can fire again. It runs with the page closed and is removed with the app.",
+          "access": {
+            "reads": ["sensor.solar_power", "sensor.battery_power", "sensor.grid_power", "sensor.home_power", "sensor.battery_level", "sensor.home_energy_today", "sensor.solar_energy_today"],
+            "calls": ["notify.mobile_app_alex_phone"],
+            "owns": ["automation.grid_import_alert"],
+            "sensitive": ["notify.mobile_app_alex_phone"]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_alex_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            { "when": "Grid import is 4.5 kW for 10 minutes", "then": "Alex's phone gets one notice", "call": "notify.mobile_app_alex_phone" },
+            { "when": "Grid import is 4.5 kW for 6 minutes then drops to 1 kW", "then": "No notice is sent" },
+            { "when": "Import stays above 4 kW for an hour after the notice", "then": "No second notice is sent" },
+            { "when": "Open the wall display", "then": "The diagram and rings are unchanged" },
+            { "when": "Any time", "then": "The app never switches a device off to cut the load", "forbid": "switch.turn_off" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "house-at-a-glance",
+      "name": "House at a glance",
+      "icon": "home",
+      "blurb": "A floor plan with the lights on, open doors and windows, and the temperature in each room.",
+      "outcome": "build",
+      "prompt": "A hallway screen that shows the whole house on a floor plan: which rooms have lights on, whether any door or window is open, and the temperature. Tapping a room toggles its light.",
+      "reply": "Reads every <code>light</code>, every door and window <code>binary_sensor</code>, every temperature and humidity <code>sensor</code>, so a new room appears without a rebuild. Tapping a room on the plan toggles its light, so the app can call <code>light.toggle</code> and nothing else. It does not touch locks, garage doors or cameras. Each room also has a card with its readings and a light switch.",
+      "access": {
+        "reads": ["light.*", "binary_sensor.*[door]", "binary_sensor.*[window]", "sensor.*[temperature]", "sensor.*[humidity]"],
+        "calls": ["light.toggle"]
+      },
+      "checks": [
+        { "when": "Tap the Kitchen room", "then": "Its light toggles and the room shades or clears", "call": "light.toggle", "target": "light.kitchen" },
+        { "when": "The back door sensor opens", "then": "A warning notice names the back door within 5 seconds" },
+        { "when": "All doors and windows are closed", "then": "The notice reads that everything is shut" },
+        { "when": "Compare the lounge reading with its sensor", "then": "They match to 0.1 degrees" },
+        { "when": "Open the app", "then": "Each room card shows its temperature, humidity, lights on and doors open" },
+        { "when": "Any time", "then": "The app never locks or unlocks a door", "forbid": "lock.unlock" }
+      ],
+      "preview": {
+        "state": { "kitchen": true, "lounge": false, "bedroom": false, "hall": true, "back": true },
+        "cards": [
+          {
+            "widgets": [
+              { "type": "stats", "items": [{ "label": "Lights on", "value": "{=kitchen + lounge + bedroom + hall}" }, { "label": "Inside", "value": "21.4", "unit": "°C" }] },
+              { "type": "floorplan", "rooms": [
+                {
+                  "name": "Kitchen",
+                  "x": 0,
+                  "y": 0,
+                  "w": 5,
+                  "h": 4,
+                  "on": "$kitchen",
+                  "value": "22.1°",
+                  "action": { "call": "light.toggle", "target": "light.kitchen", "do": [{ "toggle": "kitchen" }] }
+                },
+                {
+                  "name": "Lounge",
+                  "x": 5,
+                  "y": 0,
+                  "w": 7,
+                  "h": 4,
+                  "on": "$lounge",
+                  "value": "21.4°",
+                  "action": { "call": "light.toggle", "target": "light.lounge", "do": [{ "toggle": "lounge" }] }
+                },
+                {
+                  "name": "Hall",
+                  "x": 0,
+                  "y": 4,
+                  "w": 4,
+                  "h": 4,
+                  "on": "$hall",
+                  "value": "19.8°",
+                  "action": { "call": "light.toggle", "target": "light.hall", "do": [{ "toggle": "hall" }] }
+                },
+                {
+                  "name": "Bedroom",
+                  "x": 4,
+                  "y": 4,
+                  "w": 8,
+                  "h": 4,
+                  "on": "$bedroom",
+                  "value": "18.9°",
+                  "action": { "call": "light.toggle", "target": "light.bedroom", "do": [{ "toggle": "bedroom" }] }
+                }
+              ] },
+              { "type": "notice", "tone": "warn", "text": "The back door is open.", "show": "$back" },
+              { "type": "notice", "tone": "ok", "text": "Every door and window is shut.", "show": "!$back" },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Back door closed",
+                  "style": "plain",
+                  "show": "$back",
+                  "action": { "do": [{ "set": "back", "to": false }] }
+                }
+              ] }
+            ]
+          },
+          {
+            "title": "Rooms",
+            "widgets": [
+              { "type": "room", "items": [
+                {
+                  "name": "Kitchen",
+                  "icon": "fork",
+                  "temp": 22.1,
+                  "humidity": 48,
+                  "lights": "=kitchen",
+                  "doors": "=back",
+                  "toggles": [{ "icon": "bulb", "label": "Light", "bind": "kitchen", "action": { "call": "light.toggle", "target": "light.kitchen" } }]
+                },
+                {
+                  "name": "Lounge",
+                  "icon": "tv",
+                  "temp": 21.4,
+                  "humidity": 45,
+                  "lights": "=lounge",
+                  "toggles": [{ "icon": "bulb", "label": "Light", "bind": "lounge", "action": { "call": "light.toggle", "target": "light.lounge" } }]
+                },
+                {
+                  "name": "Hall",
+                  "icon": "door",
+                  "temp": 19.8,
+                  "humidity": 52,
+                  "lights": "=hall",
+                  "toggles": [{ "icon": "bulb", "label": "Light", "bind": "hall", "action": { "call": "light.toggle", "target": "light.hall" } }]
+                },
+                {
+                  "name": "Bedroom",
+                  "icon": "bed",
+                  "temp": 18.9,
+                  "humidity": 50,
+                  "lights": "=bedroom",
+                  "toggles": [{ "icon": "bulb", "label": "Light", "bind": "bedroom", "action": { "call": "light.toggle", "target": "light.bedroom" } }]
+                }
+              ] }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Add an everything-off button",
+          "prompt": "Add a button that turns off every light.",
+          "reply": "Added Everything off, which turns off the lights that are on. The app can now also call <code>light.turn_off</code>. It still never turns a light on except by the room tap, which toggles. The room cards are unchanged.",
+          "access": {
+            "reads": ["light.*", "binary_sensor.*[door]", "binary_sensor.*[window]", "sensor.*[temperature]", "sensor.*[humidity]"],
+            "calls": ["light.toggle", "light.turn_off"]
+          },
+          "checks": [
+            { "when": "Press Everything off with the kitchen and hall lights on", "then": "Both turn off and the count reads 0", "call": "light.turn_off", "target": "light.kitchen" },
+            { "when": "Tap the Lounge room", "then": "Its light toggles", "call": "light.toggle", "target": "light.lounge" },
+            { "when": "All lights are already off", "then": "Everything off is hidden" },
+            { "when": "Open the app", "then": "Each room card shows its temperature, humidity, lights on and doors open" },
+            { "when": "Any time", "then": "The app never locks or unlocks a door", "forbid": "lock.unlock" }
+          ],
+          "preview": {
+            "state": { "kitchen": true, "lounge": false, "bedroom": false, "hall": true, "back": true },
+            "cards": [
+              {
+                "widgets": [
+                  { "type": "stats", "items": [{ "label": "Lights on", "value": "{=kitchen + lounge + bedroom + hall}" }, { "label": "Inside", "value": "21.4", "unit": "°C" }] },
+                  { "type": "floorplan", "rooms": [
+                    {
+                      "name": "Kitchen",
+                      "x": 0,
+                      "y": 0,
+                      "w": 5,
+                      "h": 4,
+                      "on": "$kitchen",
+                      "value": "22.1°",
+                      "action": { "call": "light.toggle", "target": "light.kitchen", "do": [{ "toggle": "kitchen" }] }
+                    },
+                    {
+                      "name": "Lounge",
+                      "x": 5,
+                      "y": 0,
+                      "w": 7,
+                      "h": 4,
+                      "on": "$lounge",
+                      "value": "21.4°",
+                      "action": { "call": "light.toggle", "target": "light.lounge", "do": [{ "toggle": "lounge" }] }
+                    },
+                    {
+                      "name": "Hall",
+                      "x": 0,
+                      "y": 4,
+                      "w": 4,
+                      "h": 4,
+                      "on": "$hall",
+                      "value": "19.8°",
+                      "action": { "call": "light.toggle", "target": "light.hall", "do": [{ "toggle": "hall" }] }
+                    },
+                    {
+                      "name": "Bedroom",
+                      "x": 4,
+                      "y": 4,
+                      "w": 8,
+                      "h": 4,
+                      "on": "$bedroom",
+                      "value": "18.9°",
+                      "action": { "call": "light.toggle", "target": "light.bedroom", "do": [{ "toggle": "bedroom" }] }
+                    }
+                  ] },
+                  { "type": "buttons", "items": [
+                    {
+                      "label": "Everything off",
+                      "icon": "power",
+                      "style": "primary",
+                      "show": "=kitchen + lounge + bedroom + hall > 0",
+                      "action": {
+                        "call": "light.turn_off",
+                        "target": ["light.kitchen", "light.lounge", "light.hall", "light.bedroom"],
+                        "do": [{ "set": "kitchen", "to": false }, { "set": "lounge", "to": false }, { "set": "bedroom", "to": false }, { "set": "hall", "to": false }]
+                      }
+                    }
+                  ] }
+                ]
+              },
+              {
+                "title": "Rooms",
+                "widgets": [
+                  { "type": "room", "items": [
+                    {
+                      "name": "Kitchen",
+                      "icon": "fork",
+                      "temp": 22.1,
+                      "humidity": 48,
+                      "lights": "=kitchen",
+                      "doors": "=back",
+                      "toggles": [{ "icon": "bulb", "label": "Light", "bind": "kitchen", "action": { "call": "light.toggle", "target": "light.kitchen" } }]
+                    },
+                    {
+                      "name": "Lounge",
+                      "icon": "tv",
+                      "temp": 21.4,
+                      "humidity": 45,
+                      "lights": "=lounge",
+                      "toggles": [{ "icon": "bulb", "label": "Light", "bind": "lounge", "action": { "call": "light.toggle", "target": "light.lounge" } }]
+                    },
+                    {
+                      "name": "Hall",
+                      "icon": "door",
+                      "temp": 19.8,
+                      "humidity": 52,
+                      "lights": "=hall",
+                      "toggles": [{ "icon": "bulb", "label": "Light", "bind": "hall", "action": { "call": "light.toggle", "target": "light.hall" } }]
+                    },
+                    {
+                      "name": "Bedroom",
+                      "icon": "bed",
+                      "temp": 18.9,
+                      "humidity": 50,
+                      "lights": "=bedroom",
+                      "toggles": [{ "icon": "bulb", "label": "Light", "bind": "bedroom", "action": { "call": "light.toggle", "target": "light.bedroom" } }]
+                    }
+                  ] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "night-clock",
+      "name": "Dim night clock",
+      "icon": "moon",
+      "blurb": "A low-glare clock for a bedroom wall with the room temperature and tomorrow's first event.",
+      "outcome": "build",
+      "prompt": "Dim clock for the bedroom wall at night. Just the time, the room temperature, and the first thing on tomorrow's calendar. A button to switch the lamp off.",
+      "reply": "Reads <code>sensor.bedroom_temperature</code>, <code>calendar.family</code> and <code>light.bedroom_lamp</code>. The page uses the dark theme with a small, dim set of numbers so it does not light the room. The one button turns the lamp off; the app never turns it on.",
+      "access": {
+        "reads": ["sensor.bedroom_temperature", "calendar.family", "light.bedroom_lamp"],
+        "calls": ["light.turn_off", "calendar.get_events"]
+      },
+      "checks": [
+        { "when": "Open the app in a dark room", "then": "The background is black and no element is brighter than mid grey" },
+        { "when": "Press Lamp off with the lamp on", "then": "The lamp turns off and the button disappears", "call": "light.turn_off", "target": "light.bedroom_lamp" },
+        { "when": "Tomorrow's first event is at 07:45", "then": "The page shows it as 07:45 with its title" },
+        { "when": "Compare the temperature with the sensor", "then": "They match to 0.1 degrees" },
+        { "when": "Any time", "then": "The app never turns the lamp on", "forbid": "light.turn_on" },
+        { "when": "Open the page", "then": "Tomorrow's first event loads", "call": "calendar.get_events", "target": "calendar.family" }
+      ],
+      "preview": {
+        "state": { "lamp": true },
+        "cards": [
+          {
+            "widgets": [
+              { "type": "clock", "format": "time" },
+              { "type": "stats", "items": [{ "label": "Bedroom", "value": "18.9", "unit": "°C" }] },
+              { "type": "agenda", "items": [{ "time": "07:45", "title": "School run", "sub": "Tomorrow", "icon": "car" }] },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Lamp off",
+                  "icon": "moon",
+                  "style": "plain",
+                  "show": "$lamp",
+                  "action": { "call": "light.turn_off", "target": "light.bedroom_lamp", "do": [{ "set": "lamp", "to": false }] }
+                }
+              ] }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "kids-room-panel",
+      "name": "Kids' room panel",
+      "icon": "baby",
+      "blurb": "A big-button panel for Riley's room: night light, story volume and a bedtime countdown.",
+      "outcome": "build",
+      "prompt": "Panel for Riley's room with big buttons. A night light on and off, story speaker play and pause with a volume slider capped low, and a 15 minute bedtime countdown.",
+      "reply": "Reads <code>light.rileys_room</code> and <code>media_player.rileys_speaker</code>. The night light is fixed at 15% warm so it cannot be set bright. The volume slider stops at 40%. The countdown is a timer the app owns, <code>timer.riley_bedtime</code>, so it keeps running with the page closed. The panel has no way to reach other rooms. A card for the room shows whether the night light is on, and the bedtime countdown is a bar that shrinks.",
+      "access": {
+        "reads": ["light.rileys_room", "media_player.rileys_speaker"],
+        "calls": ["light.turn_on", "light.turn_off", "media_player.media_play_pause", "media_player.volume_set", "timer.start", "timer.cancel"],
+        "owns": ["timer.riley_bedtime"]
+      },
+      "checks": [
+        { "when": "Press Night light", "then": "The light turns on at 15% warm white", "call": "light.turn_on", "target": "light.rileys_room" },
+        { "when": "Press Night light again", "then": "The light turns off", "call": "light.turn_off", "target": "light.rileys_room" },
+        { "when": "Press play on the story", "then": "The speaker plays or pauses", "call": "media_player.media_play_pause", "target": "media_player.rileys_speaker" },
+        { "when": "Drag volume to the end", "then": "It stops at 40%", "call": "media_player.volume_set", "target": "media_player.rileys_speaker" },
+        { "when": "Press Bedtime in 15 min", "then": "A 15:00 countdown starts and keeps running with the page closed", "call": "timer.start", "target": "timer.riley_bedtime" },
+        { "when": "Press Cancel", "then": "The countdown stops", "call": "timer.cancel", "target": "timer.riley_bedtime" },
+        { "when": "The night light is on", "then": "Riley's room card reads 1 light on" }
+      ],
+      "preview": {
+        "state": { "night": false, "playing": false, "vol": 25, "bed": 0, "pos": 140 },
+        "tick": { "bed": -1 },
+        "cards": [
+          {
+            "widgets": [
+              { "type": "room", "items": [{ "name": "Riley's room", "icon": "baby", "lights": "=night" }] },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Night light on",
+                  "icon": "moon",
+                  "style": "primary",
+                  "show": "!$night",
+                  "action": { "call": "light.turn_on", "target": "light.rileys_room", "data": { "brightness_pct": 15, "color_temp_kelvin": 2200 }, "do": [{ "set": "night", "to": true }] }
+                },
+                {
+                  "label": "Night light off",
+                  "icon": "moon",
+                  "style": "plain",
+                  "show": "$night",
+                  "action": { "call": "light.turn_off", "target": "light.rileys_room", "do": [{ "set": "night", "to": false }] }
+                }
+              ] },
+              {
+                "type": "media",
+                "title": "The Sleepy Fox",
+                "artist": "Bedtime stories",
+                "sub": "Riley's speaker",
+                "bind": "playing",
+                "duration": 600,
+                "position": "pos",
+                "play": { "call": "media_player.media_play_pause", "target": "media_player.rileys_speaker", "do": [{ "toggle": "playing" }] },
+                "pause": { "call": "media_player.media_play_pause", "target": "media_player.rileys_speaker", "do": [{ "toggle": "playing" }] }
+              },
+              { "type": "slider", "label": "Volume", "bind": "vol", "min": 0, "max": 40, "step": 5, "unit": "%",
+                "action": { "call": "media_player.volume_set", "target": "media_player.rileys_speaker", "data": { "volume_level": "=vol / 100" } } }
+            ]
+          },
+          {
+            "title": "Bedtime",
+            "widgets": [
+              {
+                "type": "timer",
+                "label": "Bedtime in 15 min",
+                "bind": "bed",
+                "seconds": 900,
+                "start": { "call": "timer.start", "target": "timer.riley_bedtime", "data": { "duration": "00:15:00" } },
+                "cancel": { "call": "timer.cancel", "target": "timer.riley_bedtime" },
+                "style": "bar"
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Green light when it's ok to get up",
+          "prompt": "Make the night light go green at 7:00 so Riley knows it's ok to get up.",
+          "reply": "Added an automation the app owns, <code>automation.riley_ok_to_wake</code>. At 07:00 it turns the light on green at 30% and at 07:30 it turns it off. It runs with the page closed. The night light button is unchanged.",
+          "access": {
+            "reads": ["light.rileys_room", "media_player.rileys_speaker"],
+            "calls": ["light.turn_on", "light.turn_off", "media_player.media_play_pause", "media_player.volume_set", "timer.start", "timer.cancel"],
+            "owns": ["timer.riley_bedtime", "automation.riley_ok_to_wake"]
+          },
+          "checks": [
+            { "when": "07:00 with the page closed", "then": "The light turns on green at 30%", "call": "light.turn_on", "target": "light.rileys_room" },
+            { "when": "07:30", "then": "The light turns off", "call": "light.turn_off", "target": "light.rileys_room" },
+            { "when": "Press Bedtime in 15 min", "then": "A 15:00 countdown starts", "call": "timer.start", "target": "timer.riley_bedtime" },
+            { "when": "Press Cancel", "then": "The countdown stops", "call": "timer.cancel", "target": "timer.riley_bedtime" },
+            { "when": "Press play on the story", "then": "The speaker plays or pauses", "call": "media_player.media_play_pause", "target": "media_player.rileys_speaker" },
+            { "when": "Drag volume to the end", "then": "It stops at 40%", "call": "media_player.volume_set", "target": "media_player.rileys_speaker" },
+            { "when": "The night light is on", "then": "Riley's room card reads 1 light on" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "home-summary",
+      "name": "Home summary",
+      "icon": "home",
+      "blurb": "Every room at a glance: temperature, humidity, lights, doors, who is in, and a light switch.",
+      "chip": "Home summary with a card per room",
+      "outcome": "build",
+      "prompt": "A summary page for the whole house. For each room show the temperature, humidity, lights on, doors open and whether anyone is in it, with a switch for its light. Add the weather outside and when the sun sets.",
+      "reply": "Reads every light, every temperature and humidity <code>sensor</code>, door <code>binary_sensor</code> and occupancy <code>binary_sensor</code>, so a new room appears without a rebuild, and <code>weather.home</code> and <code>sun.sun</code> for outside. Each room gets one card: its readings, the number of lights on and doors open, whether someone is there, and a switch for its light. The only service it calls is <code>light.toggle</code> (plus <code>weather.get_forecasts</code> for the hourly strip); it never unlocks or opens anything.",
+      "access": {
+        "reads": ["light.*", "sensor.*[temperature]", "sensor.*[humidity]", "binary_sensor.*[door]", "binary_sensor.*[occupancy]", "weather.home", "sun.sun"],
+        "calls": ["light.toggle", "weather.get_forecasts"]
+      },
+      "checks": [
+        { "when": "Press Light on the Kitchen card", "then": "The kitchen light toggles and the card shows 1 light on", "call": "light.toggle", "target": "light.kitchen" },
+        { "when": "The office occupancy sensor turns on", "then": "The Office card reads Someone is here and the rest read Empty" },
+        { "when": "The back door opens", "then": "The Kitchen card shows 1 door open within 5 seconds" },
+        { "when": "Compare the lounge card with its sensors", "then": "Temperature and humidity match to 0.1 degrees and 1 percent" },
+        { "when": "Open the page", "then": "The hourly forecast loads", "call": "weather.get_forecasts", "target": "weather.home" },
+        { "when": "Any time", "then": "The app never locks, unlocks or opens anything", "forbid": "lock.unlock" }
+      ],
+      "preview": {
+        "state": { "kitchen": true, "lounge": false, "bedroom": false, "office": true, "back": true },
+        "cards": [
+          {
+            "title": "Outside",
+            "widgets": [
+              { "type": "weather", "condition": "partlycloudy", "temp": 14, "unit": "°C", "sub": "Rain from 17:00", "sunrise": "07:12", "sunset": "17:41", "hourly": [
+                { "time": "13:00", "condition": "partlycloudy", "temp": 14, "rain": 0 },
+                { "time": "14:00", "condition": "partlycloudy", "temp": 14, "rain": 5 },
+                { "time": "15:00", "condition": "cloudy", "temp": 13, "rain": 10 },
+                { "time": "16:00", "condition": "cloudy", "temp": 12, "rain": 20 },
+                { "time": "17:00", "condition": "rainy", "temp": 11, "rain": 50 },
+                { "time": "18:00", "condition": "rainy", "temp": 10, "rain": 35 },
+                { "time": "19:00", "condition": "cloudy", "temp": 9, "rain": 10 },
+                { "time": "20:00", "condition": "clear-night", "temp": 9, "rain": 0 }
+              ] }
+            ]
+          },
+          {
+            "title": "Rooms",
+            "widgets": [
+              { "type": "room", "items": [
+                {
+                  "name": "Kitchen",
+                  "icon": "fork",
+                  "temp": 22.1,
+                  "humidity": 58,
+                  "lights": "=kitchen",
+                  "doors": "=back",
+                  "presence": false,
+                  "toggles": [{ "icon": "bulb", "label": "Light", "bind": "kitchen", "action": { "call": "light.toggle", "target": "light.kitchen" } }]
+                },
+                {
+                  "name": "Lounge",
+                  "icon": "tv",
+                  "temp": 21.4,
+                  "humidity": 47,
+                  "lights": "=lounge",
+                  "doors": 0,
+                  "presence": false,
+                  "toggles": [{ "icon": "bulb", "label": "Light", "bind": "lounge", "action": { "call": "light.toggle", "target": "light.lounge" } }]
+                },
+                {
+                  "name": "Bedroom",
+                  "icon": "bed",
+                  "temp": 18.9,
+                  "humidity": 51,
+                  "lights": "=bedroom",
+                  "doors": 0,
+                  "presence": false,
+                  "toggles": [{ "icon": "bulb", "label": "Light", "bind": "bedroom", "action": { "call": "light.toggle", "target": "light.bedroom" } }]
+                },
+                { "name": "Office", "icon": "books", "temp": 20.2, "humidity": 44, "lights": 1, "doors": 0, "presence": true }
+              ] }
+            ]
+          },
+          { "title": "Daylight", "widgets": [{ "type": "sun", "sunrise": "07:12", "sunset": "17:41", "dawn": "06:41", "noon": "12:27", "dusk": "18:12", "now": "13:20" }] }
+        ]
+      }
+    }
+  ]
+}

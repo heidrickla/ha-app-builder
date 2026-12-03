@@ -1,0 +1,13 @@
+configuration:
+  anthropic_api_key:
+    name: Anthropic API key
+    description: Optional. Builds with Claude use this key instead of a Claude sign-in. Leave empty to sign in from the builder.
+  openai_api_key:
+    name: OpenAI API key
+    description: Optional. Builds with Codex use this key instead of Sign in with ChatGPT. Leave empty to sign in from the builder.
+  local_api_key:
+    name: Local model API key
+    description: Optional. Sent to the OpenAI-compatible server of a local model, if it asks for one.
+  log_level:
+    name: Log level
+    description: How much the builder writes to the add-on log.

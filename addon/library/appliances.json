@@ -1,0 +1,766 @@
+{
+  "category": { "id": "appliances", "name": "Appliances", "icon": "washer" },
+  "samples": [
+    {
+      "id": "laundry-timer",
+      "name": "Laundry timer",
+      "icon": "washer",
+      "blurb": "Washer and dryer progress and time left, and a phone alert when a load finishes.",
+      "chip": "Laundry timer with a phone alert",
+      "outcome": "build",
+      "prompt": "Show washer and dryer status with time left, and tell my phone when a load finishes.",
+      "reply": "Found <code>sensor.washer_power</code> and <code>sensor.dryer_power</code>. A load counts as finished when power stays under 5 W for 3 minutes. The phone alert is an automation the app owns, so it shows up in your automations, where you can read or change it.",
+      "access": {
+        "reads": ["sensor.washer_power", "sensor.dryer_power"],
+        "calls": ["notify.mobile_app_phone"],
+        "owns": ["automation.laundry_finished"],
+        "sensitive": ["notify.mobile_app_phone"]
+      },
+      "grant": {
+        "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+        "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+      },
+      "checks": [
+        { "when": "The washer draws 400 W", "then": "The washer ring shows its progress and the time left" },
+        { "when": "Washer power stays under 5 W for 3 minutes", "then": "The phone gets \"Washer finished\" once", "call": "notify.mobile_app_phone" },
+        { "when": "Power dips under 5 W for 1 minute mid-cycle", "then": "No alert is sent" },
+        { "when": "Any time", "then": "The app never switches an appliance", "forbid": "switch.turn_off" }
+      ],
+      "preview": {
+        "state": { "left": 1394, "total": 2700, "watts": 412 },
+        "tick": { "left": -1 },
+        "cards": [
+          {
+            "widgets": [
+              { "type": "rings", "items": [{ "label": "Washer", "value": "=total - left", "max": 2700, "sub": "{left|mmss} left", "tone": "info" }, { "label": "Dryer", "value": 0, "max": 100, "sub": "Idle" }] },
+              { "type": "stats", "items": [{ "label": "Washer power", "value": "{watts}", "unit": "W" }, { "label": "Finishes at", "value": "21:48" }] },
+              { "type": "notice", "tone": "ok", "text": "Washer finished. Your phone has been told.", "show": "=left == 0" }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Add loads this week to the dryer card",
+          "prompt": "Add how many loads ran this week to the dryer card.",
+          "reply": "Added a weekly count. After each load the automation adds one to <code>input_number.laundry_loads</code>, and a second automation resets it on Monday at 00:00.",
+          "access": {
+            "reads": ["sensor.washer_power", "sensor.dryer_power"],
+            "calls": ["notify.mobile_app_phone", "input_number.increment", "input_number.set_value"],
+            "owns": ["automation.laundry_finished", "automation.laundry_week_reset", "input_number.laundry_loads"],
+            "sensitive": ["notify.mobile_app_phone"]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            { "when": "A load finishes", "then": "The phone is told and the weekly count goes up by one", "call": "input_number.increment", "target": "input_number.laundry_loads" },
+            { "when": "A load finishes", "then": "The phone gets one alert", "call": "notify.mobile_app_phone" },
+            { "when": "Monday 00:00", "then": "The count goes back to 0", "call": "input_number.set_value", "target": "input_number.laundry_loads" },
+            { "when": "Any time", "then": "The app never switches an appliance", "forbid": "switch.turn_off" }
+          ],
+          "preview": {
+            "state": { "left": 1394, "total": 2700, "watts": 412, "loads": 4 },
+            "tick": { "left": -1 },
+            "cards": [
+              {
+                "widgets": [
+                  { "type": "rings", "items": [{ "label": "Washer", "value": "=total - left", "max": 2700, "sub": "{left|mmss} left", "tone": "info" }, { "label": "Dryer", "value": 0, "max": 100, "sub": "Idle" }] },
+                  { "type": "stats", "items": [{ "label": "Washer power", "value": "{watts}", "unit": "W" }, { "label": "Loads this week", "value": "{loads}" }] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dishwasher-progress",
+      "name": "Dishwasher progress",
+      "icon": "washer",
+      "blurb": "A progress ring and time left for the dishwasher, and a phone alert when it is done.",
+      "chip": "Dishwasher progress ring",
+      "outcome": "build",
+      "prompt": "Dishwasher done alert on my phone, plus a ring showing how far along it is",
+      "reply": "Found <code>sensor.dishwasher_power</code> and <code>sensor.dishwasher_time_left</code> (minutes). The ring is the share of the cycle already run. The done alert is an automation the app owns, <code>automation.dishwasher_done</code>: it fires once when the time left reaches 0 and power drops under 5 W. It only reads the dishwasher and only calls your phone.",
+      "access": {
+        "reads": ["sensor.dishwasher_power", "sensor.dishwasher_time_left"],
+        "calls": ["notify.mobile_app_phone"],
+        "owns": ["automation.dishwasher_done"],
+        "sensitive": ["notify.mobile_app_phone"]
+      },
+      "grant": {
+        "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+        "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+      },
+      "checks": [
+        { "when": "The dishwasher draws 1180 W with 41 minutes left of 105", "then": "The ring shows 61 percent and \"0:41 left\"" },
+        { "when": "Time left reaches 0 and power is under 5 W", "then": "The phone gets \"Dishwasher done\" once", "call": "notify.mobile_app_phone" },
+        { "when": "Power drops to 3 W during the 20 minute drying pause with 12 minutes left", "then": "No alert is sent" },
+        { "when": "Any time", "then": "The app never switches the dishwasher", "forbid": "switch.turn_off" }
+      ],
+      "preview": {
+        "state": { "left": 2460, "total": 6300, "watts": 1180 },
+        "tick": { "left": -1 },
+        "cards": [
+          {
+            "title": "Dishwasher",
+            "widgets": [
+              { "type": "rings", "items": [{ "label": "Cycle", "value": "=total - left", "max": 6300, "sub": "{left|hm} left", "tone": "info" }] },
+              { "type": "stats", "items": [{ "label": "Power", "value": "{watts}", "unit": "W" }, { "label": "Program", "value": "Eco" }] },
+              { "type": "notice", "tone": "ok", "text": "Dishwasher done. Your phone has been told.", "show": "=left == 0" }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Remind me to empty it",
+          "prompt": "If nobody opens the dishwasher within 30 minutes of it finishing, remind me to empty it.",
+          "reply": "Added <code>automation.dishwasher_empty</code>. 30 minutes after the cycle ends it checks <code>binary_sensor.dishwasher_door</code>; if the door never opened it sends one more phone alert. The card shows an Emptied row that turns on when the door opens.",
+          "access": {
+            "reads": ["sensor.dishwasher_power", "sensor.dishwasher_time_left", "binary_sensor.dishwasher_door"],
+            "calls": ["notify.mobile_app_phone"],
+            "owns": ["automation.dishwasher_done", "automation.dishwasher_empty"],
+            "sensitive": ["notify.mobile_app_phone"]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            { "when": "The cycle ends at 21:40 and the door stays closed", "then": "At 22:10 the phone gets \"Empty the dishwasher\"", "call": "notify.mobile_app_phone" },
+            { "when": "The door opens at 21:55", "then": "No reminder is sent" },
+            { "when": "The door opens before the cycle ends", "then": "Nothing changes in the done alert" },
+            { "when": "Any time", "then": "The app never switches the dishwasher", "forbid": "switch.turn_off" }
+          ],
+          "preview": {
+            "state": { "left": 0, "total": 6300, "watts": 3, "emptied": false },
+            "cards": [
+              {
+                "title": "Dishwasher",
+                "widgets": [
+                  { "type": "rings", "items": [{ "label": "Cycle", "value": "=total - left", "max": 6300, "sub": "Done", "tone": "ok" }] },
+                  { "type": "rows", "items": [{ "icon": "door", "name": "Dishwasher emptied", "sub": "Door opened since the cycle ended", "toggle": "$emptied" }] },
+                  { "type": "notice", "tone": "warn", "text": "Not emptied yet. A reminder goes out 30 minutes after the cycle ends.", "show": "!$emptied" }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "robot-vacuum",
+      "name": "Robot vacuum",
+      "icon": "vacuum",
+      "blurb": "Start the robot, send it to the dock, or clean one room from a floor plan.",
+      "chip": "Robot vacuum with room choice",
+      "outcome": "build",
+      "prompt": "I want a page for the robot vacuum where I can start it, send it home, and pick which room to clean. A floor plan would be nice.",
+      "reply": "Found <code>vacuum.robot</code> and its battery sensor <code>sensor.robot_battery</code>. Tapping rooms on the plan ticks or unticks them, and Clean selected calls <code>vacuum.clean_area</code> with the ticked areas. Start and Dock call <code>vacuum.start</code> and <code>vacuum.return_to_base</code>. The app reads one vacuum and one sensor and owns nothing.",
+      "access": {
+        "reads": ["vacuum.robot", "sensor.robot_battery"],
+        "calls": ["vacuum.start", "vacuum.return_to_base", "vacuum.clean_area"]
+      },
+      "checks": [
+        { "when": "Tap Start while the robot is docked", "then": "The status changes to Cleaning", "call": "vacuum.start", "target": "vacuum.robot" },
+        { "when": "Tap the Kitchen and the Hall on the plan, then Clean selected", "then": "Only the kitchen and hall areas are cleaned", "call": "vacuum.clean_area", "target": "vacuum.robot" },
+        { "when": "Tap Dock while cleaning", "then": "The status changes to Returning", "call": "vacuum.return_to_base", "target": "vacuum.robot" },
+        { "when": "Battery is 18 percent", "then": "The battery figure is shown in red" },
+        { "when": "Any time", "then": "The app never turns off any other device", "forbid": "vacuum.stop" }
+      ],
+      "preview": {
+        "state": { "status": "Docked", "battery": 82, "pick": ["Kitchen"] },
+        "cards": [
+          {
+            "title": "Robot",
+            "widgets": [
+              { "type": "stats", "items": [{ "label": "Status", "value": "{status}" }, { "label": "Battery", "value": "{battery}", "unit": "%" }] },
+              {
+                "type": "floorplan",
+                "rooms": [
+                  { "name": "Kitchen", "x": 0, "y": 0, "w": 4, "h": 4 },
+                  { "name": "Living room", "x": 4, "y": 0, "w": 5, "h": 5 },
+                  { "name": "Hall", "x": 9, "y": 0, "w": 3, "h": 4 },
+                  { "name": "Bedroom", "x": 0, "y": 4, "w": 4, "h": 4 },
+                  { "name": "Office", "x": 4, "y": 5, "w": 5, "h": 3 },
+                  { "name": "Bathroom", "x": 9, "y": 4, "w": 3, "h": 4 }
+                ],
+                "select": "pick"
+              },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Start",
+                  "icon": "play",
+                  "style": "primary",
+                  "action": { "call": "vacuum.start", "target": "vacuum.robot", "do": [{ "set": "status", "to": "Cleaning" }], "toast": "Robot started" }
+                },
+                {
+                  "label": "Clean selected",
+                  "icon": "vacuum",
+                  "action": { "call": "vacuum.clean_area", "target": "vacuum.robot", "data": { "cleaning_area_id": "$pick" }, "do": [{ "set": "status", "to": "Cleaning" }], "toast": "Cleaning the selected rooms" }
+                },
+                {
+                  "label": "Dock",
+                  "icon": "home",
+                  "style": "plain",
+                  "action": { "call": "vacuum.return_to_base", "target": "vacuum.robot", "do": [{ "set": "status", "to": "Returning" }], "toast": "Robot is heading home" }
+                }
+              ] }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Run it on weekdays when nobody is home",
+          "prompt": "Also have it clean at 10:00 on weekdays, but only when everyone is out.",
+          "reply": "Added <code>schedule.vacuum_weekdays</code> (Monday to Friday, 10:00) and <code>automation.vacuum_when_out</code>. When the schedule turns on and no <code>person</code> is home, it calls <code>vacuum.start</code>. People are read so the app can see who is home; nothing else changed. The days and times of the weekday run are edited on the card.",
+          "access": {
+            "reads": ["vacuum.robot", "sensor.robot_battery", "person.*"],
+            "calls": ["vacuum.start", "vacuum.return_to_base", "vacuum.clean_area"],
+            "owns": ["schedule.vacuum_weekdays", "automation.vacuum_when_out"]
+          },
+          "checks": [
+            { "when": "Tuesday 10:00 and Alex and Sam are both away", "then": "The robot starts cleaning", "call": "vacuum.start", "target": "vacuum.robot" },
+            { "when": "Tuesday 10:00 and Sam is home", "then": "The robot stays docked" },
+            { "when": "Saturday 10:00 and everyone is away", "then": "The robot stays docked" },
+            { "when": "Tap Dock", "then": "The robot returns to base", "call": "vacuum.return_to_base", "target": "vacuum.robot" },
+            { "when": "Tap Clean selected with the bedroom chosen", "then": "Only the bedroom is cleaned", "call": "vacuum.clean_area", "target": "vacuum.robot" }
+          ],
+          "preview": {
+            "state": {
+              "status": "Docked",
+              "battery": 82,
+              "pick": ["Kitchen"],
+              "slots": [{ "days": ["mon", "tue", "wed", "thu", "fri"], "from": "10:00", "to": "11:30", "on": true, "name": "Clean when everyone is out" }]
+            },
+            "cards": [
+              {
+                "title": "Robot",
+                "widgets": [
+                  { "type": "stats", "items": [{ "label": "Status", "value": "{status}" }, { "label": "Battery", "value": "{battery}", "unit": "%" }] },
+                  { "type": "schedule", "bind": "slots", "sunrise": "07:12", "sunset": "17:41", "action": { "toast": "Schedule saved" } },
+                  {
+                    "type": "floorplan",
+                    "rooms": [
+                      { "name": "Kitchen", "x": 0, "y": 0, "w": 4, "h": 4 },
+                      { "name": "Living room", "x": 4, "y": 0, "w": 5, "h": 5 },
+                      { "name": "Hall", "x": 9, "y": 0, "w": 3, "h": 4 },
+                      { "name": "Bedroom", "x": 0, "y": 4, "w": 4, "h": 4 },
+                      { "name": "Office", "x": 4, "y": 5, "w": 5, "h": 3 },
+                      { "name": "Bathroom", "x": 9, "y": 4, "w": 3, "h": 4 }
+                    ],
+                    "select": "pick"
+                  },
+                  { "type": "buttons", "items": [
+                    {
+                      "label": "Start",
+                      "icon": "play",
+                      "style": "primary",
+                      "action": { "call": "vacuum.start", "target": "vacuum.robot", "do": [{ "set": "status", "to": "Cleaning" }], "toast": "Robot started" }
+                    },
+                    {
+                      "label": "Clean selected",
+                      "icon": "vacuum",
+                      "action": { "call": "vacuum.clean_area", "target": "vacuum.robot", "data": { "cleaning_area_id": "$pick" }, "do": [{ "set": "status", "to": "Cleaning" }], "toast": "Cleaning the selected rooms" }
+                    },
+                    {
+                      "label": "Dock",
+                      "icon": "home",
+                      "style": "plain",
+                      "action": { "call": "vacuum.return_to_base", "target": "vacuum.robot", "do": [{ "set": "status", "to": "Returning" }], "toast": "Robot is heading home" }
+                    }
+                  ] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fridge-door-alert",
+      "name": "Fridge door left open",
+      "icon": "fridge",
+      "blurb": "A phone alert when the fridge or freezer door stays open for 2 minutes.",
+      "chip": "Fridge door left open alert",
+      "outcome": "build",
+      "prompt": "Tell me if someone leaves the fridge or freezer door open.",
+      "reply": "Found <code>binary_sensor.fridge_door</code> and <code>binary_sensor.freezer_door</code>. The app owns <code>automation.fridge_door_open</code>: when either door has been open for 2 minutes, it sends your phone one alert naming the door. Closing the door resets it. The app only reads the two sensors.",
+      "access": {
+        "reads": ["binary_sensor.fridge_door", "binary_sensor.freezer_door"],
+        "calls": ["notify.mobile_app_phone"],
+        "owns": ["automation.fridge_door_open"],
+        "sensitive": ["notify.mobile_app_phone"]
+      },
+      "grant": {
+        "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+        "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+      },
+      "checks": [
+        { "when": "The fridge door is open for 2 minutes", "then": "The phone gets \"Fridge door open\" once", "call": "notify.mobile_app_phone" },
+        { "when": "The freezer door is open for 90 seconds, then closed", "then": "No alert is sent" },
+        { "when": "The freezer door is open for 2 minutes", "then": "The alert names the freezer" },
+        { "when": "Any time", "then": "The app reads the two door sensors and nothing else", "forbid": "switch.turn_off" }
+      ],
+      "preview": {
+        "state": { "fridge": false, "freezer": false },
+        "cards": [
+          {
+            "title": "Doors",
+            "widgets": [
+              { "type": "tile", "icon": "fridge", "name": "Fridge", "state": "{fridge|onoff}", "on": "$fridge", "tone": "warn",
+                "action": { "do": [{ "toggle": "fridge" }] } },
+              { "type": "tile", "icon": "snow", "name": "Freezer", "state": "{freezer|onoff}", "on": "$freezer", "tone": "warn",
+                "action": { "do": [{ "toggle": "freezer" }] } },
+              { "type": "notice", "tone": "warn", "text": "A door is open. Your phone is told after 2 minutes.", "show": "=fridge || freezer" },
+              { "type": "notice", "tone": "ok", "text": "Both doors are closed.", "show": "=!fridge && !freezer" }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Repeat and tell Sam too",
+          "prompt": "Repeat the alert every 5 minutes while it is open, and send it to Sam's phone as well.",
+          "reply": "<code>automation.fridge_door_open</code> now repeats every 5 minutes, up to 4 times, while a door is open, and sends each alert to both phones. The reads are the same and the only added access is Sam's notify service.",
+          "access": {
+            "reads": ["binary_sensor.fridge_door", "binary_sensor.freezer_door"],
+            "calls": ["notify.mobile_app_phone", "notify.mobile_app_sam_phone"],
+            "owns": ["automation.fridge_door_open"],
+            "sensitive": ["notify.mobile_app_phone", "notify.mobile_app_sam_phone"]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code> and <code>notify.mobile_app_sam_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            { "when": "The fridge door stays open for 2 minutes", "then": "Both phones get the alert", "call": "notify.mobile_app_phone" },
+            { "when": "The door stays open", "then": "Sam's phone gets the same alert", "call": "notify.mobile_app_sam_phone" },
+            { "when": "The door is still open 7 minutes after the first alert", "then": "A second alert is sent" },
+            { "when": "The door stays open for 25 minutes", "then": "No more than 4 alerts are sent in total" }
+          ],
+          "preview": {
+            "state": { "fridge": false, "freezer": false },
+            "cards": [
+              {
+                "title": "Doors",
+                "widgets": [
+                  { "type": "tile", "icon": "fridge", "name": "Fridge", "state": "{fridge|onoff}", "on": "$fridge", "tone": "warn",
+                    "action": { "do": [{ "toggle": "fridge" }] } },
+                  { "type": "tile", "icon": "snow", "name": "Freezer", "state": "{freezer|onoff}", "on": "$freezer", "tone": "warn",
+                    "action": { "do": [{ "toggle": "freezer" }] } },
+                  { "type": "notice", "tone": "warn", "text": "A door is open. Both phones are told after 2 minutes, then every 5 minutes up to 4 times.", "show": "=fridge || freezer" },
+                  { "type": "notice", "tone": "ok", "text": "Both doors are closed.", "show": "=!fridge && !freezer" }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "freezer-too-warm",
+      "name": "Freezer temperature watch",
+      "icon": "snow",
+      "blurb": "Fridge and freezer temperatures over 12 hours, and an alert if either stays too warm.",
+      "chip": "Freezer too warm alert",
+      "outcome": "build",
+      "prompt": "Alert me if the freezer gets too warm. I lost a whole chest freezer once and never want that again.",
+      "reply": "Found <code>sensor.freezer_temperature</code> and <code>sensor.fridge_temperature</code>. The app owns two automations: <code>automation.freezer_too_warm</code> fires when the freezer is above -12 °C for 20 minutes, and <code>automation.fridge_too_warm</code> when the fridge is above 8 °C for 30 minutes. Each sends one phone alert and again only after the temperature has recovered. The longer waits let a door opening or a defrost cycle pass. The chart marks the -12 °C alert line, and each tile draws the last 12 hours.",
+      "access": {
+        "reads": ["sensor.freezer_temperature", "sensor.fridge_temperature"],
+        "calls": ["notify.mobile_app_phone"],
+        "owns": ["automation.freezer_too_warm", "automation.fridge_too_warm"],
+        "sensitive": ["notify.mobile_app_phone"]
+      },
+      "grant": {
+        "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+        "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+      },
+      "checks": [
+        { "when": "The freezer reads -9 °C for 20 minutes", "then": "The phone gets \"Freezer too warm: -9 °C\"", "call": "notify.mobile_app_phone" },
+        { "when": "The freezer climbs towards -12 °C", "then": "The chart marks the alert line and shades the range above it" },
+        { "when": "The freezer reads -8 °C for 10 minutes during a defrost, then drops to -18 °C", "then": "No alert is sent" },
+        { "when": "The fridge reads 10 °C for 30 minutes", "then": "The phone gets one alert naming the fridge" },
+        { "when": "The freezer stays warm for 3 hours", "then": "Only one alert is sent until it recovers" },
+        { "when": "Any time", "then": "The app never switches a device", "forbid": "switch.turn_off" }
+      ],
+      "preview": {
+        "state": { "freezer": -15.4, "fridge": 4.6 },
+        "cards": [
+          {
+            "title": "Freezer, last 12 hours",
+            "widgets": [
+              { "type": "chart", "kind": "line", "labels": ["09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"], "values": [-18.6, -18.4, -18.7, -18.2, -17.9, -18.3, -17.6, -17.1, -16.8, -16.2, -15.9, -15.4], "unit": "°C", "now": 11, "ref": { "value": -12, "label": "Alert at" }, "bands": [
+                { "from": -12, "tone": "error" }
+              ] },
+              { "type": "tile", "icon": "snow", "name": "Freezer", "state": "{freezer|fixed1} °C", "on": false,
+                "feature": { "kind": "trend", "values": [-18.6, -18.4, -18.7, -18.2, -17.9, -18.3, -17.6, -17.1, -16.8, -16.2, -15.9, -15.4], "unit": "°C" } },
+              { "type": "tile", "icon": "fridge", "name": "Fridge", "state": "{fridge|fixed1} °C", "on": false,
+                "feature": { "kind": "trend", "values": [4.1, 4.3, 4.0, 4.2, 4.6, 4.4, 4.5, 4.3, 4.4, 4.7, 4.5, 4.6], "unit": "°C" } },
+              { "type": "notice", "tone": "warn", "text": "The freezer is rising. An alert goes out if it stays above -12 °C for 20 minutes.", "show": "=freezer > -16" }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Send a reading every morning",
+          "prompt": "Also send me both temperatures at 7:30 every morning.",
+          "reply": "Added <code>automation.fridge_morning_reading</code>. At 07:30 it sends one phone message with both temperatures. The alert automations are unchanged.",
+          "access": {
+            "reads": ["sensor.freezer_temperature", "sensor.fridge_temperature"],
+            "calls": ["notify.mobile_app_phone"],
+            "owns": ["automation.freezer_too_warm", "automation.fridge_too_warm", "automation.fridge_morning_reading"],
+            "sensitive": ["notify.mobile_app_phone"]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            { "when": "It is 07:30 and the freezer is -17.8 °C and the fridge 4.2 °C", "then": "The phone gets \"Freezer -17.8 °C, fridge 4.2 °C\"", "call": "notify.mobile_app_phone" },
+            { "when": "It is 07:31", "then": "No second reading is sent" },
+            { "when": "The freezer reads -9 °C for 20 minutes", "then": "The warm alert is still sent, separately from the reading" },
+            { "when": "Any time", "then": "The app never switches a device", "forbid": "switch.turn_off" }
+          ],
+          "preview": {
+            "state": { "freezer": -15.4, "fridge": 4.6 },
+            "cards": [
+              {
+                "title": "Freezer, last 12 hours",
+                "widgets": [
+                  { "type": "chart", "kind": "line", "labels": ["09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"], "values": [-18.6, -18.4, -18.7, -18.2, -17.9, -18.3, -17.6, -17.1, -16.8, -16.2, -15.9, -15.4], "unit": "°C", "now": 11, "ref": { "value": -12, "label": "Alert at" }, "bands": [
+                    { "from": -12, "tone": "error" }
+                  ] },
+                  { "type": "tile", "icon": "snow", "name": "Freezer", "state": "{freezer|fixed1} °C", "on": false,
+                    "feature": { "kind": "trend", "values": [-18.6, -18.4, -18.7, -18.2, -17.9, -18.3, -17.6, -17.1, -16.8, -16.2, -15.9, -15.4], "unit": "°C" } },
+                  { "type": "tile", "icon": "fridge", "name": "Fridge", "state": "{fridge|fixed1} °C", "on": false,
+                    "feature": { "kind": "trend", "values": [4.1, 4.3, 4.0, 4.2, 4.6, 4.4, 4.5, 4.3, 4.4, 4.7, 4.5, 4.6], "unit": "°C" } },
+                  { "type": "agenda", "items": [{ "time": "07:30", "title": "Morning reading sent", "sub": "Freezer -17.8 °C, fridge 4.2 °C", "icon": "send" }] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "coffee-maker-schedule",
+      "name": "Coffee maker schedule",
+      "icon": "coffee",
+      "blurb": "The coffee maker switches on at 06:45 on weekdays, with a button to brew now.",
+      "chip": "Coffee maker on a weekday schedule",
+      "outcome": "build",
+      "prompt": "coffee ready at 6:45 mon-fri",
+      "reply": "Found <code>switch.coffee_maker</code>. The app owns <code>schedule.coffee_weekdays</code> (Monday to Friday, 06:45 to 07:30) and <code>automation.coffee_follow_schedule</code>, which switches the coffee maker on when the schedule starts and off when it ends, even with the page closed. It switches that one switch and nothing else. Edit the days and times on the card: drag the handles on the 24-hour strip or type a time.",
+      "access": {
+        "reads": ["switch.coffee_maker"],
+        "calls": ["switch.turn_on", "switch.turn_off"],
+        "owns": ["schedule.coffee_weekdays", "automation.coffee_follow_schedule"]
+      },
+      "checks": [
+        { "when": "Monday 06:45", "then": "The coffee maker switches on", "call": "switch.turn_on", "target": "switch.coffee_maker" },
+        { "when": "Monday 07:30", "then": "The coffee maker switches off", "call": "switch.turn_off", "target": "switch.coffee_maker" },
+        { "when": "Saturday 06:45", "then": "Nothing happens" },
+        { "when": "Drag the on handle to 06:30", "then": "The owned schedule starts at 06:30 on weekdays" },
+        { "when": "Tap Brew now at 14:00", "then": "The coffee maker switches on and the schedule is unchanged", "call": "switch.turn_on", "target": "switch.coffee_maker" },
+        { "when": "Any time", "then": "The app never toggles another switch", "forbid": "switch.toggle" }
+      ],
+      "preview": {
+        "state": {
+          "coffee": false,
+          "slots": [{ "days": ["mon", "tue", "wed", "thu", "fri"], "from": "06:45", "to": "07:30", "on": true, "name": "Coffee" }]
+        },
+        "cards": [
+          {
+            "title": "Coffee maker",
+            "widgets": [
+              { "type": "tile", "icon": "coffee", "name": "Coffee maker", "state": "{coffee|onoff}", "on": "$coffee" },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Brew now",
+                  "icon": "coffee",
+                  "style": "primary",
+                  "action": { "call": "switch.turn_on", "target": "switch.coffee_maker", "do": [{ "set": "coffee", "to": true }], "toast": "Brewing" }
+                },
+                {
+                  "label": "Stop",
+                  "icon": "power",
+                  "style": "plain",
+                  "action": { "call": "switch.turn_off", "target": "switch.coffee_maker", "do": [{ "set": "coffee", "to": false }] }
+                }
+              ] },
+              { "type": "schedule", "bind": "slots", "sunrise": "07:12", "sunset": "17:41", "action": { "toast": "Schedule saved" } }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Skip it when nobody is home",
+          "prompt": "Don't brew if nobody's home, like when we're away on holiday.",
+          "reply": "<code>automation.coffee_follow_schedule</code> now checks that at least one <code>person</code> is home before it switches the coffee maker on. The people are only read. The switch off at the end of the schedule still runs. The card shows the same weekday slot.",
+          "access": {
+            "reads": ["switch.coffee_maker", "person.*"],
+            "calls": ["switch.turn_on", "switch.turn_off"],
+            "owns": ["schedule.coffee_weekdays", "automation.coffee_follow_schedule"]
+          },
+          "checks": [
+            { "when": "Monday 06:45 and Alex is home", "then": "The coffee maker switches on", "call": "switch.turn_on", "target": "switch.coffee_maker" },
+            { "when": "Monday 06:45 and everyone is away", "then": "The coffee maker stays off" },
+            { "when": "Monday 07:30", "then": "The coffee maker switches off", "call": "switch.turn_off", "target": "switch.coffee_maker" },
+            { "when": "Any time", "then": "The app never toggles another switch", "forbid": "switch.toggle" }
+          ],
+          "preview": {
+            "state": {
+              "coffee": false,
+              "home": true,
+              "slots": [{ "days": ["mon", "tue", "wed", "thu", "fri"], "from": "06:45", "to": "07:30", "on": true, "name": "Coffee" }]
+            },
+            "cards": [
+              {
+                "title": "Coffee maker",
+                "widgets": [
+                  { "type": "tile", "icon": "coffee", "name": "Coffee maker", "state": "{coffee|onoff}", "on": "$coffee" },
+                  { "type": "rows", "items": [{ "icon": "home", "name": "Someone is home", "sub": "Brewing is skipped when this is off", "toggle": "$home" }] },
+                  { "type": "buttons", "items": [
+                    {
+                      "label": "Brew now",
+                      "icon": "coffee",
+                      "style": "primary",
+                      "action": { "call": "switch.turn_on", "target": "switch.coffee_maker", "do": [{ "set": "coffee", "to": true }] }
+                    },
+                    {
+                      "label": "Stop",
+                      "icon": "power",
+                      "style": "plain",
+                      "action": { "call": "switch.turn_off", "target": "switch.coffee_maker", "do": [{ "set": "coffee", "to": false }] }
+                    }
+                  ] },
+                  { "type": "schedule", "bind": "slots", "sunrise": "07:12", "sunset": "17:41", "action": { "toast": "Schedule saved" } }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "water-heater-boost",
+      "name": "Water heater control",
+      "icon": "thermo",
+      "blurb": "Set the tank temperature and mode, and boost it for an hour before it returns to normal.",
+      "chip": "Water heater temperature and boost",
+      "outcome": "build",
+      "prompt": "I'd like to set the water heater temperature and have a boost button for when the whole family showers in the evening. The boost should switch itself off, I always forget.",
+      "reply": "Found <code>water_heater.tank</code> and <code>sensor.water_heater_power</code>. The dial sets the target temperature and the mode choice switches between eco and performance. Boost starts <code>timer.water_heater_boost</code> for 1 hour. The app owns that timer and <code>automation.water_heater_boost</code>, which sets 65 °C in performance mode when the timer starts and puts 50 °C in eco mode back when it ends or is cancelled, even with the page closed.",
+      "access": {
+        "reads": ["water_heater.tank", "sensor.water_heater_power"],
+        "calls": ["water_heater.set_temperature", "water_heater.set_operation_mode", "timer.start", "timer.cancel"],
+        "owns": ["timer.water_heater_boost", "automation.water_heater_boost"]
+      },
+      "checks": [
+        { "when": "Turn the dial to 55 °C", "then": "The tank target becomes 55 °C", "call": "water_heater.set_temperature", "target": "water_heater.tank" },
+        { "when": "Choose Performance", "then": "The tank mode becomes performance", "call": "water_heater.set_operation_mode", "target": "water_heater.tank" },
+        { "when": "Tap Boost for 1 hour", "then": "The boost timer starts and the card counts down from 1:00:00", "call": "timer.start", "target": "timer.water_heater_boost" },
+        { "when": "The boost timer finishes", "then": "The tank goes back to 50 °C in eco mode" },
+        { "when": "Tap Cancel during a boost", "then": "The timer stops and the tank goes back to 50 °C in eco mode", "call": "timer.cancel", "target": "timer.water_heater_boost" },
+        { "when": "Any time", "then": "The tank is never set above 65 °C" }
+      ],
+      "preview": {
+        "state": { "target": 50, "mode": "eco", "boost": 0 },
+        "tick": { "boost": -1 },
+        "cards": [
+          {
+            "title": "Water heater",
+            "widgets": [
+              { "type": "thermostat", "label": "Tank", "current": 47, "bind": "target", "min": 35, "max": 65, "step": 1, "unit": "°C", "mode": "heat",
+                "action": { "call": "water_heater.set_temperature", "target": "water_heater.tank", "data": { "temperature": "$target" } } },
+              {
+                "type": "choice",
+                "label": "Mode",
+                "bind": "mode",
+                "options": [{ "value": "eco", "label": "Eco" }, { "value": "performance", "label": "Performance" }],
+                "action": { "call": "water_heater.set_operation_mode", "target": "water_heater.tank", "data": { "operation_mode": "$mode" } }
+              },
+              {
+                "type": "timer",
+                "label": "Boost",
+                "bind": "boost",
+                "seconds": 3600,
+                "start": { "call": "timer.start", "target": "timer.water_heater_boost", "data": { "duration": "01:00:00" }, "do": [{ "set": "target", "to": 65 }, { "set": "mode", "to": "performance" }] },
+                "cancel": { "call": "timer.cancel", "target": "timer.water_heater_boost", "do": [{ "set": "target", "to": 50 }, { "set": "mode", "to": "eco" }] }
+              },
+              { "type": "stats", "items": [{ "label": "Heating power", "value": "0", "unit": "W" }] }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "appliance-running-costs",
+      "name": "Appliance running costs",
+      "icon": "coin",
+      "blurb": "What each appliance used this month in kWh and what that cost at your price.",
+      "chip": "Appliance running costs this month",
+      "outcome": "build",
+      "prompt": "Which appliances cost the most to run? Show this month's total per appliance and a cost estimate.",
+      "reply": "Found six <code>sensor</code> entities with the energy device class that belong to appliances (water heater, dryer, fridge freezer, dishwasher, oven, washer). The app reads <code>sensor.*[energy]</code>, so a new appliance meter appears without a rebuild. Cost is kWh times a price per kWh that you set once; the price is stored with the app. It only reads and never controls anything. The list shows the first 5 appliances with a button for the rest.",
+      "access": {
+        "reads": ["sensor.*[energy]"],
+        "stores": [{ "what": "price per kWh", "scope": "shared" }]
+      },
+      "checks": [
+        { "when": "The water heater meter shows 46.2 kWh this month", "then": "It is the longest bar, and sorted first" },
+        { "when": "Price is set to 0.15 and the month total is 116.8 kWh", "then": "The estimate reads 17.52" },
+        { "when": "Change the price to 0.20", "then": "The estimate and every appliance cost update, and the price is still there on reload" },
+        { "when": "A new sensor with the energy device class is added", "then": "It appears in the list with no rebuild" },
+        { "when": "Any time", "then": "The app never switches an appliance", "forbid": "switch.turn_off" }
+      ],
+      "preview": {
+        "state": { "price": 0.15, "total": 116.8 },
+        "cards": [
+          {
+            "title": "This month by appliance",
+            "widgets": [
+              {
+                "type": "bars",
+                "sort": "desc",
+                "items": [
+                  { "label": "Water heater", "value": 46.2, "max": 50, "unit": "kWh" },
+                  { "label": "Dryer", "value": 22.8, "max": 50, "unit": "kWh" },
+                  { "label": "Fridge freezer", "value": 17.5, "max": 50, "unit": "kWh" },
+                  { "label": "Dishwasher", "value": 14.1, "max": 50, "unit": "kWh" },
+                  { "label": "Oven", "value": 9.3, "max": 50, "unit": "kWh" },
+                  { "label": "Washer", "value": 6.9, "max": 50, "unit": "kWh" }
+                ],
+                "limit": 5
+              },
+              { "type": "stats", "items": [{ "label": "Month so far", "value": "{total}", "unit": "kWh" }, { "label": "Estimated cost", "value": "{=total * price|fixed2}" }] }
+            ]
+          },
+          {
+            "title": "Price",
+            "widgets": [
+              { "type": "stepper", "label": "Price per kWh", "bind": "price", "step": 0.01, "min": 0.05, "max": 0.6, "unit": "", "action": { "toast": "Price saved" } },
+              { "type": "chart", "kind": "bars", "labels": ["Week 1", "Week 2", "Week 3", "Week 4"], "values": [31.2, 28.9, 30.4, 26.3], "unit": "kWh", "now": 3 }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "washer-clean-reminder",
+      "name": "Washer cleaning reminder",
+      "icon": "washer",
+      "blurb": "Counts washer cycles and reminds you to run a tub clean after 30.",
+      "chip": "Washer cleaning reminder",
+      "outcome": "build",
+      "prompt": "Count how many loads the washer has done and remind me to run the tub clean cycle every 30 loads. Add a button to say I did it.",
+      "reply": "Found <code>sensor.washer_power</code>. The app owns <code>counter.washer_cycles</code> and two automations: <code>automation.washer_cycle_counted</code> adds one when power has stayed under 5 W for 3 minutes after a run, and <code>automation.washer_clean_due</code> sends one phone alert when the count reaches 30. Mark tub clean resets the counter. All of it runs with the page closed.",
+      "access": {
+        "reads": ["sensor.washer_power"],
+        "calls": ["counter.increment", "counter.reset", "notify.mobile_app_phone"],
+        "owns": ["counter.washer_cycles", "automation.washer_cycle_counted", "automation.washer_clean_due"],
+        "sensitive": ["notify.mobile_app_phone"]
+      },
+      "grant": {
+        "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+        "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+      },
+      "checks": [
+        { "when": "A wash finishes (power under 5 W for 3 minutes)", "then": "The cycle count goes up by one", "call": "counter.increment", "target": "counter.washer_cycles" },
+        { "when": "Power dips under 5 W for 1 minute mid-cycle", "then": "The count does not change" },
+        { "when": "The count reaches 30", "then": "The phone gets \"Run a tub clean cycle\" once", "call": "notify.mobile_app_phone" },
+        { "when": "Tap Mark tub clean", "then": "The count goes back to 0", "call": "counter.reset", "target": "counter.washer_cycles" },
+        { "when": "Any time", "then": "The app never switches the washer", "forbid": "switch.turn_off" }
+      ],
+      "preview": {
+        "state": { "cycles": 24 },
+        "cards": [
+          {
+            "title": "Washer",
+            "widgets": [
+              { "type": "rings", "items": [{ "label": "Since last clean", "value": "$cycles", "max": 30, "sub": "{=30 - cycles} cycles to go", "tone": "info" }] },
+              { "type": "notice", "tone": "warn", "text": "Time to run a tub clean cycle.", "show": "=cycles >= 30" },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Mark tub clean",
+                  "icon": "check",
+                  "style": "primary",
+                  "action": { "call": "counter.reset", "target": "counter.washer_cycles", "do": [{ "set": "cycles", "to": 0 }], "toast": "Count reset" }
+                },
+                {
+                  "label": "Count a cycle by hand",
+                  "icon": "plus",
+                  "style": "plain",
+                  "action": { "call": "counter.increment", "target": "counter.washer_cycles", "do": [{ "add": "cycles", "by": 1, "max": 30 }] }
+                }
+              ] }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dryer-lint-reminder",
+      "name": "Dryer lint reminder",
+      "icon": "dryer",
+      "blurb": "Counts dryer loads and reminds you to clean the lint trap every 5 loads.",
+      "chip": "Dryer lint reminder every 5 loads",
+      "outcome": "build",
+      "prompt": "Remind me to empty the dryer vent and clean the lint trap after every 5 loads. I'd like to change the number later without asking you again.",
+      "reply": "Found <code>sensor.dryer_power</code>. The app owns <code>counter.dryer_loads</code>, <code>input_number.lint_every</code> (default 5) and two automations: <code>automation.dryer_load_counted</code> adds one when a load ends, and <code>automation.lint_reminder</code> sends one phone alert when the count reaches the number in <code>input_number.lint_every</code>. The stepper on the page changes that number; Lint cleaned resets the count.",
+      "access": {
+        "reads": ["sensor.dryer_power"],
+        "calls": ["counter.increment", "counter.reset", "input_number.set_value", "notify.mobile_app_phone"],
+        "owns": ["counter.dryer_loads", "input_number.lint_every", "automation.dryer_load_counted", "automation.lint_reminder"],
+        "sensitive": ["notify.mobile_app_phone"]
+      },
+      "grant": {
+        "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+        "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+      },
+      "checks": [
+        { "when": "A dryer load ends (power under 5 W for 3 minutes)", "then": "The load count goes up by one", "call": "counter.increment", "target": "counter.dryer_loads" },
+        { "when": "The count reaches 5", "then": "The phone gets \"Clean the dryer lint trap\" once", "call": "notify.mobile_app_phone" },
+        { "when": "Raise the stepper from 5 to 6", "then": "The reminder now waits for the sixth load", "call": "input_number.set_value", "target": "input_number.lint_every" },
+        { "when": "Tap Lint cleaned", "then": "The count goes back to 0", "call": "counter.reset", "target": "counter.dryer_loads" },
+        { "when": "Any time", "then": "The app never switches the dryer", "forbid": "switch.turn_off" }
+      ],
+      "preview": {
+        "state": { "loads": 3, "every": 5 },
+        "cards": [
+          {
+            "title": "Dryer lint",
+            "widgets": [
+              { "type": "rings", "items": [{ "label": "Loads since cleaning", "value": "=min(loads / every * 100, 100)", "max": 100, "sub": "{loads} of {every}", "tone": "info" }] },
+              { "type": "notice", "tone": "warn", "text": "Clean the lint trap now.", "show": "=loads >= every" },
+              { "type": "stepper", "label": "Remind me every", "bind": "every", "step": 1, "min": 1, "max": 10, "unit": "loads",
+                "action": { "call": "input_number.set_value", "target": "input_number.lint_every", "data": { "value": "$every" } } },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Lint cleaned",
+                  "icon": "check",
+                  "style": "primary",
+                  "action": { "call": "counter.reset", "target": "counter.dryer_loads", "do": [{ "set": "loads", "to": 0 }], "toast": "Count reset" }
+                },
+                {
+                  "label": "Count a load by hand",
+                  "icon": "plus",
+                  "style": "plain",
+                  "action": { "call": "counter.increment", "target": "counter.dryer_loads", "do": [{ "add": "loads", "by": 1, "max": 10 }] }
+                }
+              ] }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

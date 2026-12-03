@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "gate-watch",
+  "name": "Gate watch",
+  "icon": "mdi:gate",
+  "access": {
+    "reads": [
+      "cover.main_door"
+    ],
+    "calls": [
+      "cover.open_cover"
+    ],
+    "sensitive": [
+      "cover.main_door"
+    ]
+  },
+  "grant": {
+    "text": "Opens the main door cover.",
+    "err": "Without it the app cannot open the door."
+  }
+}

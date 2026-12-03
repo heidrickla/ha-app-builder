@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "kitchen-lights",
+  "name": "Kitchen lights",
+  "icon": "mdi:lightbulb",
+  "access": {
+    "reads": ["light.kitchen"],
+    "calls": ["light.turn_off"],
+    "owns": ["timer.ab_kitchen_lights_nap"],
+    "stores": [],
+    "internet": ["api.example.com"],
+    "sensitive": []
+  },
+  "requires": [],
+  "grant": {
+    "text": "Reads a forecast from <code>api.example.com</code>.",
+    "err": "Without it the forecast note is not shown."
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "entity_id": "timer.ab_kitchen_lights_nap",
+  "config": {
+    "name": "Nap",
+    "duration": "00:20:00"
+  }
+}

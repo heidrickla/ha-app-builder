@@ -1,0 +1,7 @@
+{
+  "services": {
+    "call": {
+      "service": "mdi:application-cog"
+    }
+  }
+}

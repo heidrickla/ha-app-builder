@@ -1,0 +1,25 @@
+name: App Builder
+version: "0.4.0"
+slug: app_builder
+description: Describe a small app in plain words and get it built, checked and added to the sidebar.
+url: https://github.com/heidrickla/ha-app-builder
+arch: [aarch64, amd64]
+stage: experimental
+homeassistant: "2026.10.0"
+ingress: true
+panel_title: App builder
+panel_icon: mdi:view-grid-plus
+panel_admin: false
+homeassistant_api: true
+discovery: [app_builder]
+backup_exclude: ["work/*", "cache/*"]
+options:
+  anthropic_api_key: ""
+  openai_api_key: ""
+  local_api_key: ""
+  log_level: info
+schema:
+  anthropic_api_key: password?
+  openai_api_key: password?
+  local_api_key: password?
+  log_level: list(trace|debug|info|warning|error)?

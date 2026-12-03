@@ -1,0 +1,54 @@
+{
+  "plan": {
+    "say": "Here is the plan.",
+    "steps": [
+      {
+        "tool": "propose_plan",
+        "args": {
+          "request": "A page that shows the camera",
+          "entities": [
+            {
+              "name": "Porch camera",
+              "entity_id": "camera.porch",
+              "role": "read"
+            }
+          ],
+          "manifest": {
+            "reads": [
+              "camera.porch"
+            ],
+            "sensitive": [
+              "camera.porch"
+            ]
+          },
+          "summary": "Shows whether the camera is recording."
+        }
+      }
+    ]
+  },
+  "rounds": [
+    {
+      "say": "Done.",
+      "steps": [
+        {
+          "write": {
+            "path": "app.json",
+            "content": "{\n  \"schema\": 1,\n  \"id\": \"lp-camera\",\n  \"name\": \"Camera\",\n  \"icon\": \"mdi:cctv\",\n  \"access\": {\n    \"reads\": [\n      \"camera.porch\"\n    ],\n    \"calls\": [],\n    \"owns\": [],\n    \"stores\": [],\n    \"internet\": [],\n    \"sensitive\": [\n      \"camera.porch\"\n    ]\n  },\n  \"requires\": [],\n  \"grant\": {\n    \"text\": \"Allow this app to see the camera <code>camera.porch</code>.\",\n    \"err\": \"Grant the camera first, or ask the builder for a page without it.\"\n  }\n}\n"
+          }
+        },
+        {
+          "write": {
+            "path": "index.html",
+            "content": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Camera</title>\n</head>\n<body>\n<main>\n  <h1>Camera</h1>\n  <div id=\"tiles\"></div>\n</main>\n<script type=\"module\">\n  await ha.ready;\n  ha.ui.render(document.getElementById('tiles'), {\n    cards: [{ title: 'Camera', widgets: [{ type: 'tile', entity: 'camera.porch' }] }],\n  });\n</script>\n</body>\n</html>\n"
+          }
+        },
+        {
+          "write": {
+            "path": "tests/acceptance.json",
+            "content": "{\n  \"schema\": 1,\n  \"fixtures\": {\n    \"states\": [\n      {\n        \"entity_id\": \"camera.porch\",\n        \"state\": \"recording\",\n        \"attributes\": {\n          \"friendly_name\": \"Porch camera\"\n        }\n      }\n    ]\n  },\n  \"tests\": [\n    {\n      \"name\": \"shows the camera\",\n      \"checks\": [],\n      \"viewports\": [\n        \"phone\",\n        \"desktop\"\n      ],\n      \"steps\": [\n        {\n          \"expect_text\": \"Porch camera\"\n        }\n      ],\n      \"expect\": {\n        \"calls\": []\n      }\n    }\n  ]\n}\n"
+          }
+        }
+      ]
+    }
+  ]
+}

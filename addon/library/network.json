@@ -1,0 +1,917 @@
+{
+  "category": { "id": "network", "name": "Network", "icon": "router" },
+  "samples": [
+    {
+      "id": "internet-speed",
+      "name": "Internet speed",
+      "icon": "gauge",
+      "blurb": "Download, upload and ping from the speed test, with the week as a chart and a test-now button.",
+      "outcome": "build",
+      "prompt": "Show my internet speed over the past week and let me run a test.",
+      "reply": "Found <code>sensor.speedtest_download</code>, <code>sensor.speedtest_upload</code> and <code>sensor.speedtest_ping</code>. The chart draws the daily download average for the week, and the dial shows the latest result. Test now asks Home Assistant to refresh the download sensor, which runs a new test. The app only reads and refreshes, so it controls nothing on the network.",
+      "access": {
+        "reads": ["sensor.speedtest_download", "sensor.speedtest_upload", "sensor.speedtest_ping"],
+        "calls": ["homeassistant.update_entity"]
+      },
+      "checks": [
+        { "when": "Open the app", "then": "The dial shows the latest download, 468 Mbps, with upload and ping beside it" },
+        { "when": "Open the app", "then": "The chart has one bar per day for the last 7 days, with today marked" },
+        { "when": "Press Test now", "then": "A new test is requested and the dial updates when it finishes", "call": "homeassistant.update_entity" },
+        { "when": "Any time", "then": "The app never restarts Home Assistant", "forbid": "homeassistant.restart" }
+      ],
+      "preview": {
+        "state": { "down": 468, "up": 41, "ping": 12 },
+        "cards": [
+          {
+            "widgets": [
+              { "type": "gauge", "label": "Download", "value": "$down", "min": 0, "max": 1000, "unit": "Mbps" },
+              { "type": "stats", "items": [{ "label": "Upload", "value": "{up}", "unit": "Mbps" }, { "label": "Ping", "value": "{ping}", "unit": "ms" }] },
+              { "type": "chart", "kind": "bars", "unit": "Mbps", "now": 6, "labels": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], "values": [512, 497, 388, 505, 471, 436, 468] },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Test now",
+                  "icon": "gauge",
+                  "style": "primary",
+                  "action": {
+                    "call": "homeassistant.update_entity",
+                    "data": { "entity_id": "sensor.speedtest_download" },
+                    "do": [{ "set": "down", "to": 479 }, { "set": "up", "to": 43 }, { "set": "ping", "to": 11 }],
+                    "toast": "Test requested"
+                  }
+                }
+              ] }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Alert me when it drops under 100",
+          "prompt": "Tell my phone if the download speed falls under 100 Mbps.",
+          "reply": "Added an automation the app owns, <code>automation.slow_internet_alert</code>. It fires when the download result stays under 100 Mbps and sends one message to your phone, then waits for the next result before it can fire again. It runs with the page closed and shows up with your other automations.",
+          "access": {
+            "reads": ["sensor.speedtest_download", "sensor.speedtest_upload", "sensor.speedtest_ping"],
+            "calls": ["homeassistant.update_entity", "notify.mobile_app_phone"],
+            "owns": ["automation.slow_internet_alert"],
+            "sensitive": ["notify.mobile_app_phone"]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            { "when": "A speed test returns 62 Mbps", "then": "The phone gets one message naming 62 Mbps", "call": "notify.mobile_app_phone" },
+            { "when": "A speed test returns 340 Mbps", "then": "No message is sent" },
+            { "when": "Press Test now", "then": "A new test is requested", "call": "homeassistant.update_entity" },
+            { "when": "Any time", "then": "The app never restarts Home Assistant", "forbid": "homeassistant.restart" }
+          ],
+          "preview": {
+            "state": { "down": 468, "up": 41, "ping": 12 },
+            "cards": [
+              {
+                "widgets": [
+                  { "type": "gauge", "label": "Download", "value": "$down", "min": 0, "max": 1000, "unit": "Mbps" },
+                  { "type": "stats", "items": [{ "label": "Upload", "value": "{up}", "unit": "Mbps" }, { "label": "Ping", "value": "{ping}", "unit": "ms" }] },
+                  { "type": "chart", "kind": "bars", "unit": "Mbps", "now": 6, "labels": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], "values": [512, 497, 388, 505, 471, 436, 468] },
+                  { "type": "notice", "tone": "info", "text": "Your phone is told when a result is under 100 Mbps." },
+                  { "type": "notice", "tone": "warn", "text": "Download is under 100 Mbps. Your phone has been told.", "show": "=down < 100" },
+                  { "type": "buttons", "items": [
+                    {
+                      "label": "Test now",
+                      "icon": "gauge",
+                      "style": "primary",
+                      "action": { "call": "homeassistant.update_entity", "data": { "entity_id": "sensor.speedtest_download" }, "do": [{ "set": "down", "to": 479 }], "toast": "Test requested" }
+                    },
+                    { "label": "Send a test alert", "icon": "bell", "action": { "call": "notify.mobile_app_phone", "data": { "title": "Slow internet", "message": "Download is 62 Mbps" }, "toast": "Test alert sent" } }
+                  ] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "devices-online",
+      "name": "Devices online",
+      "icon": "wifi",
+      "blurb": "Every device on the network, which are online now, and when each was last seen.",
+      "outcome": "build",
+      "prompt": "Which devices are on my Wi-Fi right now?",
+      "reply": "Reads every <code>device_tracker</code>, so a new device appears without a rebuild. The count shows how many are home, the chart shows how many were online through the day, and the list shows each device with how long it has been connected. The app only reads. The list shows the first 6 devices with a button for the rest.",
+      "access": {
+        "reads": ["device_tracker.*"]
+      },
+      "checks": [
+        { "when": "Open the app", "then": "The count reads 9 online of 12 known devices" },
+        { "when": "9 devices are online", "then": "The list shows 6 and a button reading 3 more" },
+        { "when": "Open the app", "then": "Online devices are listed first, offline ones after, with the last-seen time" },
+        { "when": "A new phone joins the Wi-Fi", "then": "It appears in the list without a rebuild" },
+        { "when": "Any time", "then": "The app calls no services", "forbid": "device_tracker.see" }
+      ],
+      "preview": {
+        "state": {},
+        "cards": [
+          {
+            "widgets": [
+              { "type": "rings", "items": [{ "label": "Online", "value": 9, "max": 12, "sub": "9 of 12 devices", "tone": "ok" }] },
+              {
+                "type": "chart",
+                "kind": "line",
+                "unit": "devices",
+                "now": 21,
+                "labels": ["00", "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21"],
+                "values": [6, 6, 6, 6, 6, 6, 7, 10, 9, 6, 6, 6, 7, 7, 7, 8, 10, 11, 11, 10, 9, 9]
+              },
+              {
+                "type": "rows",
+                "items": [
+                  { "icon": "phone", "name": "Alex's phone", "sub": "Connected since 17:42", "state": "Online", "tone": "ok" },
+                  { "icon": "phone", "name": "Riley's phone", "sub": "Connected since 15:10", "state": "Online", "tone": "ok" },
+                  { "icon": "tablet", "name": "Kitchen tablet", "sub": "Connected since Mon", "state": "Online", "tone": "ok" },
+                  { "icon": "tv", "name": "Living room TV", "sub": "Connected since 19:05", "state": "Online", "tone": "ok" },
+                  { "icon": "gamepad", "name": "Games console", "sub": "Connected since 16:30", "state": "Online", "tone": "ok" },
+                  { "icon": "phone", "name": "Sam's phone", "sub": "Last seen 08:51", "state": "Offline" },
+                  { "icon": "tablet", "name": "Spare tablet", "sub": "Last seen Thu", "state": "Offline" }
+                ],
+                "limit": 6,
+                "empty": "No device is online"
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Alert me about unknown devices",
+          "prompt": "Tell me if a device I don't know joins the network.",
+          "reply": "Added <code>automation.unknown_device_alert</code>, which the app owns. It watches the same <code>device_tracker</code> list and sends one message to your phone when a tracker appears that was not in the list when you approved the last version. The list of known devices is kept in the app's own shared storage. Home Assistant only sees devices its router integration reports, so a device that is not tracked cannot be caught.",
+          "access": {
+            "reads": ["device_tracker.*"],
+            "calls": ["notify.mobile_app_phone"],
+            "owns": ["automation.unknown_device_alert"],
+            "stores": [{ "what": "known devices", "scope": "shared" }],
+            "sensitive": ["notify.mobile_app_phone"]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            { "when": "A new device_tracker appears that is not in the known list", "then": "The phone gets one message naming the device", "call": "notify.mobile_app_phone" },
+            { "when": "A known device reconnects", "then": "No message is sent" },
+            { "when": "Press Mark as known on a new device", "then": "It joins the known list and is not reported again" },
+            { "when": "Any time", "then": "The app never blocks a device", "forbid": "switch.turn_off" }
+          ],
+          "preview": {
+            "state": { "new": true },
+            "cards": [
+              {
+                "widgets": [
+                  { "type": "rings", "items": [{ "label": "Online", "value": 10, "max": 13, "sub": "10 of 13 devices", "tone": "ok" }] },
+                  { "type": "notice", "tone": "warn", "text": "Unknown device \"ESP_4F2A1C\" joined at 21:37. Your phone has been told.", "show": "$new" },
+                  {
+                    "type": "rows",
+                    "items": [
+                      { "icon": "wifi", "name": "ESP_4F2A1C", "sub": "Joined 21:37, not in the known list", "state": "Unknown", "tone": "warn", "show": "$new" },
+                      { "icon": "phone", "name": "Alex's phone", "sub": "Connected since 17:42", "state": "Online", "tone": "ok" },
+                      { "icon": "phone", "name": "Riley's phone", "sub": "Connected since 15:10", "state": "Online", "tone": "ok" },
+                      { "icon": "tv", "name": "Living room TV", "sub": "Connected since 19:05", "state": "Online", "tone": "ok" }
+                    ],
+                    "limit": 6,
+                    "empty": "No device is online"
+                  },
+                  { "type": "buttons", "items": [
+                    {
+                      "label": "Mark as known",
+                      "icon": "check",
+                      "style": "primary",
+                      "show": "$new",
+                      "action": { "do": [{ "set": "new", "to": false }], "toast": "Added to the known list" }
+                    },
+                    {
+                      "label": "Send a test alert",
+                      "icon": "bell",
+                      "action": { "call": "notify.mobile_app_phone", "data": { "title": "New device", "message": "ESP_4F2A1C joined the network" }, "toast": "Test alert sent" }
+                    }
+                  ] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "guest-wifi",
+      "name": "Guest Wi-Fi",
+      "icon": "wifi",
+      "blurb": "One switch for the guest network, with a state you can read from across the room.",
+      "outcome": "build",
+      "prompt": "A big on/off for the guest Wi-Fi.",
+      "reply": "Found <code>switch.guest_wifi</code>. The app shows one large tile and two buttons. It reads that one switch and calls only turn on and turn off, so it cannot reach any other part of the router.",
+      "access": {
+        "reads": ["switch.guest_wifi"],
+        "calls": ["switch.turn_on", "switch.turn_off"]
+      },
+      "checks": [
+        { "when": "Press Turn on", "then": "The guest network switch turns on and the tile lights", "call": "switch.turn_on", "target": "switch.guest_wifi" },
+        { "when": "Press Turn off", "then": "The guest network switch turns off and the tile goes dim", "call": "switch.turn_off", "target": "switch.guest_wifi" },
+        { "when": "Any time", "then": "The app reads and switches nothing but the guest network", "forbid": "homeassistant.turn_off" }
+      ],
+      "preview": {
+        "state": { "guest": false },
+        "cards": [
+          {
+            "widgets": [
+              { "type": "tile", "icon": "wifi", "name": "Guest Wi-Fi", "state": "{guest|onoff}", "on": "$guest" },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Turn on",
+                  "icon": "wifi",
+                  "style": "primary",
+                  "show": "!$guest",
+                  "action": { "call": "switch.turn_on", "target": "switch.guest_wifi", "do": [{ "set": "guest", "to": true }] }
+                },
+                {
+                  "label": "Turn off",
+                  "style": "danger",
+                  "show": "$guest",
+                  "action": { "call": "switch.turn_off", "target": "switch.guest_wifi", "do": [{ "set": "guest", "to": false }] }
+                }
+              ] }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Turn it off by itself after 4 hours",
+          "prompt": "Make the guest network switch itself off after 4 hours, so I can't forget.",
+          "reply": "Added a timer the app owns, <code>timer.guest_wifi</code>, and <code>automation.guest_wifi_off</code>. Turning the network on starts a 4 hour timer; when it finishes, the automation turns the network off, even with the page closed. Turning it off by hand cancels the timer.",
+          "access": {
+            "reads": ["switch.guest_wifi"],
+            "calls": ["switch.turn_on", "switch.turn_off", "timer.start", "timer.cancel"],
+            "owns": ["timer.guest_wifi", "automation.guest_wifi_off"]
+          },
+          "checks": [
+            { "when": "Press Turn on", "then": "The network turns on and a 4:00:00 timer starts", "call": "timer.start", "target": "timer.guest_wifi" },
+            { "when": "The timer finishes with the page closed", "then": "The guest network turns off", "call": "switch.turn_off", "target": "switch.guest_wifi" },
+            { "when": "Press Turn off with 2 hours left", "then": "The network turns off and the timer is cancelled", "call": "timer.cancel", "target": "timer.guest_wifi" },
+            { "when": "Press Turn on", "then": "The guest network switch turns on", "call": "switch.turn_on", "target": "switch.guest_wifi" }
+          ],
+          "preview": {
+            "state": { "guest": true, "left": 11520 },
+            "tick": { "left": -1 },
+            "cards": [
+              {
+                "widgets": [
+                  { "type": "tile", "icon": "wifi", "name": "Guest Wi-Fi", "state": "{guest|onoff}", "on": "$guest" },
+                  { "type": "text", "text": "Off in {left|hm}", "show": "$guest" },
+                  { "type": "buttons", "items": [
+                    {
+                      "label": "Turn on for 4 hours",
+                      "icon": "wifi",
+                      "style": "primary",
+                      "show": "!$guest",
+                      "action": { "call": "switch.turn_on", "target": "switch.guest_wifi", "do": [{ "set": "guest", "to": true }, { "set": "left", "to": 14400 }] }
+                    },
+                    {
+                      "label": "Start the timer",
+                      "icon": "timer",
+                      "show": "$guest",
+                      "action": { "call": "timer.start", "target": "timer.guest_wifi", "data": { "duration": "04:00:00" }, "do": [{ "set": "left", "to": 14400 }] }
+                    },
+                    {
+                      "label": "Turn off",
+                      "style": "danger",
+                      "show": "$guest",
+                      "action": { "call": "switch.turn_off", "target": "switch.guest_wifi", "do": [{ "set": "guest", "to": false }, { "set": "left", "to": 0 }] }
+                    },
+                    {
+                      "label": "Cancel the timer",
+                      "show": "$guest",
+                      "action": { "call": "timer.cancel", "target": "timer.guest_wifi", "do": [{ "set": "left", "to": 0 }] }
+                    }
+                  ] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "router-reboot",
+      "name": "Reboot the router",
+      "icon": "router",
+      "blurb": "Power-cycle the router through its smart plug and watch the internet come back.",
+      "outcome": "build",
+      "prompt": "My router needs a reboot every few weeks. It's on a smart plug, so make a button that power-cycles it properly: off, wait half a minute, back on.",
+      "reply": "Found <code>switch.router_plug</code> and <code>binary_sensor.internet</code>. The off, wait and on sequence is a script the app owns, <code>script.reboot_router</code>, so it finishes even if you close the page halfway through. The button starts that script; the app never turns the plug off on its own, so it cannot leave the router unpowered. The status tile follows the internet sensor.",
+      "access": {
+        "reads": ["switch.router_plug", "binary_sensor.internet"],
+        "calls": ["script.turn_on"],
+        "owns": ["script.reboot_router"]
+      },
+      "checks": [
+        { "when": "Press Reboot", "then": "The script starts: plug off, 30 seconds, plug on", "call": "script.turn_on", "target": "script.reboot_router" },
+        { "when": "Close the page 10 seconds after pressing Reboot", "then": "The plug still comes back on after 30 seconds" },
+        { "when": "The script runs", "then": "The status shows Offline, then Online once the internet sensor is on" },
+        { "when": "Any time", "then": "The app never switches the plug directly", "forbid": "switch.turn_off" }
+      ],
+      "preview": {
+        "state": { "online": true, "left": 0 },
+        "tick": { "left": -1 },
+        "cards": [
+          {
+            "widgets": [
+              { "type": "tile", "icon": "router", "name": "Internet", "state": "=online ? \"Online\" : \"Offline\"", "on": "$online" },
+              { "type": "notice", "tone": "warn", "text": "Rebooting. The plug is back on in {left|mmss}.", "show": "=left > 0" },
+              { "type": "rows", "items": [
+                { "icon": "plug", "name": "Router plug", "sub": "switch.router_plug", "state": "=left > 0 ? \"Off\" : \"On\"", "tone": "ok", "show": "=left == 0" },
+                { "icon": "plug", "name": "Router plug", "sub": "switch.router_plug", "state": "Off", "show": "=left > 0" }
+              ] },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Reboot",
+                  "icon": "power",
+                  "style": "danger",
+                  "show": "=left == 0",
+                  "action": { "call": "script.turn_on", "target": "script.reboot_router", "do": [{ "set": "online", "to": false }, { "set": "left", "to": 30 }], "toast": "Reboot started" }
+                },
+                {
+                  "label": "Router is back",
+                  "icon": "check",
+                  "show": "!$online",
+                  "action": { "do": [{ "set": "online", "to": true }, { "set": "left", "to": 0 }] }
+                }
+              ] }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Reboot it if the internet is down 10 minutes",
+          "prompt": "If the internet has been down for 10 minutes, reboot the router yourself, but not more than once an hour.",
+          "reply": "Added <code>automation.router_auto_reboot</code>, which the app owns. When <code>binary_sensor.internet</code> has been off for 10 minutes it starts the same reboot script, and it will not start it again within an hour. The page has a switch for it, which turns the automation on or off. It runs with the page closed.",
+          "access": {
+            "reads": ["switch.router_plug", "binary_sensor.internet"],
+            "calls": ["script.turn_on", "automation.turn_on", "automation.turn_off"],
+            "owns": ["script.reboot_router", "automation.router_auto_reboot"]
+          },
+          "checks": [
+            { "when": "The internet sensor is off for 10 minutes", "then": "The reboot script starts", "call": "script.turn_on", "target": "script.reboot_router" },
+            { "when": "The internet is down again 20 minutes after an automatic reboot", "then": "No second reboot starts" },
+            { "when": "Switch automatic reboot off", "then": "The automation is turned off", "call": "automation.turn_off", "target": "automation.router_auto_reboot" },
+            { "when": "Switch automatic reboot on", "then": "The automation is turned on", "call": "automation.turn_on", "target": "automation.router_auto_reboot" },
+            { "when": "Any time", "then": "The app never switches the plug directly", "forbid": "switch.turn_off" }
+          ],
+          "preview": {
+            "state": { "online": true, "left": 0, "auto": true },
+            "tick": { "left": -1 },
+            "cards": [
+              {
+                "widgets": [
+                  { "type": "tile", "icon": "router", "name": "Internet", "state": "=online ? \"Online\" : \"Offline\"", "on": "$online" },
+                  { "type": "notice", "tone": "warn", "text": "Rebooting. The plug is back on in {left|mmss}.", "show": "=left > 0" },
+                  { "type": "rows", "items": [
+                    { "icon": "bolt", "name": "Reboot after 10 minutes down", "sub": "At most once an hour", "toggle": "$auto", "action": { "call": "automation.turn_off", "target": "automation.router_auto_reboot" } }
+                  ] },
+                  { "type": "buttons", "items": [
+                    {
+                      "label": "Reboot",
+                      "icon": "power",
+                      "style": "danger",
+                      "show": "=left == 0",
+                      "action": { "call": "script.turn_on", "target": "script.reboot_router", "do": [{ "set": "online", "to": false }, { "set": "left", "to": 30 }], "toast": "Reboot started" }
+                    },
+                    {
+                      "label": "Turn automatic reboot on",
+                      "show": "!$auto",
+                      "action": { "call": "automation.turn_on", "target": "automation.router_auto_reboot", "do": [{ "set": "auto", "to": true }] }
+                    },
+                    {
+                      "label": "Router is back",
+                      "icon": "check",
+                      "show": "!$online",
+                      "action": { "do": [{ "set": "online", "to": true }, { "set": "left", "to": 0 }] }
+                    }
+                  ] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "outage-log",
+      "name": "Internet outage log",
+      "icon": "list",
+      "blurb": "Every time the internet dropped, for how long, and how often this month.",
+      "outcome": "build",
+      "prompt": "I think the internet is dropping at night. Keep a log of outages with the time and how long each lasted.",
+      "reply": "Found <code>binary_sensor.internet</code>. An automation the app owns, <code>automation.log_outage</code>, writes each outage's start and length to the app's shared storage and adds one to <code>counter.outages_this_month</code>, so it keeps logging with the page closed. The chart counts outages per day and the log lists the latest ones. Clear count resets the counter; the log itself is kept.",
+      "access": {
+        "reads": ["binary_sensor.internet"],
+        "calls": ["counter.reset"],
+        "owns": ["automation.log_outage", "counter.outages_this_month"],
+        "stores": [{ "what": "outage log", "scope": "shared" }]
+      },
+      "checks": [
+        { "when": "The internet sensor goes off at 03:12 and on at 03:19", "then": "A log line reads 03:12, 7 minutes" },
+        { "when": "An outage ends", "then": "The monthly counter goes up by one" },
+        { "when": "Open the app", "then": "The chart shows outages per day for the last 14 days and the agenda lists the latest 5" },
+        { "when": "Press Clear count", "then": "The monthly counter goes to 0 and the log stays", "call": "counter.reset", "target": "counter.outages_this_month" },
+        { "when": "Any time", "then": "The app never changes the router", "forbid": "switch.turn_off" }
+      ],
+      "preview": {
+        "state": { "count": 9 },
+        "cards": [
+          {
+            "widgets": [
+              { "type": "stats", "items": [{ "label": "Outages this month", "value": "{count}" }, { "label": "Longest", "value": "41", "unit": "min" }, { "label": "Total down", "value": "1:52", "unit": "h" }] },
+              {
+                "type": "chart",
+                "kind": "bars",
+                "unit": "outages",
+                "now": 13,
+                "labels": ["13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26"],
+                "values": [0, 1, 0, 0, 2, 0, 0, 1, 0, 0, 3, 0, 1, 1]
+              },
+              { "type": "agenda", "items": [
+                { "time": "Today 04:02", "title": "Down 6 min", "sub": "Back at 04:08", "icon": "wifi" },
+                { "time": "Yesterday 03:12", "title": "Down 7 min", "sub": "Back at 03:19", "icon": "wifi" },
+                { "time": "Sun 03:09", "title": "Down 41 min", "sub": "Back at 03:50", "icon": "wifi" },
+                { "time": "Sun 02:55", "title": "Down 3 min", "sub": "Back at 02:58", "icon": "wifi" },
+                { "time": "Thu 19:30", "title": "Down 12 min", "sub": "Back at 19:42", "icon": "wifi" }
+              ] },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Clear count",
+                  "icon": "trash",
+                  "action": { "call": "counter.reset", "target": "counter.outages_this_month", "do": [{ "set": "count", "to": 0 }], "toast": "Count cleared, log kept" }
+                }
+              ] }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Tell me when it comes back",
+          "prompt": "When an outage lasts more than 10 minutes, send me a message once it's back with how long it was.",
+          "reply": "Extended <code>automation.log_outage</code>. When the internet returns after more than 10 minutes, it sends one message to your phone with the start time and length. Shorter outages are only logged. Push messages need the internet, so the message goes out as soon as the connection is back.",
+          "access": {
+            "reads": ["binary_sensor.internet"],
+            "calls": ["counter.reset", "notify.mobile_app_phone"],
+            "owns": ["automation.log_outage", "counter.outages_this_month"],
+            "stores": [{ "what": "outage log", "scope": "shared" }],
+            "sensitive": ["notify.mobile_app_phone"]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            { "when": "An outage of 41 minutes ends", "then": "The phone gets one message: down from 03:09 for 41 minutes", "call": "notify.mobile_app_phone" },
+            { "when": "An outage of 6 minutes ends", "then": "It is logged and no message is sent" },
+            { "when": "Press Clear count", "then": "The monthly counter goes to 0", "call": "counter.reset", "target": "counter.outages_this_month" },
+            { "when": "Any time", "then": "The app never changes the router", "forbid": "switch.turn_off" }
+          ],
+          "preview": {
+            "state": { "count": 9 },
+            "cards": [
+              {
+                "widgets": [
+                  { "type": "stats", "items": [{ "label": "Outages this month", "value": "{count}" }, { "label": "Longer than 10 min", "value": "2" }] },
+                  { "type": "agenda", "items": [
+                    { "time": "Today 04:02", "title": "Down 6 min", "sub": "Logged only", "icon": "wifi" },
+                    { "time": "Sun 03:09", "title": "Down 41 min", "sub": "Phone told at 03:50", "icon": "bell" },
+                    { "time": "Thu 19:30", "title": "Down 12 min", "sub": "Phone told at 19:42", "icon": "bell" }
+                  ] },
+                  { "type": "buttons", "items": [
+                    {
+                      "label": "Send a test message",
+                      "icon": "bell",
+                      "action": { "call": "notify.mobile_app_phone", "data": { "title": "Internet is back", "message": "Down from 03:09 for 41 minutes" }, "toast": "Test message sent" }
+                    },
+                    {
+                      "label": "Clear count",
+                      "icon": "trash",
+                      "action": { "call": "counter.reset", "target": "counter.outages_this_month", "do": [{ "set": "count", "to": 0 }], "toast": "Count cleared, log kept" }
+                    }
+                  ] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "bandwidth-by-device",
+      "name": "Bandwidth by device",
+      "icon": "chart",
+      "blurb": "Which devices are using the most data right now, and when the network is busiest.",
+      "outcome": "build",
+      "prompt": "Show what's hogging the bandwidth.",
+      "reply": "Reads every sensor with the data rate device class, so a new device's traffic appears without a rebuild. The bars rank devices by their current rate, and the heatmap shows total use by hour across the week. The app only reads. The week's totals come from Home Assistant's recorded history of those sensors. The list shows the busiest 5 devices with a button for the rest.",
+      "access": {
+        "reads": ["sensor.*[data_rate]"]
+      },
+      "checks": [
+        { "when": "Open the app", "then": "Devices are ranked by current rate, highest first, with the TV on top at 18.4 Mbps" },
+        { "when": "Open the app", "then": "The heatmap has 7 rows for weekdays and 24 columns for hours" },
+        { "when": "A new device with a data rate sensor is added", "then": "It appears in the ranking without a rebuild" },
+        { "when": "Any time", "then": "The app calls no services", "forbid": "switch.turn_off" }
+      ],
+      "preview": {
+        "state": {},
+        "cards": [
+          {
+            "title": "Right now",
+            "widgets": [
+              {
+                "type": "bars",
+                "sort": "desc",
+                "items": [
+                  { "label": "Living room TV", "value": 18.4, "max": 25, "unit": "Mbps" },
+                  { "label": "Games console", "value": 9.1, "max": 25, "unit": "Mbps" },
+                  { "label": "Riley's laptop", "value": 4.6, "max": 25, "unit": "Mbps" },
+                  { "label": "Kitchen tablet", "value": 1.2, "max": 25, "unit": "Mbps" },
+                  { "label": "Alex's phone", "value": 0.4, "max": 25, "unit": "Mbps" },
+                  { "label": "Doorbell camera", "value": 0.3, "max": 25, "unit": "Mbps" }
+                ],
+                "limit": 5,
+                "empty": "Nothing is using the network"
+              }
+            ]
+          },
+          {
+            "title": "This week by hour",
+            "widgets": [
+              {
+                "type": "heatmap",
+                "unit": "GB",
+                "rows": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+                "columns": ["0", "2", "4", "6", "8", "10", "12", "14", "16", "18", "20", "22"],
+                "values": [
+                  [0.1, 0.1, 0.1, 0.3, 0.4, 0.2, 0.3, 0.4, 0.9, 1.6, 2.4, 0.8],
+                  [0.1, 0.1, 0.1, 0.3, 0.5, 0.2, 0.2, 0.4, 1.1, 1.8, 2.1, 0.7],
+                  [0.1, 0.1, 0.2, 0.3, 0.4, 0.3, 0.3, 0.5, 1.0, 1.5, 2.6, 0.9],
+                  [0.1, 0.1, 0.1, 0.3, 0.4, 0.2, 0.2, 0.4, 0.9, 1.7, 2.2, 0.8],
+                  [0.1, 0.1, 0.1, 0.3, 0.3, 0.2, 0.4, 0.6, 1.4, 2.5, 3.1, 1.6],
+                  [0.2, 0.1, 0.1, 0.2, 0.4, 0.9, 1.2, 1.5, 1.8, 2.7, 3.4, 1.9],
+                  [0.2, 0.1, 0.1, 0.2, 0.5, 0.8, 1.1, 1.4, 1.7, 2.3, 2.9, 1.1]
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Send me a weekly summary",
+          "prompt": "Send the top 3 devices to my phone every Monday morning.",
+          "reply": "Added <code>automation.bandwidth_weekly</code>, which the app owns. Monday at 08:00 it reads the data rate sensors' weekly totals and sends the three biggest to your phone. It runs with the page closed. The app still only reads devices.",
+          "access": {
+            "reads": ["sensor.*[data_rate]"],
+            "calls": ["notify.mobile_app_phone"],
+            "owns": ["automation.bandwidth_weekly"],
+            "sensitive": ["notify.mobile_app_phone"]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            { "when": "Monday 08:00", "then": "The phone gets one message naming the top 3 devices and their totals", "call": "notify.mobile_app_phone" },
+            { "when": "Tuesday 08:00", "then": "No message is sent" },
+            { "when": "Press Send now", "then": "The same message is sent immediately", "call": "notify.mobile_app_phone" },
+            { "when": "Any time", "then": "The app changes no device", "forbid": "switch.turn_off" }
+          ],
+          "preview": {
+            "state": {},
+            "cards": [
+              {
+                "title": "Last week",
+                "widgets": [
+                  {
+                    "type": "bars",
+                    "sort": "desc",
+                    "items": [
+                      { "label": "Living room TV", "value": 61, "max": 100, "unit": "GB" },
+                      { "label": "Games console", "value": 38, "max": 100, "unit": "GB" },
+                      { "label": "Riley's laptop", "value": 22, "max": 100, "unit": "GB" },
+                      { "label": "Kitchen tablet", "value": 9, "max": 100, "unit": "GB" }
+                    ],
+                    "limit": 5,
+                    "empty": "Nothing is using the network"
+                  },
+                  { "type": "text", "text": "Every Monday at 08:00 the top 3 are sent to your phone." },
+                  { "type": "buttons", "items": [
+                    {
+                      "label": "Send now",
+                      "icon": "send",
+                      "action": { "call": "notify.mobile_app_phone", "data": { "title": "Bandwidth last week", "message": "TV 61 GB, console 38 GB, laptop 22 GB" }, "toast": "Summary sent" }
+                    }
+                  ] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "kids-internet-bedtime",
+      "name": "Kids' internet bedtime",
+      "icon": "moon",
+      "blurb": "Pause the internet for the kids' devices at bedtime and bring it back in the morning.",
+      "outcome": "build",
+      "prompt": "At 9pm the kids' devices should lose internet and get it back at 7am. My router integration has a switch that pauses their group. I also want a manual pause and resume.",
+      "reply": "Found <code>switch.kids_internet_pause</code>; on means the kids' devices are paused. The app owns <code>schedule.kids_bedtime</code>, set to 21:00 to 07:00 every day, and <code>automation.kids_internet_pause</code>, which turns the pause on when the schedule starts and off when it ends. That runs with the page closed. The page shows the schedule and has manual Pause and Resume buttons. The app only touches that one switch.",
+      "access": {
+        "reads": ["switch.kids_internet_pause"],
+        "calls": ["switch.turn_on", "switch.turn_off"],
+        "owns": ["schedule.kids_bedtime", "automation.kids_internet_pause"]
+      },
+      "checks": [
+        { "when": "21:00 arrives", "then": "The pause switch turns on", "call": "switch.turn_on", "target": "switch.kids_internet_pause" },
+        { "when": "07:00 arrives", "then": "The pause switch turns off", "call": "switch.turn_off", "target": "switch.kids_internet_pause" },
+        { "when": "Press Pause now at 17:30", "then": "The kids' devices are paused until Resume is pressed or 07:00", "call": "switch.turn_on", "target": "switch.kids_internet_pause" },
+        { "when": "Press Resume at 21:30", "then": "The pause switch turns off", "call": "switch.turn_off", "target": "switch.kids_internet_pause" },
+        { "when": "Any time", "then": "The app never switches the guest network or the router plug", "forbid": "homeassistant.turn_off" }
+      ],
+      "preview": {
+        "state": { "paused": false },
+        "cards": [
+          {
+            "widgets": [
+              { "type": "tile", "icon": "moon", "name": "Kids' devices", "state": "=paused ? \"Paused\" : \"Online\"", "on": "!$paused" },
+              { "type": "agenda", "items": [{ "time": "21:00", "title": "Internet pauses", "sub": "Every day", "icon": "moon" }, { "time": "07:00", "title": "Internet returns", "sub": "Every day", "icon": "sun" }] },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Pause now",
+                  "icon": "moon",
+                  "style": "primary",
+                  "show": "!$paused",
+                  "action": { "call": "switch.turn_on", "target": "switch.kids_internet_pause", "do": [{ "set": "paused", "to": true }] }
+                },
+                {
+                  "label": "Resume",
+                  "icon": "play",
+                  "show": "$paused",
+                  "action": { "call": "switch.turn_off", "target": "switch.kids_internet_pause", "do": [{ "set": "paused", "to": false }] }
+                }
+              ] }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Add a 30 minute extension",
+          "prompt": "Add a button that gives them 30 more minutes, once, then cuts them off again.",
+          "reply": "Added <code>timer.kids_extension</code>, which the app owns. The button turns the pause off and starts a 30 minute timer; when it finishes, the automation turns the pause back on, even with the page closed. If the timer is cancelled, the pause comes back at once. The schedule is unchanged.",
+          "access": {
+            "reads": ["switch.kids_internet_pause"],
+            "calls": ["switch.turn_on", "switch.turn_off", "timer.start", "timer.cancel"],
+            "owns": ["schedule.kids_bedtime", "automation.kids_internet_pause", "timer.kids_extension"]
+          },
+          "checks": [
+            { "when": "Press 30 more minutes at 21:15", "then": "The pause turns off and a 30 minute timer starts", "call": "timer.start", "target": "timer.kids_extension" },
+            { "when": "The timer finishes with the page closed", "then": "The pause switch turns on", "call": "switch.turn_on", "target": "switch.kids_internet_pause" },
+            { "when": "Press Cancel with 12 minutes left", "then": "The timer is cancelled and the pause comes back", "call": "timer.cancel", "target": "timer.kids_extension" },
+            { "when": "Press Resume", "then": "The pause switch turns off", "call": "switch.turn_off", "target": "switch.kids_internet_pause" },
+            { "when": "Any time", "then": "The app never switches the guest network or the router plug", "forbid": "homeassistant.turn_off" }
+          ],
+          "preview": {
+            "state": { "paused": true, "ext": 0 },
+            "tick": { "ext": -1 },
+            "cards": [
+              {
+                "widgets": [
+                  { "type": "tile", "icon": "moon", "name": "Kids' devices", "state": "=paused ? \"Paused\" : \"Online\"", "on": "!$paused" },
+                  {
+                    "type": "timer",
+                    "label": "Extra time",
+                    "bind": "ext",
+                    "seconds": 1800,
+                    "start": { "call": "timer.start", "target": "timer.kids_extension", "data": { "duration": "00:30:00" }, "do": [{ "set": "paused", "to": false }] },
+                    "cancel": { "call": "timer.cancel", "target": "timer.kids_extension", "do": [{ "set": "paused", "to": true }] }
+                  },
+                  { "type": "agenda", "items": [
+                    { "time": "21:00", "title": "Internet pauses", "sub": "Every day", "icon": "moon" },
+                    { "time": "07:00", "title": "Internet returns", "sub": "Every day", "icon": "sun" }
+                  ] },
+                  { "type": "buttons", "items": [
+                    {
+                      "label": "Resume",
+                      "icon": "play",
+                      "show": "$paused",
+                      "action": { "call": "switch.turn_off", "target": "switch.kids_internet_pause", "do": [{ "set": "paused", "to": false }] }
+                    },
+                    {
+                      "label": "Pause now",
+                      "icon": "moon",
+                      "show": "!$paused",
+                      "action": { "call": "switch.turn_on", "target": "switch.kids_internet_pause", "do": [{ "set": "paused", "to": true }] }
+                    }
+                  ] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "printer-supplies",
+      "name": "Printer ink and paper",
+      "icon": "note",
+      "blurb": "Ink levels for each colour and the paper count, with a phone alert before one runs out.",
+      "outcome": "build",
+      "prompt": "Show the printer's ink levels and how much paper is in the tray, and warn me when anything is below 15%.",
+      "reply": "Found black, cyan, magenta and yellow ink sensors, <code>sensor.printer_paper</code> for the tray, and four colour rings. Anything under 15% is red. <code>automation.printer_supplies_low</code> is an automation the app owns; it sends one message to your phone when a level crosses 15% and does not repeat until it has gone back above. It runs with the page closed. The app only reads the printer.",
+      "access": {
+        "reads": ["sensor.printer_black_ink", "sensor.printer_cyan_ink", "sensor.printer_magenta_ink", "sensor.printer_yellow_ink", "sensor.printer_paper"],
+        "calls": ["notify.mobile_app_phone"],
+        "owns": ["automation.printer_supplies_low"],
+        "sensitive": ["notify.mobile_app_phone"]
+      },
+      "grant": {
+        "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+        "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+      },
+      "checks": [
+        { "when": "Open the app", "then": "Four rings show black 72%, cyan 41%, magenta 12% and yellow 58%, and magenta is red" },
+        { "when": "Magenta ink falls from 16% to 14%", "then": "The phone gets one message naming magenta", "call": "notify.mobile_app_phone" },
+        { "when": "Magenta stays at 12% for another day", "then": "No second message is sent" },
+        { "when": "The paper tray reads 8 sheets", "then": "The paper bar is red" },
+        { "when": "Any time", "then": "The app sends nothing to the printer", "forbid": "button.press" }
+      ],
+      "preview": {
+        "state": {},
+        "cards": [
+          {
+            "widgets": [
+              { "type": "rings", "items": [
+                { "label": "Black", "value": 72, "max": 100, "unit": "%" },
+                { "label": "Cyan", "value": 41, "max": 100, "unit": "%", "tone": "info" },
+                { "label": "Magenta", "value": 12, "max": 100, "unit": "%", "tone": "error", "sub": "Low" },
+                { "label": "Yellow", "value": 58, "max": 100, "unit": "%", "tone": "warn" }
+              ] },
+              { "type": "bars", "items": [{ "label": "Paper in tray", "value": 140, "max": 250, "unit": "sheets", "tone": "auto" }] },
+              { "type": "notice", "tone": "warn", "text": "Magenta is at 12%. Your phone was told this morning." }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Add low supplies to the shopping list",
+          "prompt": "When something runs low, put it on the shopping list too.",
+          "reply": "Extended <code>automation.printer_supplies_low</code>. As well as the phone message, it adds an item such as \"Printer ink, magenta\" to <code>todo.shopping</code>, skipping it if that item is already on the list. The page has an Add button for the same thing. The app reads the list but changes nothing else on it.",
+          "access": {
+            "reads": ["sensor.printer_black_ink", "sensor.printer_cyan_ink", "sensor.printer_magenta_ink", "sensor.printer_yellow_ink", "sensor.printer_paper", "todo.shopping"],
+            "calls": ["notify.mobile_app_phone", "todo.add_item", "todo.get_items"],
+            "owns": ["automation.printer_supplies_low"],
+            "sensitive": ["notify.mobile_app_phone"]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            { "when": "Magenta ink falls under 15%", "then": "\"Printer ink, magenta\" is added to the shopping list", "call": "todo.add_item", "target": "todo.shopping" },
+            { "when": "Magenta ink falls under 15%", "then": "The phone gets one message", "call": "notify.mobile_app_phone" },
+            { "when": "\"Printer ink, magenta\" is already on the list", "then": "It is not added a second time" },
+            { "when": "Any time", "then": "The app never removes list items", "forbid": "todo.remove_item" },
+            { "when": "The low-supplies automation runs", "then": "It reads the list and skips an item that is already on it", "call": "todo.get_items", "target": "todo.shopping" }
+          ],
+          "preview": {
+            "state": { "listed": false },
+            "cards": [
+              {
+                "widgets": [
+                  { "type": "rings", "items": [
+                    { "label": "Black", "value": 72, "max": 100, "unit": "%" },
+                    { "label": "Cyan", "value": 41, "max": 100, "unit": "%", "tone": "info" },
+                    { "label": "Magenta", "value": 12, "max": 100, "unit": "%", "tone": "error", "sub": "Low" },
+                    { "label": "Yellow", "value": 58, "max": 100, "unit": "%", "tone": "warn" }
+                  ] },
+                  { "type": "notice", "tone": "ok", "text": "Printer ink, magenta is on the shopping list.", "show": "$listed" },
+                  { "type": "buttons", "items": [
+                    {
+                      "label": "Add magenta to the list",
+                      "icon": "cart",
+                      "style": "primary",
+                      "show": "!$listed",
+                      "action": { "call": "todo.add_item", "target": "todo.shopping", "data": { "item": "Printer ink, magenta" }, "do": [{ "set": "listed", "to": true }] }
+                    },
+                    { "label": "Send a test alert", "icon": "bell", "action": { "call": "notify.mobile_app_phone", "data": { "title": "Printer", "message": "Magenta ink is at 12%" }, "toast": "Test alert sent" } }
+                  ] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "nas-disk-space",
+      "name": "NAS disk space",
+      "icon": "package",
+      "blurb": "How full the NAS is, how fast it is growing, and a warning before it runs out.",
+      "outcome": "build",
+      "prompt": "Show how full the NAS is and warn me at 90%.",
+      "reply": "Found <code>sensor.nas_volume_used</code> in percent, <code>sensor.nas_volume_used_tb</code> and <code>sensor.nas_volume_size_tb</code>. The dial shows the percentage, the chart shows the last 8 weeks, and the text estimates when it fills at the current growth. <code>automation.nas_space_alert</code> is owned by the app: it sends one message to your phone when the volume passes 90% and re-arms once it drops below 85%. It runs with the page closed. The app only reads the NAS.",
+      "access": {
+        "reads": ["sensor.nas_volume_used", "sensor.nas_volume_used_tb", "sensor.nas_volume_size_tb"],
+        "calls": ["notify.mobile_app_phone"],
+        "owns": ["automation.nas_space_alert"],
+        "sensitive": ["notify.mobile_app_phone"]
+      },
+      "grant": {
+        "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+        "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+      },
+      "checks": [
+        { "when": "Open the app", "then": "The dial shows 78% and the text reads 6.2 of 8.0 TB used" },
+        { "when": "The volume goes from 89% to 91%", "then": "The phone gets one message", "call": "notify.mobile_app_phone" },
+        { "when": "The volume stays at 92% for a day", "then": "No second message is sent" },
+        { "when": "The dial is under 90%", "then": "The dial is not red" },
+        { "when": "Any time", "then": "The app never restarts or shuts down the NAS", "forbid": "button.press" }
+      ],
+      "preview": {
+        "state": {},
+        "cards": [
+          {
+            "widgets": [
+              { "type": "gauge", "label": "Volume 1", "value": 78, "min": 0, "max": 100, "unit": "%" },
+              { "type": "stats", "items": [{ "label": "Used", "value": "6.2", "unit": "TB" }, { "label": "Free", "value": "1.8", "unit": "TB" }, { "label": "Full in", "value": "11", "unit": "weeks" }] },
+              { "type": "chart", "kind": "line", "unit": "TB", "now": 7, "labels": ["-7w", "-6w", "-5w", "-4w", "-3w", "-2w", "-1w", "Now"], "values": [5.5, 5.6, 5.7, 5.8, 5.9, 6.0, 6.1, 6.2] }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Add each disk's temperature",
+          "prompt": "Also show the temperature of each disk, and flag any over 50 degrees.",
+          "reply": "Reads the four disk temperature sensors by name, not every temperature sensor in the house, so a replaced disk keeps its sensor; a fifth disk needs a rebuild. The bars show each disk against 60 degrees and turn red over 50. The space alert is unchanged.",
+          "access": {
+            "reads": [
+              "sensor.nas_volume_used",
+              "sensor.nas_volume_used_tb",
+              "sensor.nas_volume_size_tb",
+              "sensor.nas_disk_1_temperature",
+              "sensor.nas_disk_2_temperature",
+              "sensor.nas_disk_3_temperature",
+              "sensor.nas_disk_4_temperature"
+            ],
+            "calls": ["notify.mobile_app_phone"],
+            "owns": ["automation.nas_space_alert"],
+            "sensitive": [
+              "notify.mobile_app_phone"
+            ]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            { "when": "Open the app", "then": "Four bars show Disk 1 to Disk 4 against 60 degrees, and Disk 3 at 52 is red" },
+            { "when": "Any other temperature sensor in the house changes", "then": "The page does not show or read it" },
+            { "when": "The volume goes from 89% to 91%", "then": "The phone gets one message", "call": "notify.mobile_app_phone" },
+            { "when": "Any time", "then": "The app never restarts or shuts down the NAS", "forbid": "button.press" }
+          ],
+          "preview": {
+            "state": {},
+            "cards": [
+              {
+                "widgets": [
+                  { "type": "gauge", "label": "Volume 1", "value": 78, "min": 0, "max": 100, "unit": "%" },
+                  { "type": "bars", "items": [
+                    { "label": "Disk 1", "value": 38, "max": 60, "unit": "°C" },
+                    { "label": "Disk 2", "value": 41, "max": 60, "unit": "°C" },
+                    { "label": "Disk 3", "value": 52, "max": 60, "unit": "°C", "tone": "error" },
+                    { "label": "Disk 4", "value": 40, "max": 60, "unit": "°C" }
+                  ] },
+                  { "type": "notice", "tone": "warn", "text": "Disk 3 is at 52 degrees." },
+                  { "type": "buttons", "items": [
+                    { "label": "Send a test alert", "icon": "bell", "action": { "call": "notify.mobile_app_phone", "data": { "title": "NAS", "message": "Volume 1 is at 91%" }, "toast": "Test alert sent" } }
+                  ] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

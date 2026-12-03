@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "lights",
+  "name": "Lights",
+  "icon": "mdi:lightbulb",
+  "access": {
+    "reads": ["light.kitchen"],
+    "calls": ["light.turn_off", "light.turn_on"]
+  }
+}

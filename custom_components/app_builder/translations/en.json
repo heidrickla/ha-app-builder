@@ -1,0 +1,269 @@
+{
+  "title": "App Builder",
+  "config": {
+    "step": {
+      "hassio_confirm": {
+        "title": "App Builder add-on",
+        "description": "Add App Builder, discovered from the App Builder add-on, to Home Assistant?"
+      },
+      "user": {
+        "title": "Add App Builder",
+        "description": "Apps published by the App Builder add-on get their own entries in the sidebar. Press Submit: the integration finds the add-on on this Home Assistant by itself.",
+        "sections": {
+          "advanced": {
+            "name": "Advanced",
+            "description": "Only for a builder that is not the add-on on this Home Assistant, such as one in its own container.",
+            "data": {
+              "builder_url": "Builder link"
+            },
+            "data_description": {
+              "builder_url": "Where the builder opens, used for the Edit in builder link in each app: a path on this Home Assistant such as /abc123_app_builder, or an http(s) address for a container. Leave empty to have it found."
+            }
+          }
+        }
+      },
+      "install_addon": {
+        "title": "Install the App Builder add-on",
+        "description": "The App Builder add-on is not installed on this Home Assistant. [Add its repository]({add_repository_url}), then install App Builder from the add-on store and start it. Press Submit to check again.",
+        "sections": {
+          "advanced": {
+            "name": "Advanced",
+            "description": "Only for a builder that is not the add-on on this Home Assistant, such as one in its own container.",
+            "data": {
+              "builder_url": "Builder link"
+            },
+            "data_description": {
+              "builder_url": "Where the builder opens, used for the Edit in builder link in each app: a path on this Home Assistant such as /abc123_app_builder, or an http(s) address for a container. Leave empty to have it found."
+            }
+          }
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure App Builder",
+        "description": "Change where the builder opens.",
+        "data": {
+          "builder_url": "Builder link"
+        },
+        "data_description": {
+          "builder_url": "A path such as /abc123_app_builder for the add-on, or an http(s) address for a container. Leave empty to remove the link."
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Enter a path starting with / or an address starting with http:// or https://, without spaces.",
+      "addon_missing": "The App Builder add-on is still not installed. Install it, then press Submit again.",
+      "supervisor_error": "Supervisor did not answer. Press Submit to try again."
+    },
+    "abort": {
+      "already_configured": "App Builder is already set up.",
+      "invalid_discovery": "The App Builder add-on announced a link this integration cannot use.",
+      "unique_id_mismatch": "This entry does not belong to App Builder.",
+      "reconfigure_successful": "App Builder was updated."
+    }
+  },
+  "exceptions": {
+    "store_unreadable": {
+      "message": "The saved app records could not be read. Home Assistant retries automatically."
+    },
+    "app_not_found": {
+      "message": "{detail}"
+    },
+    "access_denied": {
+      "message": "{detail}"
+    },
+    "outside_manifest": {
+      "message": "{detail}"
+    },
+    "not_granted": {
+      "message": "{detail}"
+    },
+    "invalid_target": {
+      "message": "{detail}"
+    },
+    "host_not_allowed": {
+      "message": "{detail}"
+    },
+    "fetch_failed": {
+      "message": "{detail}"
+    },
+    "fetch_timeout": {
+      "message": "{detail}"
+    },
+    "too_large": {
+      "message": "{detail}"
+    },
+    "rate_limited": {
+      "message": "{detail}"
+    },
+    "history_unavailable": {
+      "message": "{detail}"
+    },
+    "unauthorized": {
+      "message": "{detail}"
+    },
+    "not_found": {
+      "message": "{detail}"
+    },
+    "home_assistant_error": {
+      "message": "{detail}"
+    },
+    "service_validation_error": {
+      "message": "{detail}"
+    },
+    "upload_incomplete": {
+      "message": "{detail}"
+    },
+    "page_rejected": {
+      "message": "{detail}"
+    },
+    "invalid_manifest": {
+      "message": "{detail}"
+    },
+    "grant_missing": {
+      "message": "{detail}"
+    },
+    "owned_conflict": {
+      "message": "{detail}"
+    },
+    "unknown_command": {
+      "message": "{detail}"
+    },
+    "owned_held": {
+      "message": "{entity} is held; the log says why"
+    },
+    "call_outside_run": {
+      "message": "app_builder.call runs only as a step of an owned automation or script"
+    },
+    "call_other_app": {
+      "message": "This run belongs to {app}, not {named}"
+    },
+    "call_unreviewed_step": {
+      "message": "Step {step} is not a reviewed step of this configuration"
+    },
+    "call_not_a_service": {
+      "message": "{service} is not a service"
+    },
+    "call_refused": {
+      "message": "{detail}"
+    },
+    "call_changed": {
+      "message": "The configuration changed while the step was checked"
+    }
+  },
+  "issues": {
+    "provider_signed_out": {
+      "title": "{provider} is signed out",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{provider} is signed out",
+            "description": "The builder cannot use {provider} because it is not signed in. Open {builder}, choose Providers and sign in again, then confirm here. The issue returns while the sign-in is missing."
+          }
+        }
+      }
+    },
+    "disk_full": {
+      "title": "The builder is almost out of space",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "The builder is almost out of space",
+            "description": "The builder has {free} free. Open {builder} and remove old drafts and builds, then confirm here. The issue returns while space is short."
+          }
+        }
+      }
+    },
+    "chromium_missing": {
+      "title": "The builder cannot start its browser",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "The builder cannot start its browser",
+            "description": "The builder could not run Chromium, so it cannot check how apps look. Open {builder} to see the details and reinstall or update the add-on, then confirm here."
+          }
+        }
+      }
+    },
+    "local_model_unqualified": {
+      "title": "{model} no longer qualifies",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{model} no longer qualifies",
+            "description": "The local model {model} was cleared from the qualified list or its server stopped answering. Open {builder}, choose Providers and run the qualification again, then confirm here."
+          }
+        }
+      }
+    },
+    "sidebar_write_failed": {
+      "title": "The sidebar entry for {app} was not updated",
+      "fix_flow": {
+        "abort": {
+          "still_failing": "Home Assistant still refuses the sidebar update. Check the log for the error, then try again."
+        },
+        "step": {
+          "confirm": {
+            "title": "The sidebar entry for {app} was not updated",
+            "description": "Home Assistant refused to update the sidebar for the people allowed to open {app}. Open {builder} to review who may open it, then confirm here."
+          }
+        }
+      }
+    },
+    "page_needs_republish": {
+      "title": "{app} must be published again",
+      "fix_flow": {
+        "abort": {
+          "still_failing": "A stored page still does not pass the page checks, so the issue stays. Publish the app again from the builder, then confirm again."
+        },
+        "step": {
+          "confirm": {
+            "title": "{app} must be published again",
+            "description": "The stored page of {app} does not pass the current page checks, so Home Assistant no longer serves it and the app shows an error. Open {builder}, open the app and publish it again, then confirm here. Home Assistant checks every stored page again, and the issue stays while one still fails."
+          }
+        }
+      }
+    },
+    "owned_held": {
+      "title": "An automation or script of {app} is held",
+      "fix_flow": {
+        "abort": {
+          "still_failing": "An automation or script of this app still does not pass. Change the app in the builder and publish it again, or undo the change, then try again."
+        },
+        "step": {
+          "confirm": {
+            "title": "An automation or script of {app} is held",
+            "description": "Home Assistant does not run the automations and scripts of {app} while this lasts, because a change means they no longer pass the app's access and grants: {reason}. Change the app in the builder and publish it again, or undo the change. Confirm here to have them judged again; the issue clears once they pass."
+          }
+        }
+      }
+    }
+  },
+  "services": {
+    "call": {
+      "name": "Call as an app",
+      "description": "Runs one step of an app's own automation or script: the service is checked against the app's access and grants once its values are rendered. Only an automation or script the app owns can run it.",
+      "fields": {
+        "app_id": {
+          "name": "App",
+          "description": "The app whose automation or script this step belongs to."
+        },
+        "step_id": {
+          "name": "Step",
+          "description": "The id the builder gave this step when it wrote it."
+        },
+        "service": {
+          "name": "Service",
+          "description": "The service the step calls, as domain.service."
+        },
+        "target": {
+          "name": "Target",
+          "description": "What the service acts on."
+        },
+        "data": {
+          "name": "Data",
+          "description": "The service's data."
+        }
+      }
+    }
+  }
+}

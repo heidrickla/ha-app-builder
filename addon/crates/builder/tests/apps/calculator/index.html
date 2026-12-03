@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculator</title>
+<style>
+  main { max-width: 30rem; margin: 0 auto; display: grid; gap: 12px; }
+  h1 { margin: 0; font-size: 1.4rem; font-weight: 500; }
+  label { display: grid; gap: 4px; }
+  input { min-height: 44px; font: inherit; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  button { min-height: 44px; padding: 0 20px; border-radius: 22px; border: 1px solid var(--primary-color); background: transparent; color: var(--primary-text-color); font: inherit; cursor: pointer; }
+  button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Calculator</h1>
+  <label>First number <input id="a" type="number" value="0"></label>
+  <label>Second number <input id="b" type="number" value="0"></label>
+  <div class="row">
+    <button id="times" type="button">Multiply</button>
+    <button id="divide" type="button">Divide</button>
+  </div>
+  <p>Result: <output id="result">0</output></p>
+  <h2>Your results</h2>
+  <ul id="results"></ul>
+</main>
+<script type="module">
+  await ha.ready;
+  const results = (await ha.store.get('results')) || [];
+  const list = document.getElementById('results');
+  const show = () => {
+    list.replaceChildren(...results.map(r => {
+      const item = document.createElement('li');
+      item.textContent = r;
+      return item;
+    }));
+  };
+  show();
+  const run = op => {
+    const a = Number(document.getElementById('a').value);
+    const b = Number(document.getElementById('b').value);
+    const value = op === 'times' ? a * b : b === 0 ? null : a / b;
+    const text = value === null ? 'Error' : String(value);
+    document.getElementById('result').textContent = text;
+    if (value !== null) {
+      results.unshift(text);
+      show();
+      ha.store.set('results', results.slice(0, 20));
+    }
+  };
+  document.getElementById('times').addEventListener('click', () => run('times'));
+  document.getElementById('divide').addEventListener('click', () => run('divide'));
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+[package]
+name = "store"
+version = "0.1.0"
+description = "The App Builder add-on's state under /data: app repositories, settings, usage"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+gix = { version = "0.91", default-features = false, features = ["sha1"] }
+ha = { path = "../ha", version = "0.1.0" }
+manifest-rules = { version = "0.1.0", path = "../manifest-rules" }
+rootfs = { version = "0.1.0", path = "../rootfs" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

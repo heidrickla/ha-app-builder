@@ -1,0 +1,120 @@
+# The path-taking functions of the add-on's dependencies, classified (programs/tests/dependency_paths.rs).
+# Lines: crate version fate key  # reason. `*` stands for every function not named, for fates that
+# the test checks itself. Fates: refused, unreachable, named, private, pure.
+
+bstr 1.13.1 pure src/ext_slice.rs:ByteSlice::from_os_str  # converts an OsStr to bytes
+bstr 1.13.1 pure src/ext_slice.rs:ByteSlice::from_path  # converts a Path to bytes
+bstr 1.13.1 pure src/ext_vec.rs:ByteVec::from_os_str_lossy  # converts an OsStr to bytes
+bstr 1.13.1 pure src/ext_vec.rs:ByteVec::from_os_string  # converts an OsString to bytes
+bstr 1.13.1 pure src/ext_vec.rs:ByteVec::from_path_buf  # converts a PathBuf to bytes
+bstr 1.13.1 pure src/ext_vec.rs:ByteVec::from_path_lossy  # converts a Path to bytes
+chromiumoxide 0.9.1 pure src/async_process.rs:Command::arg  # adds an argument to a command that Command::new, which is refused, made
+chromiumoxide 0.9.1 refused src/async_process.rs:Command::new
+chromiumoxide 0.9.1 pure src/browser/config.rs:BrowserConfig::with_executable  # stores the path in the launch configuration; Browser::launch, which uses it, is refused
+chromiumoxide 0.9.1 pure src/browser/config.rs:BrowserConfigBuilder::chrome_executable  # stores the path in the launch configuration; Browser::launch, which uses it, is refused
+chromiumoxide 0.9.1 pure src/browser/config.rs:BrowserConfigBuilder::user_data_dir  # stores the path in the launch configuration; Browser::launch, which uses it, is refused
+chromiumoxide 0.9.1 refused src/element.rs:Element::save_screenshot
+chromiumoxide 0.9.1 refused src/page.rs:Page::save_pdf
+chromiumoxide 0.9.1 refused src/page.rs:Page::save_screenshot
+chromiumoxide_pdl 0.9.1 unreachable *
+dunce 1.0.5 unreachable *
+gix 0.91.0 refused src/attribute_stack.rs:AttributeStack::at_path
+gix 0.91.0 refused src/clone/mod.rs:PrepareFetch::new
+gix 0.91.0 private src/config/cache/incubate.rs:StageOne::new  # crate-internal type (pub(crate))
+gix 0.91.0 private src/config/cache/init.rs:StageOne::resolve  # StageOne is exposed only through the crate-private configuration cache
+gix 0.91.0 private src/create.rs:into  # gix::create::into, which gix::create names; the name is refused with the rest of gix
+gix 0.91.0 refused src/discover.rs:Options::discover
+gix 0.91.0 refused src/discover.rs:Options::discover_with_environment_overrides
+gix 0.91.0 refused src/discover.rs:ThreadSafeRepository::discover
+gix 0.91.0 refused src/discover.rs:ThreadSafeRepository::discover_opts
+gix 0.91.0 refused src/discover.rs:ThreadSafeRepository::discover_with_environment_overrides
+gix 0.91.0 refused src/discover.rs:ThreadSafeRepository::discover_with_environment_overrides_opts
+gix 0.91.0 pure src/env.rs:os_str_to_bstring  # turns an OsStr into bytes
+gix 0.91.0 refused src/filter.rs:Pipeline::convert_to_git
+gix 0.91.0 refused src/init.rs:ThreadSafeRepository::init
+gix 0.91.0 refused src/init.rs:ThreadSafeRepository::init_opts
+gix 0.91.0 refused src/lib.rs:config
+gix 0.91.0 refused src/lib.rs:discover
+gix 0.91.0 refused src/lib.rs:discover_opts
+gix 0.91.0 refused src/lib.rs:discover_with_environment_overrides
+gix 0.91.0 refused src/lib.rs:discover_with_environment_overrides_opts
+gix 0.91.0 refused src/lib.rs:init
+gix 0.91.0 refused src/lib.rs:init_bare
+gix 0.91.0 refused src/lib.rs:open
+gix 0.91.0 refused src/lib.rs:open_opts
+gix 0.91.0 refused src/lib.rs:open_with_environment_overrides
+gix 0.91.0 refused src/lib.rs:prepare_clone
+gix 0.91.0 refused src/lib.rs:prepare_clone_bare
+gix 0.91.0 pure src/object/tree/mod.rs:Tree::lookup_entry_by_path  # looks the path up inside a tree object, no file system
+gix 0.91.0 pure src/object/tree/mod.rs:Tree::peel_to_entry_by_path  # looks the path up inside a tree object, no file system
+gix 0.91.0 pure src/open/options.rs:Options::git_installation_config_path  # sets a field of the open options; the file is read only when a repository is opened, which is refused
+gix 0.91.0 refused src/open/options.rs:Options::open
+gix 0.91.0 pure src/open/options.rs:Options::system_config_path  # sets a field of the open options; the file is read only when a repository is opened, which is refused
+gix 0.91.0 refused src/open/repository.rs:ThreadSafeRepository::open
+gix 0.91.0 refused src/open/repository.rs:ThreadSafeRepository::open_opts
+gix 0.91.0 refused src/open/repository.rs:ThreadSafeRepository::open_with_environment_overrides
+gix 0.91.0 refused src/repository/config/mod.rs:Repository::config_file_mut
+gix 0.91.0 refused src/repository/config/mod.rs:Repository::interpolate_path
+gix 0.91.0 refused src/repository/fsmonitor.rs:Repository::fsmonitor_daemon_execute
+gix 0.91.0 refused src/repository/location.rs:Repository::set_workdir
+gix 0.91.0 refused src/worktree/add.rs:Repository::add_worktree
+gix 0.91.0 refused src/worktree/add.rs:Repository::prepare_add_worktree
+gix 0.91.0 refused src/worktree/remove.rs:Repository::prepare_remove_worktree
+gix 0.91.0 refused src/worktree/remove.rs:Repository::remove_worktree
+gix-attributes 0.38.0 named *
+gix-command 0.12.2 named *
+gix-commitgraph 0.43.0 named *
+gix-config 0.63.0 named *
+gix-config-value 0.21.2 named *
+gix-diff 0.71.0 named *
+gix-discover 0.58.0 named *
+gix-error 0.5.3 named *
+gix-filter 0.37.0 named *
+gix-fs 1.0.0 named *
+gix-glob 0.30.0 named *
+gix-hash 0.29.0 named *
+gix-lock 27.0.0 named *
+gix-object 0.67.0 named *
+gix-odb 0.88.0 named *
+gix-pack 0.78.0 named *
+gix-path 0.14.2 named *
+gix-ref 0.70.0 named *
+gix-sec 0.17.0 named *
+gix-shallow 0.16.0 named *
+gix-tempfile 27.0.0 named *
+gix-transport 0.63.0 named *
+gix-url 0.41.0 named *
+gix-utils 0.5.3 named *
+gix-worktree-stream 0.40.0 named *
+icu_provider 2.4.0 unreachable *
+jiff 1.0.0 named *
+jiff 1.0.0 named *
+jiff-core 1.0.0 unreachable *
+jiff-core 1.0.0 unreachable *
+mio 1.2.4 unreachable *
+nix 0.31.3 refused *
+oxc_diagnostics 0.155.0 unreachable *
+oxc_span 0.155.0 pure src/source_type.rs:SourceType::from_path  # derives the source type from the file extension and opens nothing
+reqwest 0.13.5 refused src/async_impl/multipart.rs:Form::file
+reqwest 0.13.5 refused src/async_impl/multipart.rs:Part::file
+reqwest 0.13.5 refused src/blocking/multipart.rs:Form::file
+reqwest 0.13.5 refused src/blocking/multipart.rs:Part::file
+rmcp 3.11.0 private src/handler/server/skill_catalog.rs:SkillCatalog::from_dir  # behind rmcp's skills-fs feature, which the add-on does not enable, so the module is not compiled
+rmcp 3.11.0 private src/transport/child_process.rs:which_command  # behind rmcp's which-command feature, which the add-on does not enable; it resolves a program name and runs nothing
+rustix 1.1.6 refused *
+rustls-native-certs 0.8.5 unreachable *
+rustls-pki-types 1.15.1 unreachable *
+same-file 1.0.6 unreachable *
+serde_path_to_error 0.1.20 unreachable *
+socket2 0.6.5 unreachable *
+tempfile 3.27.0 refused *
+tokio 1.54.1 refused *
+tokio 1.54.1 private src/net/windows/named_pipe.rs:ClientOptions::open  # Windows only; the add-on builds for Linux only
+tokio 1.54.1 private src/net/windows/named_pipe.rs:ClientOptions::open_with_security_attributes_raw  # Windows only; the add-on builds for Linux only
+tokio 1.54.1 private src/net/windows/named_pipe.rs:ServerOptions::create  # Windows only; the add-on builds for Linux only
+tokio 1.54.1 private src/net/windows/named_pipe.rs:ServerOptions::create_with_security_attributes_raw  # Windows only; the add-on builds for Linux only
+tower-http 0.6.11 unreachable *
+url 2.5.9 pure src/lib.rs:Url::from_directory_path  # builds a file: URL from the path text and opens nothing
+url 2.5.9 pure src/lib.rs:Url::from_file_path  # builds a file: URL from the path text and opens nothing
+walkdir 2.5.0 named *
+which 8.0.6 unreachable *

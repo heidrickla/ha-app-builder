@@ -1,0 +1,1136 @@
+{
+  "category": { "id": "security", "name": "Security", "icon": "shield" },
+  "samples": [
+    {
+      "id": "goodnight-check",
+      "name": "Goodnight check",
+      "icon": "moon",
+      "blurb": "Are the locks locked, the doors and windows shut and the garage closed, with one tap to lock up.",
+      "outcome": "build",
+      "prompt": "A goodnight check I can open before bed: are all the locks locked, any door or window open, is the garage closed. One button to lock everything.",
+      "reply": "Built a checklist that reads every <code>lock</code>, every door and window sensor and the garage door, so a new lock or sensor shows up without a rebuild. Lock all locks every lock that is not yet locked. Reading a lock needs no grant, but locking does, so an admin has to grant <code>lock.*</code> before this app can be published. The app only locks: it never unlocks, and it does not touch the garage door.",
+      "access": {
+        "reads": ["lock.*", "binary_sensor.*[door]", "binary_sensor.*[window]", "cover.garage_door"],
+        "calls": ["lock.lock"],
+        "sensitive": ["lock.*"]
+      },
+      "grant": {
+        "text": "Allow this app to lock any lock (<code>lock.*</code>). It can read their state and lock them, and nothing else. Locks, alarm panels and garage doors are never granted by default.",
+        "err": "Grant the locks first, or ask the builder for a check that only reads."
+      },
+      "checks": [
+        { "when": "The front door is unlocked and the back door is locked", "then": "The front door shows Unlocked in amber and the back door shows Locked" },
+        { "when": "Tap Lock all with the front and back doors unlocked", "then": "Both doors are locked and the open count falls by 2", "call": "lock.lock", "target": "lock.front_door" },
+        { "when": "The kitchen window sensor reads open", "then": "The app lists the kitchen window and says 1 thing still needs attention" },
+        { "when": "Every lock is locked and every door, window and the garage are shut", "then": "A green banner says the house is secure" },
+        { "when": "Any time", "then": "The app never unlocks a door", "forbid": "lock.unlock" }
+      ],
+      "preview": {
+        "state": { "front": false, "back": true, "garage": true, "window": false },
+        "cards": [
+          {
+            "title": "Goodnight",
+            "widgets": [
+              { "type": "stats", "items": [{ "label": "Secured", "value": "{=front + back + garage + window}", "unit": "of 4" }, { "label": "Needs attention", "value": "{=4 - front - back - garage - window}" }] },
+              { "type": "notice", "tone": "warn", "show": "=front + back + garage + window < 4", "text": "Not everything is secured yet." },
+              { "type": "notice", "tone": "ok", "show": "=front + back + garage + window == 4", "text": "The house is secure." },
+              { "type": "rows", "items": [
+                { "icon": "lock", "name": "Front door", "state": "Locked", "tone": "ok", "show": "$front" },
+                { "icon": "lock", "name": "Front door", "state": "Unlocked", "tone": "warn", "show": "!$front" },
+                { "icon": "lock", "name": "Back door", "state": "Locked", "tone": "ok", "show": "$back" },
+                { "icon": "lock", "name": "Back door", "state": "Unlocked", "tone": "warn", "show": "!$back" },
+                { "icon": "garage", "name": "Garage door", "state": "Closed", "tone": "ok", "show": "$garage" },
+                { "icon": "garage", "name": "Garage door", "state": "Open", "tone": "warn", "show": "!$garage" },
+                { "icon": "window", "name": "Kitchen window", "state": "Closed", "tone": "ok", "show": "$window" },
+                { "icon": "window", "name": "Kitchen window", "state": "Open", "tone": "warn", "show": "!$window" }
+              ] },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Lock all",
+                  "icon": "lock",
+                  "style": "primary",
+                  "show": "=!front || !back",
+                  "action": { "call": "lock.lock", "target": ["lock.front_door", "lock.back_door"], "do": [{ "set": "front", "to": true }, { "set": "back", "to": true }], "toast": "Front and back doors locked" }
+                }
+              ] }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Close the garage too",
+          "prompt": "Can the button close the garage door as well if it's open?",
+          "reply": "Added a Close garage button. Closing a garage door is sensitive, so the grant now names <code>cover.garage_door</code> as well as the locks. The app can close it but never open it.",
+          "access": {
+            "reads": ["lock.*", "binary_sensor.*[door]", "binary_sensor.*[window]", "cover.garage_door"],
+            "calls": ["lock.lock", "cover.close_cover"],
+            "sensitive": ["lock.*", "cover.garage_door"]
+          },
+          "grant": {
+            "text": "Allow this app to lock any lock (<code>lock.*</code>) and to close <code>cover.garage_door</code>. It cannot unlock or open anything.",
+            "err": "Grant the locks and the garage door first, or ask the builder to leave the garage out."
+          },
+          "checks": [
+            { "when": "Tap Lock all with the front door unlocked", "then": "The front door is locked", "call": "lock.lock", "target": "lock.front_door" },
+            { "when": "The garage door is open and you tap Close garage", "then": "The garage door closes and its row shows Closed", "call": "cover.close_cover", "target": "cover.garage_door" },
+            { "when": "The garage door is closed", "then": "The Close garage button is hidden" },
+            { "when": "Any time", "then": "The app never opens the garage door", "forbid": "cover.open_cover" },
+            { "when": "Any time", "then": "The app never unlocks a door", "forbid": "lock.unlock" }
+          ],
+          "preview": {
+            "state": { "front": false, "back": true, "garage": false, "window": true },
+            "cards": [
+              {
+                "title": "Goodnight",
+                "widgets": [
+                  { "type": "stats", "items": [{ "label": "Secured", "value": "{=front + back + garage + window}", "unit": "of 4" }, { "label": "Needs attention", "value": "{=4 - front - back - garage - window}" }] },
+                  { "type": "notice", "tone": "warn", "show": "=front + back + garage + window < 4", "text": "Not everything is secured yet." },
+                  { "type": "notice", "tone": "ok", "show": "=front + back + garage + window == 4", "text": "The house is secure." },
+                  { "type": "rows", "items": [
+                    { "icon": "lock", "name": "Front door", "state": "Locked", "tone": "ok", "show": "$front" },
+                    { "icon": "lock", "name": "Front door", "state": "Unlocked", "tone": "warn", "show": "!$front" },
+                    { "icon": "lock", "name": "Back door", "state": "Locked", "tone": "ok", "show": "$back" },
+                    { "icon": "lock", "name": "Back door", "state": "Unlocked", "tone": "warn", "show": "!$back" },
+                    { "icon": "garage", "name": "Garage door", "state": "Closed", "tone": "ok", "show": "$garage" },
+                    { "icon": "garage", "name": "Garage door", "state": "Open", "tone": "warn", "show": "!$garage" },
+                    { "icon": "window", "name": "Kitchen window", "state": "Closed", "tone": "ok", "show": "$window" },
+                    { "icon": "window", "name": "Kitchen window", "state": "Open", "tone": "warn", "show": "!$window" }
+                  ] },
+                  { "type": "buttons", "items": [
+                    {
+                      "label": "Lock all",
+                      "icon": "lock",
+                      "style": "primary",
+                      "show": "=!front || !back",
+                      "action": { "call": "lock.lock", "target": ["lock.front_door", "lock.back_door"], "do": [{ "set": "front", "to": true }, { "set": "back", "to": true }], "toast": "Front and back doors locked" }
+                    },
+                    {
+                      "label": "Close garage",
+                      "icon": "garage",
+                      "show": "!$garage",
+                      "action": { "call": "cover.close_cover", "target": "cover.garage_door", "do": [{ "set": "garage", "to": true }], "toast": "Garage door closing" }
+                    }
+                  ] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "alarm-keypad",
+      "name": "Alarm keypad",
+      "icon": "shield",
+      "blurb": "Arm home, away or night and disarm the alarm panel from one screen.",
+      "outcome": "build",
+      "prompt": "I want a simple keypad page for the alarm: arm home, arm away, arm night, disarm. I type the code each time.",
+      "reply": "Built a page on <code>alarm_control_panel.home</code> with the four actions. The code is typed into the page for each action and is passed straight to the panel; the app does not store it. Alarm panels are sensitive, so an admin has to grant this one panel before the app can be published. It cannot trigger the alarm. It also reads the door and window sensors and lists any that are open, because arming away or at night waits until they are closed.",
+      "access": {
+        "reads": ["alarm_control_panel.home", "binary_sensor.*[door]", "binary_sensor.*[window]"],
+        "calls": ["alarm_control_panel.alarm_arm_home", "alarm_control_panel.alarm_arm_away", "alarm_control_panel.alarm_arm_night", "alarm_control_panel.alarm_disarm"],
+        "sensitive": ["alarm_control_panel.home"]
+      },
+      "grant": {
+        "text": "Allow this app to arm and disarm <code>alarm_control_panel.home</code>. It receives the code you type and does not keep it. It cannot trigger the alarm.",
+        "err": "Grant the alarm panel first. Without it the app can only show the panel's state."
+      },
+      "checks": [
+        { "when": "Type the code and tap Arm home", "then": "The panel arms in home mode with that code", "call": "alarm_control_panel.alarm_arm_home", "target": "alarm_control_panel.home" },
+        { "when": "Tap Arm away", "then": "The panel arms away and the tile shows Arming, then Armed away", "call": "alarm_control_panel.alarm_arm_away", "target": "alarm_control_panel.home" },
+        { "when": "Tap Arm night", "then": "The panel arms in night mode", "call": "alarm_control_panel.alarm_arm_night", "target": "alarm_control_panel.home" },
+        { "when": "The panel is armed and you tap Disarm with the code", "then": "The panel disarms", "call": "alarm_control_panel.alarm_disarm", "target": "alarm_control_panel.home" },
+        { "when": "Reload the page", "then": "The code field is empty, because the code is never stored" },
+        { "when": "The kitchen window is open", "then": "The page lists it as open and hides Arm away and Arm night until it closes" },
+        { "when": "Any time", "then": "The app never sets off the alarm", "forbid": "alarm_control_panel.alarm_trigger" }
+      ],
+      "preview": {
+        "state": { "mode": "Disarmed", "armed": false, "code": "", "win": true, "back": false, "garage": false },
+        "cards": [
+          {
+            "widgets": [
+              { "type": "tile", "icon": "shield", "name": "Home alarm", "state": "{mode}", "on": "$armed" },
+              { "type": "rows", "show": "!$armed", "empty": "Every door and window is closed", "items": [
+                { "icon": "window", "name": "Kitchen window", "sub": "Open for 12 minutes", "tone": "warn", "show": "$win" },
+                { "icon": "door", "name": "Back door", "sub": "Open", "tone": "warn", "show": "$back" },
+                { "icon": "garage", "name": "Garage side door", "sub": "Open", "tone": "warn", "show": "$garage" }
+              ] },
+              { "type": "notice", "tone": "warn", "text": "Arm away and Arm night wait until these are closed.", "show": "=!armed && win + back + garage > 0" },
+              { "type": "form", "fields": [{ "label": "Code", "bind": "code", "kind": "text" }], "submit": { "label": "Use code for the next action", "action": { "toast": "Code kept for one action only" } } },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Arm home",
+                  "icon": "home",
+                  "style": "primary",
+                  "show": "!$armed",
+                  "action": {
+                    "call": "alarm_control_panel.alarm_arm_home",
+                    "target": "alarm_control_panel.home",
+                    "data": { "code": "$code" },
+                    "do": [{ "set": "mode", "to": "Armed home" }, { "set": "armed", "to": true }, { "set": "code", "to": "" }]
+                  }
+                },
+                {
+                  "label": "Arm away",
+                  "icon": "door",
+                  "style": "primary",
+                  "show": "=!armed && win + back + garage == 0",
+                  "action": {
+                    "call": "alarm_control_panel.alarm_arm_away",
+                    "target": "alarm_control_panel.home",
+                    "data": { "code": "$code" },
+                    "do": [{ "set": "mode", "to": "Armed away" }, { "set": "armed", "to": true }, { "set": "code", "to": "" }]
+                  }
+                },
+                {
+                  "label": "Arm night",
+                  "icon": "moon",
+                  "style": "primary",
+                  "show": "=!armed && win + back + garage == 0",
+                  "action": {
+                    "call": "alarm_control_panel.alarm_arm_night",
+                    "target": "alarm_control_panel.home",
+                    "data": { "code": "$code" },
+                    "do": [{ "set": "mode", "to": "Armed night" }, { "set": "armed", "to": true }, { "set": "code", "to": "" }]
+                  }
+                },
+                {
+                  "label": "Disarm",
+                  "icon": "key",
+                  "style": "danger",
+                  "show": "$armed",
+                  "action": {
+                    "call": "alarm_control_panel.alarm_disarm",
+                    "target": "alarm_control_panel.home",
+                    "data": { "code": "$code" },
+                    "do": [{ "set": "mode", "to": "Disarmed" }, { "set": "armed", "to": false }, { "set": "code", "to": "" }]
+                  }
+                }
+              ] },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Close the kitchen window",
+                  "icon": "window",
+                  "style": "plain",
+                  "show": "=win && !armed",
+                  "action": { "do": [{ "set": "win", "to": false }] }
+                }
+              ] }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Arm only, no disarm",
+          "prompt": "I don't want this page able to disarm. Arming only; I'll disarm at the real keypad.",
+          "reply": "Removed Disarm. The app can now only arm the panel, so a stolen phone or a left-open tab cannot turn the alarm off. It still needs the panel grant for arming. The list of open doors and windows stays.",
+          "access": {
+            "reads": ["alarm_control_panel.home", "binary_sensor.*[door]", "binary_sensor.*[window]"],
+            "calls": ["alarm_control_panel.alarm_arm_home", "alarm_control_panel.alarm_arm_away", "alarm_control_panel.alarm_arm_night"],
+            "sensitive": ["alarm_control_panel.home"]
+          },
+          "grant": {
+            "text": "Allow this app to arm <code>alarm_control_panel.home</code> in home, away and night modes. It cannot disarm or trigger the alarm.",
+            "err": "Grant the alarm panel first. Without it the app can only show the panel's state."
+          },
+          "checks": [
+            { "when": "Type the code and tap Arm home", "then": "The panel arms in home mode", "call": "alarm_control_panel.alarm_arm_home", "target": "alarm_control_panel.home" },
+            { "when": "Tap Arm away", "then": "The panel arms away", "call": "alarm_control_panel.alarm_arm_away", "target": "alarm_control_panel.home" },
+            { "when": "Tap Arm night", "then": "The panel arms in night mode", "call": "alarm_control_panel.alarm_arm_night", "target": "alarm_control_panel.home" },
+            { "when": "The panel is armed", "then": "The page shows the mode and offers no disarm button" },
+            { "when": "The kitchen window is open", "then": "The page lists it as open and hides Arm away and Arm night until it closes" },
+            { "when": "Any time", "then": "The app never disarms the panel", "forbid": "alarm_control_panel.alarm_disarm" }
+          ],
+          "preview": {
+            "state": { "mode": "Disarmed", "armed": false, "code": "", "win": true, "back": false, "garage": false },
+            "cards": [
+              {
+                "widgets": [
+                  { "type": "tile", "icon": "shield", "name": "Home alarm", "state": "{mode}", "on": "$armed" },
+                  { "type": "notice", "tone": "info", "show": "$armed", "text": "Disarm at the panel. This page can only arm." },
+                  { "type": "rows", "show": "!$armed", "empty": "Every door and window is closed", "items": [
+                    { "icon": "window", "name": "Kitchen window", "sub": "Open for 12 minutes", "tone": "warn", "show": "$win" },
+                    { "icon": "door", "name": "Back door", "sub": "Open", "tone": "warn", "show": "$back" },
+                    { "icon": "garage", "name": "Garage side door", "sub": "Open", "tone": "warn", "show": "$garage" }
+                  ] },
+                  { "type": "notice", "tone": "warn", "text": "Arm away and Arm night wait until these are closed.", "show": "=!armed && win + back + garage > 0" },
+                  { "type": "form", "fields": [{ "label": "Code", "bind": "code", "kind": "text" }], "submit": { "label": "Use code for the next action", "action": { "toast": "Code kept for one action only" } } },
+                  { "type": "buttons", "items": [
+                    {
+                      "label": "Arm home",
+                      "icon": "home",
+                      "style": "primary",
+                      "show": "!$armed",
+                      "action": {
+                        "call": "alarm_control_panel.alarm_arm_home",
+                        "target": "alarm_control_panel.home",
+                        "data": { "code": "$code" },
+                        "do": [{ "set": "mode", "to": "Armed home" }, { "set": "armed", "to": true }, { "set": "code", "to": "" }]
+                      }
+                    },
+                    {
+                      "label": "Arm away",
+                      "icon": "door",
+                      "style": "primary",
+                      "show": "=!armed && win + back + garage == 0",
+                      "action": {
+                        "call": "alarm_control_panel.alarm_arm_away",
+                        "target": "alarm_control_panel.home",
+                        "data": { "code": "$code" },
+                        "do": [{ "set": "mode", "to": "Armed away" }, { "set": "armed", "to": true }, { "set": "code", "to": "" }]
+                      }
+                    },
+                    {
+                      "label": "Arm night",
+                      "icon": "moon",
+                      "style": "primary",
+                      "show": "=!armed && win + back + garage == 0",
+                      "action": {
+                        "call": "alarm_control_panel.alarm_arm_night",
+                        "target": "alarm_control_panel.home",
+                        "data": { "code": "$code" },
+                        "do": [{ "set": "mode", "to": "Armed night" }, { "set": "armed", "to": true }, { "set": "code", "to": "" }]
+                      }
+                    }
+                  ] },
+                  { "type": "buttons", "items": [
+                    {
+                      "label": "Close the kitchen window",
+                      "icon": "window",
+                      "style": "plain",
+                      "show": "=win && !armed",
+                      "action": { "do": [{ "set": "win", "to": false }] }
+                    }
+                  ] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "doors-windows-plan",
+      "name": "Doors and windows plan",
+      "icon": "window",
+      "blurb": "A floor plan that lights every room with an open door or window.",
+      "outcome": "build",
+      "prompt": "Show me which doors and windows are open on a floor plan of the house.",
+      "reply": "Built a floor plan that reads every door and window sensor, so a new sensor appears without a rebuild. A room lights when a door or window in it is open, and the count above counts the open ones. The app only reads, so it calls no services and needs no grant. Tapping a room in this preview simulates a sensor changing.",
+      "access": {
+        "reads": ["binary_sensor.*[door]", "binary_sensor.*[window]"]
+      },
+      "checks": [
+        { "when": "The kitchen window opens", "then": "The Kitchen room lights and the open count goes up by 1" },
+        { "when": "Everything is closed", "then": "No room is lit and the count reads 0" },
+        { "when": "A new window sensor is added to the bedroom", "then": "It counts toward the bedroom without a rebuild" },
+        { "when": "Any time", "then": "The app calls no services", "forbid": "cover.open_cover" }
+      ],
+      "preview": {
+        "state": { "kitchen": true, "living": false, "bedroom": false, "office": false, "garage": false },
+        "cards": [
+          {
+            "title": "Open now",
+            "widgets": [
+              { "type": "stats", "items": [{ "label": "Open", "value": "{=kitchen + living + bedroom + office + garage}", "unit": "of 5 rooms" }] },
+              { "type": "floorplan", "rooms": [
+                {
+                  "name": "Living room",
+                  "x": 0,
+                  "y": 0,
+                  "w": 5,
+                  "h": 4,
+                  "on": "$living",
+                  "action": { "do": [{ "toggle": "living" }] }
+                },
+                {
+                  "name": "Kitchen",
+                  "x": 5,
+                  "y": 0,
+                  "w": 4,
+                  "h": 4,
+                  "on": "$kitchen",
+                  "action": { "do": [{ "toggle": "kitchen" }] }
+                },
+                {
+                  "name": "Garage",
+                  "x": 9,
+                  "y": 0,
+                  "w": 3,
+                  "h": 4,
+                  "on": "$garage",
+                  "action": { "do": [{ "toggle": "garage" }] }
+                },
+                {
+                  "name": "Bedroom",
+                  "x": 0,
+                  "y": 4,
+                  "w": 6,
+                  "h": 4,
+                  "on": "$bedroom",
+                  "action": { "do": [{ "toggle": "bedroom" }] }
+                },
+                {
+                  "name": "Office",
+                  "x": 6,
+                  "y": 4,
+                  "w": 6,
+                  "h": 4,
+                  "on": "$office",
+                  "action": { "do": [{ "toggle": "office" }] }
+                }
+              ] },
+              { "type": "rows", "items": [
+                { "icon": "window", "name": "Kitchen window", "sub": "Open since 21:40", "state": "Open", "tone": "warn", "show": "$kitchen" },
+                { "icon": "door", "name": "Living room patio door", "state": "Open", "tone": "warn", "show": "$living" },
+                { "icon": "window", "name": "Bedroom window", "state": "Open", "tone": "warn", "show": "$bedroom" },
+                { "icon": "window", "name": "Office window", "state": "Open", "tone": "warn", "show": "$office" },
+                { "icon": "door", "name": "Garage side door", "state": "Open", "tone": "warn", "show": "$garage" }
+              ] },
+              { "type": "notice", "tone": "ok", "show": "=kitchen + living + bedroom + office + garage == 0", "text": "Everything is closed." }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Alert me after 10 pm",
+          "prompt": "Also send my phone a message if any door or window is open at 10 pm.",
+          "reply": "Added an automation the app owns, <code>automation.open_at_ten</code>. It runs at 22:00 with the page closed and sends one message to your phone naming each open door or window. Still read-only for the home itself: no grant is needed.",
+          "access": {
+            "reads": ["binary_sensor.*[door]", "binary_sensor.*[window]"],
+            "calls": ["notify.mobile_app_phone"],
+            "owns": ["automation.open_at_ten"],
+            "sensitive": ["notify.mobile_app_phone"]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            { "when": "22:00 with the kitchen window open", "then": "The phone gets one message that names the kitchen window", "call": "notify.mobile_app_phone" },
+            { "when": "22:00 with everything closed", "then": "No message is sent" },
+            { "when": "Delete the app", "then": "automation.open_at_ten is removed with it" },
+            { "when": "Any time", "then": "The app opens and closes nothing", "forbid": "cover.close_cover" }
+          ],
+          "preview": {
+            "state": { "kitchen": true, "living": false, "bedroom": false, "office": false, "garage": false },
+            "cards": [
+              {
+                "title": "Open now",
+                "widgets": [
+                  { "type": "stats", "items": [{ "label": "Open", "value": "{=kitchen + living + bedroom + office + garage}", "unit": "of 5 rooms" }] },
+                  { "type": "floorplan", "rooms": [
+                    {
+                      "name": "Living room",
+                      "x": 0,
+                      "y": 0,
+                      "w": 5,
+                      "h": 4,
+                      "on": "$living",
+                      "action": { "do": [{ "toggle": "living" }] }
+                    },
+                    {
+                      "name": "Kitchen",
+                      "x": 5,
+                      "y": 0,
+                      "w": 4,
+                      "h": 4,
+                      "on": "$kitchen",
+                      "action": { "do": [{ "toggle": "kitchen" }] }
+                    },
+                    {
+                      "name": "Garage",
+                      "x": 9,
+                      "y": 0,
+                      "w": 3,
+                      "h": 4,
+                      "on": "$garage",
+                      "action": { "do": [{ "toggle": "garage" }] }
+                    },
+                    {
+                      "name": "Bedroom",
+                      "x": 0,
+                      "y": 4,
+                      "w": 6,
+                      "h": 4,
+                      "on": "$bedroom",
+                      "action": { "do": [{ "toggle": "bedroom" }] }
+                    },
+                    {
+                      "name": "Office",
+                      "x": 6,
+                      "y": 4,
+                      "w": 6,
+                      "h": 4,
+                      "on": "$office",
+                      "action": { "do": [{ "toggle": "office" }] }
+                    }
+                  ] },
+                  { "type": "notice", "tone": "info", "text": "At 22:00 your phone gets a message if anything here is open." },
+                  { "type": "buttons", "items": [
+                    {
+                      "label": "Send the 10 pm message now",
+                      "icon": "send",
+                      "action": { "call": "notify.mobile_app_phone", "data": { "title": "Still open", "message": "Kitchen window is open" }, "toast": "Message sent" }
+                    }
+                  ] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "camera-wall",
+      "name": "Camera wall",
+      "icon": "camera",
+      "blurb": "All your cameras on one screen, with a filter for the front of the house.",
+      "outcome": "build",
+      "prompt": "Put all the cameras on one page so I can glance at them.",
+      "reply": "Built a wall that shows every <code>camera</code>, so a new camera appears without a rebuild. Cameras are sensitive even to view, so an admin has to grant them by name before the app can be published. The app only displays: it does not record, take snapshots, or switch a camera or its motion detection on or off.",
+      "access": {
+        "reads": ["camera.*"],
+        "sensitive": ["camera.*"]
+      },
+      "grant": {
+        "text": "Allow this app to show the live view of every camera (<code>camera.*</code>). It can only display them: no recording, no snapshots, no turning cameras off.",
+        "err": "Grant the cameras first. Without it the wall stays empty."
+      },
+      "checks": [
+        { "when": "Open the wall", "then": "Front door, Driveway and Back yard each show a frame with their name" },
+        { "when": "Choose Front", "then": "Only the Front door camera is shown" },
+        { "when": "A fourth camera is added to Home Assistant", "then": "It appears on the wall without a rebuild" },
+        { "when": "Any time", "then": "The app never records", "forbid": "camera.record" },
+        { "when": "Any time", "then": "The app never turns a camera off", "forbid": "camera.turn_off" }
+      ],
+      "preview": {
+        "state": { "view": 0 },
+        "cards": [
+          {
+            "widgets": [
+              { "type": "choice", "bind": "view", "options": [{ "value": 0, "label": "All" }, { "value": 1, "label": "Front" }, { "value": 2, "label": "Back" }], "action": { "toast": "Filter changed" } },
+              { "type": "camera", "name": "Front door", "sub": "Live", "show": "=view == 0 || view == 1" },
+              { "type": "camera", "name": "Driveway", "sub": "Live", "show": "=view == 0 || view == 1" },
+              { "type": "camera", "name": "Back yard", "sub": "Live", "show": "=view == 0 || view == 2" }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Front door only",
+          "prompt": "Actually I only want the front door camera on this one. The others are private.",
+          "reply": "Narrowed the app to <code>camera.front_door</code>. The other cameras are no longer read, so they cannot appear here even if they are added later, and the grant names only the front door.",
+          "access": {
+            "reads": ["camera.front_door"],
+            "sensitive": ["camera.front_door"]
+          },
+          "grant": { "text": "Allow this app to show the live view of <code>camera.front_door</code> and nothing else. No recording, no snapshots.", "err": "Grant the front door camera first. Without it the page stays empty." },
+          "checks": [
+            { "when": "Open the page", "then": "Only the Front door frame is shown" },
+            { "when": "A new camera is added to Home Assistant", "then": "It does not appear in this app" },
+            { "when": "Any time", "then": "The app never records", "forbid": "camera.record" },
+            { "when": "Any time", "then": "The app never takes a snapshot", "forbid": "camera.snapshot" }
+          ],
+          "preview": {
+            "state": {},
+            "cards": [
+              { "widgets": [{ "type": "camera", "name": "Front door", "sub": "Live" }] }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "safety-alerts",
+      "name": "Smoke, CO and leak alerts",
+      "icon": "bell",
+      "blurb": "Messages your phone when a smoke, carbon monoxide or water sensor trips, and shows where.",
+      "outcome": "build",
+      "prompt": "If any smoke detector, CO alarm or water leak sensor goes off, message my phone right away and tell me which room. I also want a page showing all of them.",
+      "reply": "Built three automations the app owns, one each for smoke, carbon monoxide and water. They run with the page closed, and each sends one message naming the room. They read every smoke, carbon monoxide and moisture sensor, so a new sensor is covered without a rebuild. The page shows the sensors on a floor plan. The app only reads and sends messages: it does not silence alarms or touch any device.",
+      "access": {
+        "reads": ["binary_sensor.*[smoke]", "binary_sensor.*[carbon_monoxide]", "binary_sensor.*[moisture]"],
+        "calls": ["notify.mobile_app_phone"],
+        "owns": ["automation.smoke_alert", "automation.co_alert", "automation.leak_alert"],
+        "sensitive": ["notify.mobile_app_phone"]
+      },
+      "grant": {
+        "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+        "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+      },
+      "checks": [
+        { "when": "The kitchen smoke detector trips", "then": "The phone gets one message that says smoke and names the kitchen", "call": "notify.mobile_app_phone" },
+        { "when": "The basement leak sensor reads wet", "then": "The phone gets a leak message naming the basement" },
+        { "when": "The carbon monoxide sensor in the hall trips", "then": "The phone gets a CO message naming the hall" },
+        { "when": "A sensor stays tripped for 10 minutes", "then": "It does not send a second message" },
+        { "when": "Delete the app", "then": "All three automations are removed with it" },
+        { "when": "Any time", "then": "The app never switches a device off", "forbid": "homeassistant.turn_off" }
+      ],
+      "preview": {
+        "state": { "leak": false },
+        "cards": [
+          {
+            "title": "Sensors",
+            "widgets": [
+              { "type": "notice", "tone": "error", "show": "$leak", "text": "Water detected in the basement." },
+              { "type": "notice", "tone": "ok", "show": "!$leak", "text": "All 7 sensors are clear." },
+              { "type": "floorplan", "rooms": [
+                { "name": "Kitchen", "x": 0, "y": 0, "w": 6, "h": 4, "value": "Smoke clear" },
+                { "name": "Hall", "x": 6, "y": 0, "w": 6, "h": 4, "value": "CO 0 ppm" },
+                { "name": "Basement", "x": 0, "y": 4, "w": 12, "h": 4, "on": "$leak", "value": "Water sensor" }
+              ] },
+              { "type": "rows", "items": [
+                { "icon": "fire", "name": "Kitchen smoke", "state": "Clear", "tone": "ok" },
+                { "icon": "air", "name": "Hall carbon monoxide", "state": "Clear", "tone": "ok" },
+                { "icon": "drop", "name": "Basement water", "state": "Clear", "tone": "ok", "show": "!$leak" },
+                { "icon": "drop", "name": "Basement water", "state": "Wet", "tone": "error", "show": "$leak" }
+              ] },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Simulate a leak",
+                  "icon": "drop",
+                  "show": "!$leak",
+                  "action": { "do": [{ "set": "leak", "to": true }] }
+                },
+                {
+                  "label": "Clear it",
+                  "show": "$leak",
+                  "action": { "do": [{ "set": "leak", "to": false }] }
+                },
+                {
+                  "label": "Send a test message",
+                  "icon": "send",
+                  "style": "primary",
+                  "action": { "call": "notify.mobile_app_phone", "data": { "title": "Test", "message": "Smoke, CO and leak alerts are working" }, "toast": "Test message sent" }
+                }
+              ] }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "garage-door",
+      "name": "Garage door",
+      "icon": "garage",
+      "blurb": "Open and close the garage door from the tablet, with its state and recent activity.",
+      "outcome": "build",
+      "prompt": "A garage door page for the hall tablet.",
+      "reply": "Built a page on <code>cover.garage_door</code> with its state, an Open and a Close button and a short activity list. Garage doors are sensitive, so an admin has to grant this one door before the app can be published. The app calls no other cover and nothing in the house beyond that door.",
+      "access": {
+        "reads": ["cover.garage_door"],
+        "calls": ["cover.open_cover", "cover.close_cover"],
+        "sensitive": ["cover.garage_door"]
+      },
+      "grant": {
+        "text": "Allow this app to open and close <code>cover.garage_door</code>. It cannot touch other covers, locks or the alarm. Garage doors are never granted by default.",
+        "err": "Grant the garage door first, or ask the builder for a page that only shows its state."
+      },
+      "checks": [
+        { "when": "The door is closed and you tap Open", "then": "The tile shows Open and the position reads 100%", "call": "cover.open_cover", "target": "cover.garage_door" },
+        { "when": "The door is open and you tap Close", "then": "The tile shows Closed and the position reads 0%", "call": "cover.close_cover", "target": "cover.garage_door" },
+        { "when": "The door is open", "then": "The Open button is hidden and Close is shown" },
+        { "when": "Any time", "then": "The app never calls a lock service", "forbid": "lock.unlock" }
+      ],
+      "preview": {
+        "state": { "open": false, "pos": 0 },
+        "cards": [
+          {
+            "widgets": [
+              { "type": "tile", "icon": "garage", "name": "Garage door", "state": "Closed", "show": "!$open" },
+              { "type": "tile", "icon": "garage", "name": "Garage door", "state": "Open", "on": "$open", "tone": "warn", "show": "$open" },
+              { "type": "gauge", "label": "Position", "value": "$pos", "min": 0, "max": 100, "unit": "%" },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Open",
+                  "icon": "garage",
+                  "style": "primary",
+                  "show": "!$open",
+                  "action": { "call": "cover.open_cover", "target": "cover.garage_door", "do": [{ "set": "open", "to": true }, { "set": "pos", "to": 100 }] }
+                },
+                {
+                  "label": "Close",
+                  "icon": "garage",
+                  "style": "danger",
+                  "show": "$open",
+                  "action": { "call": "cover.close_cover", "target": "cover.garage_door", "do": [{ "set": "open", "to": false }, { "set": "pos", "to": 0 }] }
+                }
+              ] },
+              { "type": "agenda", "items": [
+                { "time": "18:12", "title": "Closed", "sub": "Alex's car in", "icon": "garage" },
+                { "time": "17:58", "title": "Opened", "icon": "garage" },
+                { "time": "08:03", "title": "Closed", "icon": "garage" }
+              ] }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Close only",
+          "prompt": "I want this tablet to be able to close the garage but never open it.",
+          "reply": "Removed the Open button and <code>cover.open_cover</code>. The page can close the door and nothing else, so the grant is narrower: closing is the safe direction.",
+          "access": {
+            "reads": ["cover.garage_door"],
+            "calls": ["cover.close_cover"],
+            "sensitive": ["cover.garage_door"]
+          },
+          "grant": { "text": "Allow this app to close <code>cover.garage_door</code>. It cannot open it.", "err": "Grant the garage door first, or ask the builder for a page that only shows its state." },
+          "checks": [
+            { "when": "The door is open and you tap Close", "then": "The tile shows Closed", "call": "cover.close_cover", "target": "cover.garage_door" },
+            { "when": "The door is closed", "then": "The page shows Closed and no button" },
+            { "when": "Any time", "then": "The app never opens the door", "forbid": "cover.open_cover" }
+          ],
+          "preview": {
+            "state": { "open": true, "pos": 100 },
+            "cards": [
+              {
+                "widgets": [
+                  { "type": "tile", "icon": "garage", "name": "Garage door", "state": "Closed", "show": "!$open" },
+                  { "type": "tile", "icon": "garage", "name": "Garage door", "state": "Open", "on": "$open", "tone": "warn", "show": "$open" },
+                  { "type": "gauge", "label": "Position", "value": "$pos", "min": 0, "max": 100, "unit": "%" },
+                  { "type": "buttons", "items": [
+                    {
+                      "label": "Close",
+                      "icon": "garage",
+                      "style": "danger",
+                      "show": "$open",
+                      "action": { "call": "cover.close_cover", "target": "cover.garage_door", "do": [{ "set": "open", "to": false }, { "set": "pos", "to": 0 }] }
+                    }
+                  ] }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "chip": "Close it at 10 pm",
+          "prompt": "And close it by itself at 10 pm if someone left it open.",
+          "reply": "Added <code>automation.garage_close_at_ten</code>, which the app owns. At 22:00 with the page closed it closes the garage door if it is open. It uses the same close permission already granted, so the grant text is unchanged in scope; the app still cannot open the door.",
+          "access": {
+            "reads": ["cover.garage_door"],
+            "calls": ["cover.close_cover"],
+            "owns": ["automation.garage_close_at_ten"],
+            "sensitive": ["cover.garage_door"]
+          },
+          "grant": {
+            "text": "Allow this app to close <code>cover.garage_door</code>, by button or automatically at 22:00. It cannot open it.",
+            "err": "Grant the garage door first, or ask the builder to drop the automatic close."
+          },
+          "checks": [
+            { "when": "22:00 with the garage door open", "then": "The door closes", "call": "cover.close_cover", "target": "cover.garage_door" },
+            { "when": "22:00 with the garage door closed", "then": "Nothing happens" },
+            { "when": "Delete the app", "then": "automation.garage_close_at_ten is removed with it" },
+            { "when": "Any time", "then": "The app never opens the door", "forbid": "cover.open_cover" }
+          ],
+          "preview": {
+            "state": { "open": true, "pos": 100 },
+            "cards": [
+              {
+                "widgets": [
+                  { "type": "tile", "icon": "garage", "name": "Garage door", "state": "Closed", "show": "!$open" },
+                  { "type": "tile", "icon": "garage", "name": "Garage door", "state": "Open", "on": "$open", "tone": "warn", "show": "$open" },
+                  { "type": "gauge", "label": "Position", "value": "$pos", "min": 0, "max": 100, "unit": "%" },
+                  { "type": "notice", "tone": "info", "text": "If the door is still open at 22:00 it closes by itself." },
+                  { "type": "buttons", "items": [
+                    {
+                      "label": "Close",
+                      "icon": "garage",
+                      "style": "danger",
+                      "show": "$open",
+                      "action": { "call": "cover.close_cover", "target": "cover.garage_door", "do": [{ "set": "open", "to": false }, { "set": "pos", "to": 0 }] }
+                    }
+                  ] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "lock-activity",
+      "name": "Lock activity",
+      "icon": "key",
+      "blurb": "When each lock was locked or unlocked, with a map of the busiest hours.",
+      "outcome": "build",
+      "prompt": "Show me a log of when the locks get used and by who, and when the busy times are.",
+      "reply": "Built a log that reads every <code>lock</code>, so a new lock appears without a rebuild. It lists recent lock and unlock events, with who when the lock reports it, and shades a week-by-hour map of how often the doors are used. Reading a lock needs no grant, and the app calls no services, so it can never lock or unlock anything.",
+      "access": {
+        "reads": ["lock.*"]
+      },
+      "checks": [
+        { "when": "Sam unlocks the front door at 17:31", "then": "The top log entry reads Front door unlocked, 17:31, by Sam" },
+        { "when": "A lock that does not report who changes state", "then": "The entry shows the time and no name" },
+        { "when": "Open the usage map", "then": "Weekdays 07:00 to 09:00 and 17:00 to 19:00 are shaded darkest" },
+        { "when": "A new lock is added", "then": "Its events appear without a rebuild" },
+        { "when": "Any time", "then": "The app cannot unlock a door", "forbid": "lock.unlock" },
+        { "when": "Any time", "then": "The app cannot lock a door", "forbid": "lock.lock" }
+      ],
+      "preview": {
+        "state": {},
+        "cards": [
+          {
+            "title": "Uses by hour",
+            "widgets": [
+              {
+                "type": "heatmap",
+                "rows": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+                "columns": ["06", "09", "12", "15", "18", "21"],
+                "unit": "uses",
+                "values": [[5, 3, 1, 2, 7, 2], [6, 2, 1, 2, 8, 3], [5, 2, 2, 3, 7, 2], [6, 3, 1, 2, 9, 2], [5, 3, 2, 4, 6, 4], [1, 6, 4, 5, 4, 5], [1, 5, 3, 4, 5, 3]]
+              }
+            ]
+          },
+          {
+            "title": "Recent",
+            "widgets": [
+              { "type": "agenda", "items": [
+                { "time": "21:48", "title": "Front door locked", "sub": "Keypad", "icon": "lock" },
+                { "time": "17:31", "title": "Front door unlocked", "sub": "Sam, keypad", "icon": "key" },
+                { "time": "15:20", "title": "Back door unlocked", "sub": "Riley, app", "icon": "key" },
+                { "time": "08:12", "title": "Front door locked", "sub": "Alex, app", "icon": "lock" }
+              ] }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Alert on night unlocks",
+          "prompt": "Message me if any lock gets unlocked between midnight and 5 am.",
+          "reply": "Added <code>automation.night_unlock_alert</code>, which the app owns. Between 00:00 and 05:00 it sends one message to your phone naming the lock and, when Home Assistant knows, who. The app still only reads locks and cannot change them, so there is no grant.",
+          "access": {
+            "reads": ["lock.*"],
+            "calls": ["notify.mobile_app_phone"],
+            "owns": ["automation.night_unlock_alert"],
+            "sensitive": ["notify.mobile_app_phone"]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            { "when": "The back door is unlocked at 02:10", "then": "The phone gets one message naming the back door and 02:10", "call": "notify.mobile_app_phone" },
+            { "when": "The back door is unlocked at 07:00", "then": "No message is sent" },
+            { "when": "A lock is locked at 02:10", "then": "No message is sent" },
+            { "when": "Delete the app", "then": "automation.night_unlock_alert is removed with it" },
+            { "when": "Any time", "then": "The app cannot unlock a door", "forbid": "lock.unlock" }
+          ],
+          "preview": {
+            "state": {},
+            "cards": [
+              {
+                "widgets": [
+                  { "type": "notice", "tone": "info", "text": "Unlocks between 00:00 and 05:00 send a message to your phone." },
+                  { "type": "agenda", "items": [
+                    { "time": "21:48", "title": "Front door locked", "sub": "Keypad", "icon": "lock" },
+                    { "time": "17:31", "title": "Front door unlocked", "sub": "Sam, keypad", "icon": "key" },
+                    { "time": "15:20", "title": "Back door unlocked", "sub": "Riley, app", "icon": "key" }
+                  ] },
+                  { "type": "buttons", "items": [
+                    {
+                      "label": "Send a test message",
+                      "icon": "send",
+                      "action": { "call": "notify.mobile_app_phone", "data": { "title": "Test", "message": "Back door unlocked at 02:10" }, "toast": "Test message sent" }
+                    }
+                  ] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "door-left-open",
+      "name": "Door left open alert",
+      "icon": "door",
+      "blurb": "A message when an outside door stays open for more than 5 minutes.",
+      "outcome": "build",
+      "prompt": "Tell me if a door has been left open for more than 5 minutes.",
+      "reply": "Built an automation the app owns, <code>automation.door_open_alert</code>. It watches every door sensor and, with the page closed, sends one message to your phone when a door has been open for 5 minutes, naming the door. It reads sensors and sends a message only, so it needs no grant and it does not close or lock anything.",
+      "access": {
+        "reads": ["binary_sensor.*[door]"],
+        "calls": ["notify.mobile_app_phone"],
+        "owns": ["automation.door_open_alert"],
+        "sensitive": ["notify.mobile_app_phone"]
+      },
+      "grant": {
+        "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+        "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+      },
+      "checks": [
+        { "when": "The back door opens and stays open for 5 minutes", "then": "The phone gets one message naming the back door", "call": "notify.mobile_app_phone" },
+        { "when": "The back door opens and closes after 3 minutes", "then": "No message is sent" },
+        { "when": "The door stays open for 20 minutes", "then": "Still only one message is sent" },
+        { "when": "Delete the app", "then": "automation.door_open_alert is removed with it" },
+        { "when": "Any time", "then": "The app never locks a door", "forbid": "lock.lock" }
+      ],
+      "preview": {
+        "state": { "left": 180 },
+        "tick": { "left": -1 },
+        "cards": [
+          {
+            "widgets": [
+              { "type": "rows", "items": [
+                { "icon": "door", "name": "Back door", "sub": "Open, alert in {left|mmss}", "state": "Open", "tone": "warn", "show": "$left" },
+                { "icon": "door", "name": "Back door", "sub": "Alert sent", "state": "Open", "tone": "error", "show": "!$left" },
+                { "icon": "door", "name": "Front door", "state": "Closed", "tone": "ok" },
+                { "icon": "door", "name": "Garage side door", "state": "Closed", "tone": "ok" }
+              ] },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Close the back door",
+                  "icon": "door",
+                  "action": { "do": [{ "set": "left", "to": 300 }], "toast": "Back door closed in the preview" }
+                },
+                {
+                  "label": "Send a test message",
+                  "icon": "send",
+                  "style": "primary",
+                  "action": { "call": "notify.mobile_app_phone", "data": { "title": "Door open", "message": "The back door has been open for 5 minutes" }, "toast": "Test message sent" }
+                }
+              ] }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Let me change the time",
+          "prompt": "Can I change the 5 minutes from the page? Sometimes I want 15 when I'm carrying in groceries.",
+          "reply": "Added a number helper the app owns, <code>input_number.door_open_minutes</code>, with a stepper on the page. The automation reads that value instead of a fixed 5 minutes, so the change applies with the page closed. The default stays 5.",
+          "access": {
+            "reads": ["binary_sensor.*[door]"],
+            "calls": ["notify.mobile_app_phone", "input_number.set_value"],
+            "owns": ["automation.door_open_alert", "input_number.door_open_minutes"],
+            "sensitive": ["notify.mobile_app_phone"]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            { "when": "Set the stepper to 15 and a door stays open for 10 minutes", "then": "No message is sent", "call": "input_number.set_value", "target": "input_number.door_open_minutes" },
+            { "when": "The door stays open for 15 minutes", "then": "One message is sent", "call": "notify.mobile_app_phone" },
+            { "when": "Set the stepper below 1", "then": "The stepper stops at 1" },
+            { "when": "Any time", "then": "The app never locks a door", "forbid": "lock.lock" }
+          ],
+          "preview": {
+            "state": { "minutes": 5 },
+            "cards": [
+              {
+                "widgets": [
+                  { "type": "stepper", "label": "Alert after", "bind": "minutes", "step": 1, "min": 1, "max": 30, "unit": "min",
+                    "action": { "call": "input_number.set_value", "target": "input_number.door_open_minutes", "data": { "value": "$minutes" } } },
+                  { "type": "rows", "items": [
+                    { "icon": "door", "name": "Back door", "sub": "Open for 3:00", "state": "Open", "tone": "warn" },
+                    { "icon": "door", "name": "Front door", "state": "Closed", "tone": "ok" }
+                  ] },
+                  { "type": "text", "text": "A message goes to your phone when a door has been open for {minutes} minutes." },
+                  { "type": "buttons", "items": [
+                    {
+                      "label": "Send a test message",
+                      "icon": "send",
+                      "style": "primary",
+                      "action": { "call": "notify.mobile_app_phone", "data": { "title": "Door open", "message": "The back door has been open for {minutes} minutes" }, "toast": "Test message sent" }
+                    }
+                  ] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "siren-test",
+      "name": "Siren test",
+      "icon": "bell",
+      "blurb": "Sound the house siren for a few seconds to check it works, with a stop button.",
+      "outcome": "build",
+      "prompt": "I need to test the siren every month without setting off the whole alarm. Short and quiet, with a stop button.",
+      "reply": "Built a test page on <code>siren.house</code>. Test for 5 seconds sounds it at 30% volume for 5 seconds, and Stop turns it off at once. Home Assistant ignores duration and volume on a siren that does not support them, so the app offers the test only when <code>siren.house</code> reports both and otherwise says so instead of sounding it at full volume. This is the siren device only: the app never touches the alarm panel, so nothing arms, disarms or triggers. A siren is not on the sensitive list, so no grant is needed.",
+      "access": {
+        "reads": ["siren.house"],
+        "calls": ["siren.turn_on", "siren.turn_off"]
+      },
+      "checks": [
+        { "when": "Tap Test for 5 seconds", "then": "The siren sounds at volume 0.3 for 5 seconds and the countdown runs", "call": "siren.turn_on", "target": "siren.house" },
+        { "when": "Tap Stop during the test", "then": "The siren goes quiet and the countdown stops", "call": "siren.turn_off", "target": "siren.house" },
+        { "when": "The 5 seconds pass", "then": "The siren stops without another tap" },
+        { "when": "The siren does not support duration and volume", "then": "The Test button is not offered and the page says why" },
+        { "when": "Any time", "then": "The app never triggers the alarm panel", "forbid": "alarm_control_panel.alarm_trigger" }
+      ],
+      "preview": {
+        "state": { "left": 0 },
+        "cards": [
+          {
+            "widgets": [
+              { "type": "tile", "icon": "bell", "name": "House siren", "state": "Quiet", "show": "!$left" },
+              { "type": "tile", "icon": "bell", "name": "House siren", "state": "Sounding at 30%", "on": true, "tone": "warn", "show": "$left" },
+              {
+                "type": "timer",
+                "label": "Test",
+                "bind": "left",
+                "seconds": 5,
+                "start": { "call": "siren.turn_on", "target": "siren.house", "data": { "duration": 5, "volume_level": 0.3 } },
+                "cancel": { "call": "siren.turn_off", "target": "siren.house" }
+              },
+              { "type": "text", "text": "Last test: 1 October, 10:05. Heard in the garage and the upstairs hall." }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Remind me monthly",
+          "prompt": "Remind me on the first Saturday of the month to run it.",
+          "reply": "Added <code>automation.siren_test_reminder</code>, which the app owns. On the first Saturday of each month at 10:00 it sends one message to your phone. It only reminds; the test still runs when you tap the button.",
+          "access": {
+            "reads": ["siren.house"],
+            "calls": ["siren.turn_on", "siren.turn_off", "notify.mobile_app_phone"],
+            "owns": ["automation.siren_test_reminder"],
+            "sensitive": ["notify.mobile_app_phone"]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            { "when": "The first Saturday of the month, 10:00", "then": "The phone gets one reminder saying to test the siren", "call": "notify.mobile_app_phone" },
+            { "when": "The second Saturday, 10:00", "then": "No reminder is sent" },
+            { "when": "A reminder arrives", "then": "The siren does not sound by itself" },
+            { "when": "Tap Test for 5 seconds", "then": "The siren sounds quietly for 5 seconds", "call": "siren.turn_on", "target": "siren.house" },
+            { "when": "Tap Stop", "then": "The siren goes quiet", "call": "siren.turn_off", "target": "siren.house" }
+          ],
+          "preview": {
+            "state": { "left": 0 },
+            "cards": [
+              {
+                "widgets": [
+                  { "type": "notice", "tone": "info", "text": "A reminder goes to your phone on the first Saturday of each month at 10:00." },
+                  {
+                    "type": "timer",
+                    "label": "Test",
+                    "bind": "left",
+                    "seconds": 5,
+                    "start": { "call": "siren.turn_on", "target": "siren.house", "data": { "duration": 5, "volume_level": 0.3 } },
+                    "cancel": { "call": "siren.turn_off", "target": "siren.house" }
+                  },
+                  { "type": "buttons", "items": [
+                    {
+                      "label": "Send the reminder now",
+                      "icon": "send",
+                      "action": { "call": "notify.mobile_app_phone", "data": { "title": "Siren test", "message": "Time to test the house siren" }, "toast": "Reminder sent" }
+                    }
+                  ] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "doorbell-log",
+      "name": "Front door ring log",
+      "icon": "bell",
+      "blurb": "Counts and times every ring of the front doorbell, with the busiest hours.",
+      "outcome": "build",
+      "prompt": "Log every time the front doorbell rings, so I can see how many deliveries and visitors we get and when.",
+      "reply": "Built an automation the app owns, <code>automation.doorbell_counter</code>, and a counter, <code>counter.doorbell_rings</code>. With the page closed, each ring adds one to the counter. The page shows today's count, the time of each ring and a chart by hour. Reset today starts the count again at midnight or on demand. It reads the doorbell sensor only, so there is no camera and no grant.",
+      "access": {
+        "reads": ["binary_sensor.front_doorbell"],
+        "calls": ["counter.increment", "counter.reset"],
+        "owns": ["automation.doorbell_counter", "counter.doorbell_rings"]
+      },
+      "checks": [
+        { "when": "The doorbell is pressed at 14:05", "then": "counter.doorbell_rings goes up by 1 and the log shows 14:05", "call": "counter.increment", "target": "counter.doorbell_rings" },
+        { "when": "Tap Reset today", "then": "The counter reads 0 and the log is empty", "call": "counter.reset", "target": "counter.doorbell_rings" },
+        { "when": "Open the chart after 6 rings", "then": "The bars add up to 6" },
+        { "when": "Delete the app", "then": "The automation and the counter are removed with it" },
+        { "when": "Any time", "then": "The app reads no camera", "forbid": "camera.snapshot" }
+      ],
+      "preview": {
+        "state": { "rings": 6 },
+        "cards": [
+          {
+            "widgets": [
+              { "type": "stats", "items": [{ "label": "Rings today", "value": "{rings}" }, { "label": "Last ring", "value": "14:05" }] },
+              { "type": "chart", "kind": "bars", "labels": ["8", "10", "12", "14", "16", "18"], "values": [1, 0, 2, 1, 1, 1], "unit": "rings", "now": 3 },
+              { "type": "agenda", "items": [
+                { "time": "14:05", "title": "Rang", "sub": "Delivery window", "icon": "bell" },
+                { "time": "12:40", "title": "Rang", "icon": "bell" },
+                { "time": "12:12", "title": "Rang", "icon": "bell" },
+                { "time": "09:55", "title": "Rang", "icon": "bell" }
+              ] },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Reset today",
+                  "icon": "trash",
+                  "style": "danger",
+                  "action": { "call": "counter.reset", "target": "counter.doorbell_rings", "do": [{ "set": "rings", "to": 0 }] }
+                }
+              ] }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Show who rang",
+          "prompt": "Can each ring in the log also show a picture from the front door camera?",
+          "reply": "Added a live frame of <code>camera.front_door</code> next to the log. Cameras are sensitive, so an admin has to grant that one camera. The app displays it only; it does not record or take snapshots, so the log still holds times, not pictures.",
+          "access": {
+            "reads": ["binary_sensor.front_doorbell", "camera.front_door"],
+            "calls": ["counter.increment", "counter.reset"],
+            "owns": ["automation.doorbell_counter", "counter.doorbell_rings"],
+            "sensitive": ["camera.front_door"]
+          },
+          "grant": {
+            "text": "Allow this app to show the live view of <code>camera.front_door</code>. No recording and no snapshots. The ring log works without it.",
+            "err": "Grant the front door camera first, or ask the builder to keep the log without a picture."
+          },
+          "checks": [
+            { "when": "Open the page", "then": "The Front door frame shows above the log" },
+            { "when": "Tap Reset today", "then": "The counter reads 0", "call": "counter.reset", "target": "counter.doorbell_rings" },
+            { "when": "The doorbell is pressed", "then": "The count goes up by 1 and the live frame stays on the front door", "call": "counter.increment", "target": "counter.doorbell_rings" },
+            { "when": "Any time", "then": "The app never takes a snapshot", "forbid": "camera.snapshot" },
+            { "when": "Any time", "then": "The app never records", "forbid": "camera.record" }
+          ],
+          "preview": {
+            "state": { "rings": 6 },
+            "cards": [
+              {
+                "widgets": [
+                  { "type": "camera", "name": "Front door", "sub": "Live" },
+                  { "type": "stats", "items": [{ "label": "Rings today", "value": "{rings}" }, { "label": "Last ring", "value": "14:05" }] },
+                  { "type": "agenda", "items": [
+                    { "time": "14:05", "title": "Rang", "sub": "Delivery window", "icon": "bell" },
+                    { "time": "12:40", "title": "Rang", "icon": "bell" },
+                    { "time": "12:12", "title": "Rang", "icon": "bell" }
+                  ] },
+                  { "type": "buttons", "items": [
+                    {
+                      "label": "Reset today",
+                      "icon": "trash",
+                      "style": "danger",
+                      "action": { "call": "counter.reset", "target": "counter.doorbell_rings", "do": [{ "set": "rings", "to": 0 }] }
+                    }
+                  ] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

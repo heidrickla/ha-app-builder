@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "solar-flow",
+  "name": "Solar flow",
+  "icon": "mdi:solar-power",
+  "access": {
+    "reads": [
+      "sensor.solar_power",
+      "sensor.home_power",
+      "sensor.grid_power",
+      "sensor.battery_power",
+      "sensor.battery_level",
+      "sensor.heat_pump_power",
+      "sensor.hot_water_power",
+      "sensor.ev_charger_power"
+    ],
+    "calls": [],
+    "owns": [],
+    "stores": [],
+    "internet": [],
+    "sensitive": []
+  },
+  "requires": []
+}

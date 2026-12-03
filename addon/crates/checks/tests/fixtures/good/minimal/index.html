@@ -1,0 +1,6 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Power now</title></head>
+<body><script type="module">
+  await ha.ready;
+  ha.ui.render(document.body, { cards: [{ widgets: [{ type: "tile", entity: "sensor.washer_power" }] }] });
+</script></body></html>

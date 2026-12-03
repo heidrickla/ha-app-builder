@@ -1,0 +1,217 @@
+rules:
+  # Bronze
+  action-setup:
+    status: done
+    comment: |
+      The one action, app_builder.call, is registered in async_setup with
+      async_register_admin_service, so it exists whether or not an entry is
+      loaded; with no entry loaded it refuses every call.
+  appropriate-polling:
+    status: exempt
+    comment: Nothing is polled. The builder add-on pushes changes in through admin websocket commands.
+  brands:
+    status: done
+    comment: |
+      Brand images ship in the repo at custom_components/app_builder/brand/,
+      drawn and size-checked by tools/make_brand.py, and Home Assistant serves
+      them at /api/brands/integration/app_builder/.
+  common-modules:
+    status: exempt
+    comment: There is no coordinator and there are no entities, so no shared coordinator or entity module exists to factor out.
+  config-flow:
+    status: done
+    comment: |
+      The user step (nothing to type; the builder link in a collapsed
+      Advanced section, found from the add-on through Supervisor), the
+      install_addon step that checks again on Submit, Supervisor discovery
+      with its confirm step, and reconfigure are config flow steps; every
+      field has a data_description.
+  config-flow-test-coverage:
+    status: done
+    comment: |
+      tests/test_config_flow.py covers every step, every abort and the error
+      branch with recovery. config_flow.py is at 100 percent of its statements
+      under the coverage gate.
+  dependency-transparency:
+    status: exempt
+    comment: manifest requirements is empty. The integration uses Home Assistant and the standard library only.
+  docs-actions:
+    status: done
+    comment: |
+      app_builder.call is described in services.yaml and icons.json, in
+      docs/architecture.md section 5, and for the person in addon/DOCS.md.
+  docs-conditions:
+    status: exempt
+    comment: The integration provides no conditions.
+  docs-high-level-description:
+    status: done
+    comment: The README opens with what App Builder is and how a first app is built.
+  docs-installation-instructions:
+    status: done
+    comment: The README section Install gives the steps; docs/guide.md adds the install without the buttons.
+  docs-removal-instructions:
+    status: done
+    comment: The docs/guide.md section Removing gives the steps.
+  docs-triggers:
+    status: exempt
+    comment: The integration provides no triggers.
+  entity-event-setup:
+    status: exempt
+    comment: The integration has no entities.
+  entity-unique-id:
+    status: exempt
+    comment: The integration has no entities.
+  has-entity-name:
+    status: exempt
+    comment: The integration has no entities.
+  runtime-data:
+    status: done
+    comment: |
+      The entry holds an AppBuilderData dataclass on entry.runtime_data, typed
+      through AppBuilderConfigEntry. The owned-run gate outlives an entry (its
+      run hooks hold owned runs while no entry is loaded), so it, the template
+      environment and the read-source cache are instance-wide in hass.data.
+  test-before-configure:
+    status: exempt
+    comment: |
+      The builder connects to Home Assistant, never the reverse. builder_url is
+      only a link opened in the person's browser, so there is no connection
+      the flow could test.
+  test-before-setup:
+    status: done
+    comment: |
+      Setup reads the saved app records and raises a translated
+      ConfigEntryNotReady when they cannot be read.
+  unique-config-entry:
+    status: done
+    comment: |
+      The unique id is the fixed string app_builder in every flow, so a second
+      entry aborts as already_configured.
+  # Silver
+  action-exceptions:
+    status: done
+    comment: |
+      app_builder.call raises ServiceValidationError for a call outside an
+      admitted owned run, a step that is not reviewed, or a rendered call the
+      checks refuse.
+  config-entry-unloading:
+    status: done
+    comment: async_unload_entry is implemented and tested; the entry reloads cleanly after reconfigure.
+  docs-configuration-parameters:
+    status: exempt
+    comment: The integration has no options flow. Its one setting is covered under installation parameters.
+  docs-installation-parameters:
+    status: done
+    comment: The docs/guide.md section Configuration describes the builder link and the add-on's options.
+  entity-unavailable:
+    status: exempt
+    comment: The integration has no entities.
+  integration-owner:
+    status: done
+    comment: codeowners names @heidrickla.
+  log-when-unavailable:
+    status: exempt
+    comment: The integration has no entities and no connection to a device or service that can become unavailable.
+  parallel-updates:
+    status: exempt
+    comment: The integration has no platforms or entities.
+  reauthentication-flow:
+    status: exempt
+    comment: The integration stores no credentials and authenticates to nothing.
+  test-coverage:
+    status: done
+    comment: |
+      The suite covers every module of the integration and the pytest
+      configuration fails the run under 95 percent; config_flow.py is at 100.
+  # Gold
+  devices:
+    status: exempt
+    comment: The integration has no devices.
+  diagnostics:
+    status: done
+    comment: |
+      diagnostics.py returns the entry and the published app records with the
+      builder link and user ids redacted; tests assert the redaction.
+  discovery:
+    status: done
+    comment: Supervisor announces the builder add-on and the hassio step offers it through hassio_confirm.
+  discovery-update-info:
+    status: done
+    comment: |
+      A repeat announcement from Supervisor updates builder_url on the existing
+      entry through the fixed unique id and reloads it; tests assert it.
+  docs-data-update:
+    status: exempt
+    comment: The integration fetches no data on a schedule.
+  docs-examples:
+    status: done
+    comment: The README and the docs/guide.md section What people build show example apps and the requests that produce them.
+  docs-known-limitations:
+    status: done
+    comment: The docs/guide.md section Known limitations lists them.
+  docs-supported-devices:
+    status: exempt
+    comment: The integration has no devices.
+  docs-supported-functions:
+    status: done
+    comment: The README sections A first app and Features, and addon/DOCS.md's What a grant covers, describe what apps can do.
+  docs-troubleshooting:
+    status: done
+    comment: The docs/guide.md section Troubleshooting covers it.
+  docs-use-cases:
+    status: done
+    comment: The docs/guide.md section What people build shows what people build with it.
+  dynamic-devices:
+    status: exempt
+    comment: The integration has no devices.
+  entity-category:
+    status: exempt
+    comment: The integration has no entities.
+  entity-device-class:
+    status: exempt
+    comment: The integration has no entities.
+  entity-disabled-by-default:
+    status: exempt
+    comment: The integration has no entities.
+  entity-translations:
+    status: exempt
+    comment: The integration has no entities.
+  exception-translations:
+    status: done
+    comment: |
+      AppError is a HomeAssistantError whose translation_domain is the domain
+      and whose translation_key is its websocket error code; every code has an
+      entry under exceptions in en.json, and the validator checks the two match.
+      ConfigEntryNotReady carries its own key.
+  icon-translations:
+    status: exempt
+    comment: The integration has no entities or actions to give icons. Panel icons come from each app's record.
+  reconfiguration-flow:
+    status: done
+    comment: async_step_reconfigure changes the builder link and reloads the entry.
+  repair-issues:
+    status: done
+    comment: |
+      repairs.py raises fixable issues through async_create_builder_issue,
+      keyed by translation key, and its fix flow shows where the builder is and
+      confirms; both are tested.
+  stale-devices:
+    status: exempt
+    comment: The integration has no devices.
+  # Platinum
+  async-dependency:
+    status: exempt
+    comment: The integration has no library dependency.
+  inject-websession:
+    status: exempt
+    comment: |
+      app/fetch builds its own ClientSession in fetch.create_session, held on
+      runtime_data: Home Assistant's shared session cannot take the per-session
+      resolver that refuses non-public addresses on every connection, and it
+      keeps cookies. The session carries a dummy cookie jar, so no cookie
+      crosses apps or users; there is no library client to inject it into.
+  strict-typing:
+    status: done
+    comment: |
+      mypy --strict runs over the package with Home Assistant installed, using
+      the strict block in pyproject.toml, and is clean.

@@ -1,0 +1,64 @@
+# The gates a change to ha-app-builder lands under: `ship land` runs each gate whose paths match a staged or
+# branch-changed file, and every gate without paths. They are the forge CI's own commands; CI still runs every
+# job after the push (.gitea/workflows). Paths are globs: `*` within a segment, `**` across segments.
+
+# Whitespace errors in what the branch adds over the forge.
+[[gate]]
+name = "diff"
+command = ["git", "diff", "--check", "gitea/main...HEAD"]
+
+# Every workflow parses as YAML.
+[[gate]]
+name = "workflows"
+command = ["python3", "-c", "import glob, yaml; [yaml.safe_load(open(p)) for p in glob.glob('.gitea/workflows/*.yml') + glob.glob('.github/workflows/*.yml')]"]
+paths = [".gitea/workflows/**", ".github/workflows/**"]
+
+# The integration's gates, in the venv tests/gate.sh names ($HOME/venvs/ha-app-builder, from requirements_test.txt).
+[[gate]]
+name = "ruff"
+command = ["bash", "tests/gate.sh", "ruff"]
+paths = ["custom_components/**", "tests/**", "tools/**", "conftest.py", "pyproject.toml"]
+
+[[gate]]
+name = "validate"
+command = ["bash", "tests/gate.sh", "validate"]
+paths = ["custom_components/**", "tools/validate_local.py", "hacs.json", "pyproject.toml"]
+
+[[gate]]
+name = "mypy"
+command = ["bash", "tests/gate.sh", "mypy"]
+paths = ["custom_components/**", "pyproject.toml", "requirements_test.txt"]
+
+[[gate]]
+name = "pytest"
+command = ["bash", "tests/gate.sh", "pytest"]
+paths = ["custom_components/**", "tests/**", "conftest.py", "pyproject.toml", "requirements_test.txt"]
+
+# The root workspace (tools/samples, tools/deny-patched), as checks/rust runs it.
+[[gate]]
+name = "rust-fmt"
+command = ["cargo", "fmt", "--check"]
+paths = ["tools/samples/**", "tools/deny-patched/**", "Cargo.toml", "Cargo.lock"]
+
+[[gate]]
+name = "rust-clippy"
+command = ["cargo", "clippy", "--locked", "--all-targets", "--", "-D", "warnings"]
+paths = ["tools/samples/**", "tools/deny-patched/**", "Cargo.toml", "Cargo.lock"]
+
+# The add-on workspace's format and lint, as addon/rust runs them; its tests need Chromium and run in CI.
+[[gate]]
+name = "addon-fmt"
+command = ["cargo", "fmt", "--manifest-path", "addon/Cargo.toml", "--all", "--check"]
+paths = ["addon/crates/**", "addon/patches/**", "addon/Cargo.toml", "addon/Cargo.lock"]
+
+[[gate]]
+name = "addon-clippy"
+command = ["cargo", "clippy", "--manifest-path", "addon/Cargo.toml", "--locked", "--workspace", "--all-targets", "--", "-D", "warnings"]
+paths = ["addon/crates/**", "addon/patches/**", "addon/Cargo.toml", "addon/Cargo.lock"]
+
+# The builder UI's and the SDK stylesheet's theme tests, and the composed-page fixture that carries the SDK
+# stylesheet, none of which need Chromium.
+[[gate]]
+name = "addon-theme"
+command = ["cargo", "nextest", "run", "--manifest-path", "addon/Cargo.toml", "--locked", "-p", "builder", "-p", "harness", "-E", "binary(ui_theme) | binary(sdk_theme) | test(the_integrations_page_fixture_is_what_the_composer_writes)"]
+paths = ["addon/ui/**", "addon/sdk/**", "addon/crates/builder/**", "addon/crates/harness/**", "addon/Cargo.toml", "addon/Cargo.lock", "tests/fixtures/composed_page.html"]

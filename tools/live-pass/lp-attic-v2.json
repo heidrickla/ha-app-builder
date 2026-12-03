@@ -1,0 +1,48 @@
+{
+  "plan": {
+    "say": "Here is the plan.",
+    "steps": [
+      {
+        "tool": "propose_plan",
+        "args": {
+          "request": "Write the page yourself",
+          "entities": [
+            {
+              "name": "Attic lights",
+              "entity_id": "light.attic_lights",
+              "role": "read"
+            }
+          ],
+          "manifest": {
+            "reads": [
+              "light.attic_lights"
+            ]
+          },
+          "summary": "The same card, written as the page's own HTML.",
+          "changes": [
+            "Writes the page itself"
+          ]
+        }
+      }
+    ]
+  },
+  "rounds": [
+    {
+      "say": "Done.",
+      "steps": [
+        {
+          "write": {
+            "path": "index.html",
+            "content": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Attic lights</title>\n<style>\n  main { max-width: 36rem; margin: 0 auto; display: grid; gap: 16px; }\n  h1 { margin: 0; font-size: 1.4rem; font-weight: 500; }\n  .card { padding: 16px; border-radius: 12px; border: 1px solid var(--divider-color); background: var(--card-background-color); }\n  h2 { margin: 0; font-size: 1rem; font-weight: 500; overflow-wrap: anywhere; }\n  .state { margin: 0; color: var(--secondary-text-color); }\n</style>\n</head>\n<body>\n<main>\n  <h1>Attic lights</h1>\n  <section class=\"card\" aria-labelledby=\"name\">\n    <h2 id=\"name\">Attic lights</h2>\n    <p class=\"state\" id=\"state\">Loading</p>\n  </section>\n</main>\n<script type=\"module\">\n  await ha.ready;\n  const state = document.getElementById('state');\n  const show = s => {\n    state.textContent = !s || s.state === 'unavailable' ? 'Not available' : s.state === 'on' ? 'On' : 'Off';\n  };\n  await ha.subscribe((entityId, next) => {\n    if (entityId === 'light.attic_lights') show(next);\n  });\n  show(await ha.state('light.attic_lights'));\n</script>\n</body>\n</html>\n"
+          }
+        },
+        {
+          "write": {
+            "path": "tests/acceptance.json",
+            "content": "{\n  \"schema\": 1,\n  \"fixtures\": {\n    \"states\": [\n      {\n        \"entity_id\": \"light.attic_lights\",\n        \"state\": \"on\",\n        \"attributes\": {\n          \"friendly_name\": \"Attic lights\"\n        }\n      }\n    ]\n  },\n  \"tests\": [\n    {\n      \"name\": \"shows the attic\",\n      \"checks\": [],\n      \"viewports\": [\n        \"phone\",\n        \"desktop\"\n      ],\n      \"steps\": [\n        {\n          \"expect_text\": \"Attic lights\"\n        }\n      ],\n      \"expect\": {\n        \"calls\": []\n      }\n    }\n  ]\n}\n"
+          }
+        }
+      ]
+    }
+  ]
+}

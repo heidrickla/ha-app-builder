@@ -1,0 +1,2043 @@
+{
+  "category": {
+    "id": "maintenance",
+    "name": "Maintenance",
+    "icon": "wrench"
+  },
+  "samples": [
+    {
+      "id": "low-batteries",
+      "name": "Low batteries",
+      "icon": "battery",
+      "blurb": "Every battery device, lowest first, with a weekly summary to your phone.",
+      "outcome": "build",
+      "prompt": "List every battery device, lowest first, and send me a summary each Sunday.",
+      "reply": "Found 14 sensors with the battery device class. The app asks for them as a group, so a new battery device appears without a rebuild. The lowest 8 are listed with a button for the rest; the word Battery is dropped from each name, and the second line says how long ago the level last changed. Under 20% is red and under 55% is yellow. The Sunday 18:00 summary is an automation the app owns.",
+      "access": {
+        "reads": [
+          "sensor.*[battery]"
+        ],
+        "calls": [
+          "notify.mobile_app_phone"
+        ],
+        "owns": [
+          "automation.low_battery_summary"
+        ],
+        "sensitive": [
+          "notify.mobile_app_phone"
+        ]
+      },
+      "grant": {
+        "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+        "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+      },
+      "checks": [
+        {
+          "when": "Open the app",
+          "then": "The lowest 8 are listed lowest first, those under 20% are red and those under 55% yellow, with a button reading 4 more"
+        },
+        {
+          "when": "Sunday 18:00",
+          "then": "The phone gets one summary naming the batteries under 20%",
+          "call": "notify.mobile_app_phone"
+        },
+        {
+          "when": "A sensor named Back door sensor Battery reads 12%",
+          "then": "It is listed as Back door sensor with the line Changed 214 days ago"
+        },
+        {
+          "when": "A new battery sensor is added",
+          "then": "It appears without a rebuild"
+        },
+        {
+          "when": "Any time",
+          "then": "The app changes no device",
+          "forbid": "homeassistant.turn_off"
+        }
+      ],
+      "preview": {
+        "state": {},
+        "cards": [
+          {
+            "title": "Batteries",
+            "widgets": [
+              {
+                "type": "bars",
+                "sort": "asc",
+                "limit": 8,
+                "empty": "Every battery is fine",
+                "warn_below": 55,
+                "error_below": 20,
+                "items": [
+                  {
+                    "label": "Back door sensor",
+                    "value": 12,
+                    "max": 100,
+                    "unit": "%",
+                    "tone": "auto",
+                    "sub": "Changed 214 days ago"
+                  },
+                  {
+                    "label": "Hall motion",
+                    "value": 19,
+                    "max": 100,
+                    "unit": "%",
+                    "tone": "auto",
+                    "sub": "Changed 190 days ago"
+                  },
+                  {
+                    "label": "Bedroom remote",
+                    "value": 33,
+                    "max": 100,
+                    "unit": "%",
+                    "tone": "auto",
+                    "sub": "Changed 150 days ago"
+                  },
+                  {
+                    "label": "Kitchen leak sensor",
+                    "value": 41,
+                    "max": 100,
+                    "unit": "%",
+                    "tone": "auto",
+                    "sub": "Changed 120 days ago"
+                  },
+                  {
+                    "label": "Front door lock",
+                    "value": 54,
+                    "max": 100,
+                    "unit": "%",
+                    "tone": "auto",
+                    "sub": "Changed 90 days ago"
+                  },
+                  {
+                    "label": "Garden temperature",
+                    "value": 58,
+                    "max": 100,
+                    "unit": "%",
+                    "tone": "auto",
+                    "sub": "Changed 75 days ago"
+                  },
+                  {
+                    "label": "Smoke alarm, landing",
+                    "value": 71,
+                    "max": 100,
+                    "unit": "%",
+                    "tone": "auto",
+                    "sub": "Changed 60 days ago"
+                  },
+                  {
+                    "label": "Study window sensor",
+                    "value": 77,
+                    "max": 100,
+                    "unit": "%",
+                    "tone": "auto",
+                    "sub": "Changed 45 days ago"
+                  },
+                  {
+                    "label": "Garage door sensor",
+                    "value": 83,
+                    "max": 100,
+                    "unit": "%",
+                    "tone": "auto",
+                    "sub": "Changed 40 days ago"
+                  },
+                  {
+                    "label": "Porch camera",
+                    "value": 88,
+                    "max": 100,
+                    "unit": "%",
+                    "tone": "auto",
+                    "sub": "Changed 30 days ago"
+                  },
+                  {
+                    "label": "Living room remote",
+                    "value": 92,
+                    "max": 100,
+                    "unit": "%",
+                    "tone": "auto",
+                    "sub": "Changed 21 days ago"
+                  },
+                  {
+                    "label": "Smoke alarm, hall",
+                    "value": 95,
+                    "max": 100,
+                    "unit": "%",
+                    "tone": "auto",
+                    "sub": "Changed 14 days ago"
+                  }
+                ]
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Send the summary now",
+                    "icon": "send",
+                    "action": {
+                      "call": "notify.mobile_app_phone",
+                      "data": {
+                        "title": "Batteries",
+                        "message": "2 under 20%: Back door sensor 12%, Hall motion 19%"
+                      },
+                      "toast": "Summary sent"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "updates-waiting",
+      "name": "Updates waiting",
+      "icon": "package",
+      "blurb": "Every pending update with its versions, and a button to install each one.",
+      "outcome": "build",
+      "prompt": "Show me everything that has an update waiting, and let me install them from one page.",
+      "reply": "Reads every <code>update</code> entity, so a new integration or add-on appears without a rebuild. Each row shows the installed and new version, and Install asks for a backup first. Installing an update is system control, so the app lists <code>update.install</code> as sensitive and an admin has to grant it before it can be published. Skip hides one version without installing it. When nothing is waiting the list says so.",
+      "access": {
+        "reads": [
+          "update.*"
+        ],
+        "calls": [
+          "update.install",
+          "update.skip"
+        ],
+        "sensitive": [
+          "update.install"
+        ]
+      },
+      "grant": {
+        "text": "Allow this app to install and skip updates on every <code>update</code> entity. Updates restart software, so they are never granted by default.",
+        "err": "Grant the updates first, or ask the builder to make the app read-only."
+      },
+      "checks": [
+        {
+          "when": "Open the app with 3 updates pending",
+          "then": "Three rows list the installed and new version"
+        },
+        {
+          "when": "Press Install on Home Assistant Core",
+          "then": "The install runs with a backup first",
+          "call": "update.install",
+          "target": "update.home_assistant_core_update"
+        },
+        {
+          "when": "Press Skip on ESPHome",
+          "then": "That version leaves the list",
+          "call": "update.skip",
+          "target": "update.esphome"
+        },
+        {
+          "when": "A new update entity appears",
+          "then": "It is listed without a rebuild"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never restarts Home Assistant",
+          "forbid": "homeassistant.restart"
+        }
+      ],
+      "preview": {
+        "state": {
+          "core": true,
+          "esp": true,
+          "z2m": true
+        },
+        "cards": [
+          {
+            "title": "Updates",
+            "widgets": [
+              {
+                "type": "stats",
+                "items": [
+                  {
+                    "label": "Waiting",
+                    "value": "=core + esp + z2m"
+                  },
+                  {
+                    "label": "Installed",
+                    "value": "212",
+                    "unit": "items"
+                  }
+                ]
+              },
+              {
+                "type": "rows",
+                "items": [
+                  {
+                    "icon": "home",
+                    "name": "Home Assistant Core",
+                    "sub": "2026.9.2 to 2026.10.1",
+                    "state": "Waiting",
+                    "show": "$core"
+                  },
+                  {
+                    "icon": "wifi",
+                    "name": "ESPHome",
+                    "sub": "2026.9.1 to 2026.9.3",
+                    "state": "Waiting",
+                    "show": "$esp"
+                  },
+                  {
+                    "icon": "router",
+                    "name": "Zigbee2MQTT",
+                    "sub": "2.1.0 to 2.1.2",
+                    "state": "Waiting",
+                    "show": "$z2m"
+                  }
+                ],
+                "limit": 3,
+                "empty": "Everything is up to date"
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Install Core",
+                    "icon": "plus",
+                    "style": "primary",
+                    "show": "$core",
+                    "action": {
+                      "call": "update.install",
+                      "target": "update.home_assistant_core_update",
+                      "data": {
+                        "backup": true
+                      },
+                      "do": [
+                        {
+                          "set": "core",
+                          "to": false
+                        }
+                      ],
+                      "toast": "Update started with a backup"
+                    }
+                  },
+                  {
+                    "label": "Install ESPHome",
+                    "icon": "plus",
+                    "style": "primary",
+                    "show": "$esp",
+                    "action": {
+                      "call": "update.install",
+                      "target": "update.esphome",
+                      "data": {
+                        "backup": true
+                      },
+                      "do": [
+                        {
+                          "set": "esp",
+                          "to": false
+                        }
+                      ],
+                      "toast": "Update started with a backup"
+                    }
+                  },
+                  {
+                    "label": "Skip Zigbee2MQTT",
+                    "icon": "flag",
+                    "style": "plain",
+                    "show": "$z2m",
+                    "action": {
+                      "call": "update.skip",
+                      "target": "update.zigbee2mqtt",
+                      "do": [
+                        {
+                          "set": "z2m",
+                          "to": false
+                        }
+                      ],
+                      "toast": "Version skipped"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Read-only, tell me on Sundays",
+          "prompt": "Don't let it install anything. Just tell me on Sunday morning what is waiting.",
+          "reply": "Removed install and skip, so the app no longer needs an admin grant. A Sunday 09:00 automation the app owns sends the list of waiting updates to your phone.",
+          "access": {
+            "reads": [
+              "update.*"
+            ],
+            "calls": [
+              "notify.mobile_app_phone"
+            ],
+            "owns": [
+              "automation.updates_sunday_summary"
+            ],
+            "sensitive": [
+              "notify.mobile_app_phone"
+            ]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            {
+              "when": "Sunday 09:00 with 3 updates waiting",
+              "then": "The phone gets one message naming the 3 updates",
+              "call": "notify.mobile_app_phone"
+            },
+            {
+              "when": "Sunday 09:00 with nothing waiting",
+              "then": "No message is sent"
+            },
+            {
+              "when": "Open the app",
+              "then": "The list shows versions and no Install button"
+            },
+            {
+              "when": "Any time",
+              "then": "No update is installed",
+              "forbid": "update.install"
+            }
+          ],
+          "preview": {
+            "state": {},
+            "cards": [
+              {
+                "title": "Updates",
+                "widgets": [
+                  {
+                    "type": "rows",
+                    "items": [
+                      {
+                        "icon": "home",
+                        "name": "Home Assistant Core",
+                        "sub": "2026.9.2 to 2026.10.1",
+                        "state": "Waiting"
+                      },
+                      {
+                        "icon": "wifi",
+                        "name": "ESPHome",
+                        "sub": "2026.9.1 to 2026.9.3",
+                        "state": "Waiting"
+                      },
+                      {
+                        "icon": "router",
+                        "name": "Zigbee2MQTT",
+                        "sub": "2.1.0 to 2.1.2",
+                        "state": "Waiting"
+                      }
+                    ],
+                    "limit": 3,
+                    "empty": "Everything is up to date"
+                  },
+                  {
+                    "type": "text",
+                    "text": "A summary goes to your phone on Sundays at 09:00."
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Send the list now",
+                        "icon": "send",
+                        "action": {
+                          "call": "notify.mobile_app_phone",
+                          "data": {
+                            "title": "Updates waiting",
+                            "message": "3: Core, ESPHome, Zigbee2MQTT"
+                          },
+                          "toast": "List sent"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "unavailable-devices",
+      "name": "Unavailable devices",
+      "icon": "wifi",
+      "blurb": "Every device that has gone offline and for how long.",
+      "outcome": "build",
+      "prompt": "Which devices are unavailable right now?",
+      "reply": "Reads every entity, because a device can drop out in any domain; that is the only kind of app where a wildcard read is allowed. The list shows what is <code>unavailable</code> now and since when, longest first. The app only reads and sends the list to your phone when you press the button. The list shows the first 3 with a button for the rest, and says so when nothing is offline.",
+      "access": {
+        "reads": [
+          "*"
+        ],
+        "calls": [
+          "notify.mobile_app_phone"
+        ],
+        "sensitive": [
+          "notify.mobile_app_phone"
+        ]
+      },
+      "grant": {
+        "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+        "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+      },
+      "checks": [
+        {
+          "when": "4 of 212 entities are unavailable",
+          "then": "The stat reads 4 and the list has 4 rows, longest first"
+        },
+        {
+          "when": "More than 3 devices are offline",
+          "then": "The list shows 3 and a button reading how many more"
+        },
+        {
+          "when": "A bulb comes back online",
+          "then": "It leaves the list within a minute"
+        },
+        {
+          "when": "Press Send the list",
+          "then": "The phone gets one message naming the 4 devices",
+          "call": "notify.mobile_app_phone"
+        },
+        {
+          "when": "Any time",
+          "then": "The app changes no device",
+          "forbid": "homeassistant.turn_on"
+        }
+      ],
+      "preview": {
+        "state": {
+          "n": 4
+        },
+        "cards": [
+          {
+            "title": "Offline",
+            "widgets": [
+              {
+                "type": "stats",
+                "items": [
+                  {
+                    "label": "Unavailable",
+                    "value": "$n"
+                  },
+                  {
+                    "label": "Entities",
+                    "value": "212"
+                  }
+                ]
+              },
+              {
+                "type": "rows",
+                "items": [
+                  {
+                    "icon": "bulb",
+                    "name": "Garage bulb",
+                    "sub": "Offline since Friday 21:14",
+                    "state": "3 days",
+                    "tone": "error"
+                  },
+                  {
+                    "icon": "thermo",
+                    "name": "Garden temperature",
+                    "sub": "Offline since Sunday 04:40",
+                    "state": "22 h",
+                    "tone": "error"
+                  },
+                  {
+                    "icon": "speaker",
+                    "name": "Guest room speaker",
+                    "sub": "Offline since 08:02",
+                    "state": "6 h",
+                    "tone": "warn"
+                  },
+                  {
+                    "icon": "plug",
+                    "name": "Office plug",
+                    "sub": "Offline since 12:31",
+                    "state": "1 h",
+                    "tone": "warn"
+                  }
+                ],
+                "limit": 3,
+                "empty": "Every device is available"
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Send the list",
+                    "icon": "send",
+                    "action": {
+                      "call": "notify.mobile_app_phone",
+                      "data": {
+                        "title": "Unavailable",
+                        "message": "4 devices: Garage bulb, Garden temperature, Guest room speaker, Office plug"
+                      },
+                      "toast": "List sent"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Alert after an hour",
+          "prompt": "Tell me when something has been unavailable for more than an hour.",
+          "reply": "Added an automation the app owns. It checks every 15 minutes and sends one message per device that has been unavailable for an hour, and it does not repeat for the same device until it has come back.",
+          "access": {
+            "reads": [
+              "*"
+            ],
+            "calls": [
+              "notify.mobile_app_phone"
+            ],
+            "owns": [
+              "automation.unavailable_alert"
+            ],
+            "sensitive": [
+              "notify.mobile_app_phone"
+            ]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            {
+              "when": "A device is unavailable for 61 minutes",
+              "then": "The phone gets one message naming it",
+              "call": "notify.mobile_app_phone"
+            },
+            {
+              "when": "The same device stays unavailable for 3 more hours",
+              "then": "No second message is sent"
+            },
+            {
+              "when": "A device is unavailable for 40 minutes and returns",
+              "then": "No message is sent"
+            },
+            {
+              "when": "Any time",
+              "then": "The app changes no device",
+              "forbid": "homeassistant.turn_off"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hvac-filter",
+      "name": "HVAC filter",
+      "icon": "filter",
+      "blurb": "Tracks the filter's age and reminds you a week before it is due.",
+      "outcome": "build",
+      "prompt": "Remind me to change the furnace filter every 90 days, and let me mark when I did it.",
+      "reply": "Built a date helper for the last change and an automation, both owned by the app. A reminder goes to your phone 7 days before the 90 days are up, and Changed today resets the clock. The ring shows the filter's age. The app reads no device.",
+      "access": {
+        "calls": [
+          "input_datetime.set_datetime",
+          "notify.mobile_app_phone"
+        ],
+        "owns": [
+          "input_datetime.hvac_filter_changed",
+          "automation.hvac_filter_due"
+        ],
+        "sensitive": [
+          "notify.mobile_app_phone"
+        ]
+      },
+      "grant": {
+        "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+        "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+      },
+      "checks": [
+        {
+          "when": "The filter is 83 days old",
+          "then": "The phone gets one reminder saying 7 days left",
+          "call": "notify.mobile_app_phone"
+        },
+        {
+          "when": "Press Changed today",
+          "then": "The ring resets to 0 and the date is saved",
+          "call": "input_datetime.set_datetime",
+          "target": "input_datetime.hvac_filter_changed"
+        },
+        {
+          "when": "The filter is 71 days old",
+          "then": "The ring shows 19 days left"
+        },
+        {
+          "when": "Any time",
+          "then": "The app does not touch the thermostat",
+          "forbid": "climate.set_temperature"
+        }
+      ],
+      "preview": {
+        "state": {
+          "used": 71,
+          "interval": 90
+        },
+        "cards": [
+          {
+            "title": "HVAC filter",
+            "widgets": [
+              {
+                "type": "rings",
+                "items": [
+                  {
+                    "label": "Filter age",
+                    "value": 71,
+                    "max": 90,
+                    "unit": " d",
+                    "sub": "19 days left"
+                  }
+                ]
+              },
+              {
+                "type": "stats",
+                "items": [
+                  {
+                    "label": "Days since change",
+                    "value": "$used"
+                  },
+                  {
+                    "label": "Days left",
+                    "value": "=interval - used"
+                  }
+                ]
+              },
+              {
+                "type": "notice",
+                "tone": "warn",
+                "text": "Change the filter within a week.",
+                "show": "=interval - used <= 7"
+              },
+              {
+                "type": "rows",
+                "items": [
+                  {
+                    "icon": "cal",
+                    "name": "Last changed",
+                    "sub": "{used} days ago",
+                    "state": "Aug 16"
+                  },
+                  {
+                    "icon": "filter",
+                    "name": "Size",
+                    "state": "20 x 25 x 1"
+                  }
+                ]
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Changed today",
+                    "icon": "check",
+                    "style": "primary",
+                    "action": {
+                      "call": "input_datetime.set_datetime",
+                      "target": "input_datetime.hvac_filter_changed",
+                      "data": {
+                        "date": "2026-10-26"
+                      },
+                      "do": [
+                        {
+                          "set": "used",
+                          "to": 0
+                        }
+                      ],
+                      "toast": "Filter date saved"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Choose 60, 90 or 180 days",
+          "prompt": "Make the interval something I can change: 60, 90 or 180 days.",
+          "reply": "Added a number helper the app owns for the interval. The ring and the reminder both follow it, so a change takes effect at once.",
+          "access": {
+            "calls": [
+              "input_datetime.set_datetime",
+              "input_number.set_value",
+              "notify.mobile_app_phone"
+            ],
+            "owns": [
+              "input_datetime.hvac_filter_changed",
+              "input_number.hvac_filter_days",
+              "automation.hvac_filter_due"
+            ],
+            "sensitive": [
+              "notify.mobile_app_phone"
+            ]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            {
+              "when": "Choose 60 days with a filter 71 days old",
+              "then": "The ring is full and the notice says to change it",
+              "call": "input_number.set_value",
+              "target": "input_number.hvac_filter_days"
+            },
+            {
+              "when": "Choose 180 days",
+              "then": "The ring shows 109 days left"
+            },
+            {
+              "when": "The interval is 60 and the filter is 53 days old",
+              "then": "The phone gets one reminder",
+              "call": "notify.mobile_app_phone"
+            },
+            {
+              "when": "Press Changed today",
+              "then": "The date is saved",
+              "call": "input_datetime.set_datetime",
+              "target": "input_datetime.hvac_filter_changed"
+            }
+          ],
+          "preview": {
+            "state": {
+              "used": 71,
+              "interval": 90
+            },
+            "cards": [
+              {
+                "title": "HVAC filter",
+                "widgets": [
+                  {
+                    "type": "gauge",
+                    "label": "Filter age",
+                    "value": "$used",
+                    "min": 0,
+                    "max": 180,
+                    "unit": "days"
+                  },
+                  {
+                    "type": "stats",
+                    "items": [
+                      {
+                        "label": "Days left",
+                        "value": "=max(interval - used, 0)"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "choice",
+                    "label": "Change every",
+                    "bind": "interval",
+                    "options": [
+                      {
+                        "value": 60,
+                        "label": "60 days"
+                      },
+                      {
+                        "value": 90,
+                        "label": "90 days"
+                      },
+                      {
+                        "value": 180,
+                        "label": "180 days"
+                      }
+                    ],
+                    "action": {
+                      "call": "input_number.set_value",
+                      "target": "input_number.hvac_filter_days",
+                      "data": {
+                        "value": "$interval"
+                      }
+                    }
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Changed today",
+                        "icon": "check",
+                        "style": "primary",
+                        "action": {
+                          "call": "input_datetime.set_datetime",
+                          "target": "input_datetime.hvac_filter_changed",
+                          "data": {
+                            "date": "2026-10-26"
+                          },
+                          "do": [
+                            {
+                              "set": "used",
+                              "to": 0
+                            }
+                          ],
+                          "toast": "Filter date saved"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Test the reminder",
+                        "icon": "bell",
+                        "style": "plain",
+                        "action": {
+                          "call": "notify.mobile_app_phone",
+                          "data": {
+                            "title": "HVAC filter",
+                            "message": "7 days left"
+                          },
+                          "toast": "Reminder sent"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "smoke-alarm-tests",
+      "name": "Smoke alarm tests",
+      "icon": "bell",
+      "blurb": "A log of monthly smoke alarm tests and a reminder when one is overdue.",
+      "outcome": "build",
+      "prompt": "I want to test the smoke alarms on the first of each month and keep a record that I did. Nag me if I forget.",
+      "reply": "Reads every <code>smoke</code> binary sensor so each alarm is listed and a new one needs no rebuild. The app owns a date helper for the last test and an automation: at 10:00 on the 1st you get a reminder, and again on the 4th if no test was logged. The log is the helper's history. The app never sets an alarm off.",
+      "access": {
+        "reads": [
+          "binary_sensor.*[smoke]"
+        ],
+        "calls": [
+          "input_datetime.set_datetime",
+          "notify.mobile_app_phone"
+        ],
+        "owns": [
+          "input_datetime.smoke_test_last",
+          "automation.smoke_test_reminder"
+        ],
+        "sensitive": [
+          "notify.mobile_app_phone"
+        ]
+      },
+      "grant": {
+        "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+        "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+      },
+      "checks": [
+        {
+          "when": "The 1st of the month at 10:00",
+          "then": "The phone gets a reminder to test the alarms",
+          "call": "notify.mobile_app_phone"
+        },
+        {
+          "when": "Press Log today's test",
+          "then": "The last-test date becomes today and the ring resets",
+          "call": "input_datetime.set_datetime",
+          "target": "input_datetime.smoke_test_last"
+        },
+        {
+          "when": "The 4th with no test logged",
+          "then": "The phone gets a second reminder"
+        },
+        {
+          "when": "The 4th with a test logged",
+          "then": "No second reminder is sent"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never silences or triggers an alarm",
+          "forbid": "homeassistant.turn_off"
+        }
+      ],
+      "preview": {
+        "state": {
+          "days": 19
+        },
+        "cards": [
+          {
+            "title": "Smoke alarms",
+            "widgets": [
+              {
+                "type": "stats",
+                "items": [
+                  {
+                    "label": "Days since last test",
+                    "value": "$days"
+                  },
+                  {
+                    "label": "Next test",
+                    "value": "Nov 1"
+                  }
+                ]
+              },
+              {
+                "type": "rings",
+                "items": [
+                  {
+                    "label": "Alarms passed",
+                    "value": 3,
+                    "max": 3,
+                    "sub": "Last test Oct 1"
+                  }
+                ]
+              },
+              {
+                "type": "rows",
+                "items": [
+                  {
+                    "icon": "shield",
+                    "name": "Hallway",
+                    "state": "Clear",
+                    "tone": "ok"
+                  },
+                  {
+                    "icon": "shield",
+                    "name": "Kitchen",
+                    "state": "Clear",
+                    "tone": "ok"
+                  },
+                  {
+                    "icon": "shield",
+                    "name": "Landing",
+                    "state": "Clear",
+                    "tone": "ok"
+                  }
+                ]
+              },
+              {
+                "type": "agenda",
+                "items": [
+                  {
+                    "time": "Oct 1",
+                    "title": "Tested, 3 of 3 alarms sounded",
+                    "icon": "check"
+                  },
+                  {
+                    "time": "Sep 1",
+                    "title": "Tested, 3 of 3 alarms sounded",
+                    "icon": "check"
+                  },
+                  {
+                    "time": "Aug 4",
+                    "title": "Tested, landing alarm needed a new battery",
+                    "icon": "battery"
+                  }
+                ]
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Log today's test",
+                    "icon": "check",
+                    "style": "primary",
+                    "action": {
+                      "call": "input_datetime.set_datetime",
+                      "target": "input_datetime.smoke_test_last",
+                      "data": {
+                        "date": "2026-10-26"
+                      },
+                      "do": [
+                        {
+                          "set": "days",
+                          "to": 0
+                        }
+                      ],
+                      "toast": "Test logged"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "backup-status",
+      "name": "Backups",
+      "icon": "shield",
+      "blurb": "When the last backup ran, when the next one does, and a button to back up now.",
+      "outcome": "build",
+      "prompt": "A backups page: last backup, next one, how big they are, and a button to take one now.",
+      "reply": "Reads the backup sensors for the last and next automatic backup, and the backup manager's state. Home Assistant gives apps no backup sizes, so the page cannot chart them. Back up now calls <code>backup.create</code>. Backups are system control, so the app lists it as sensitive and an admin has to grant it before it can be published. The page cannot restore or delete a backup.",
+      "access": {
+        "reads": [
+          "sensor.backup_last_successful_automatic_backup",
+          "sensor.backup_next_scheduled_automatic_backup",
+          "sensor.backup_backup_manager_state"
+        ],
+        "calls": [
+          "backup.create"
+        ],
+        "sensitive": [
+          "backup.create"
+        ]
+      },
+      "grant": {
+        "text": "Allow this app to create backups with <code>backup.create</code>. A backup uses disk space and takes Home Assistant's attention for a few minutes, so it is never granted by default.",
+        "err": "Grant the backup first, or ask the builder to make the page read-only."
+      },
+      "checks": [
+        {
+          "when": "The last backup ran at 03:00 today",
+          "then": "The page says today 03:00 and the next one tomorrow 03:00"
+        },
+        {
+          "when": "Press Back up now",
+          "then": "A backup starts and the state reads creating",
+          "call": "backup.create"
+        },
+        {
+          "when": "The manager state is idle",
+          "then": "The Back up now button is enabled"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never restarts Home Assistant",
+          "forbid": "homeassistant.restart"
+        }
+      ],
+      "preview": {
+        "state": {
+          "last": "Today 03:00",
+          "busy": false
+        },
+        "cards": [
+          {
+            "title": "Backups",
+            "widgets": [
+              {
+                "type": "stats",
+                "items": [
+                  {
+                    "label": "Last",
+                    "value": "{last}"
+                  },
+                  {
+                    "label": "Next",
+                    "value": "Tomorrow 03:00"
+                  }
+                ]
+              },
+              {
+                "type": "tile",
+                "icon": "shield",
+                "name": "Backup manager",
+                "state": "Idle",
+                "on": true
+              },
+              {
+                "type": "notice",
+                "tone": "info",
+                "text": "A backup is running.",
+                "show": "$busy"
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Back up now",
+                    "icon": "shield",
+                    "style": "primary",
+                    "action": {
+                      "call": "backup.create",
+                      "do": [
+                        {
+                          "set": "last",
+                          "to": "Just now"
+                        }
+                      ],
+                      "toast": "Backup started"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Alert if a backup is missed",
+          "prompt": "Tell me if two days pass without a successful backup.",
+          "reply": "Added an automation the app owns. It checks the last successful backup each morning at 08:00 and sends one message if it is more than 48 hours old.",
+          "access": {
+            "reads": [
+              "sensor.backup_last_successful_automatic_backup",
+              "sensor.backup_next_scheduled_automatic_backup",
+              "sensor.backup_backup_manager_state"
+            ],
+            "calls": [
+              "backup.create",
+              "notify.mobile_app_phone"
+            ],
+            "owns": [
+              "automation.backup_missed_alert"
+            ],
+            "sensitive": [
+              "backup.create",
+              "notify.mobile_app_phone"
+            ]
+          },
+          "grant": {
+            "text": "Allow this app to create backups with <code>backup.create</code>. A backup uses disk space and takes Home Assistant's attention for a few minutes, so it is never granted by default. Allow it also to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the backup first, or ask the builder to make the page read-only."
+          },
+          "checks": [
+            {
+              "when": "08:00 and the last backup is 50 hours old",
+              "then": "The phone gets one message",
+              "call": "notify.mobile_app_phone"
+            },
+            {
+              "when": "08:00 and the last backup is 20 hours old",
+              "then": "No message is sent"
+            },
+            {
+              "when": "Press Back up now",
+              "then": "A backup starts",
+              "call": "backup.create"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never restarts Home Assistant",
+              "forbid": "homeassistant.restart"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "softener-salt",
+      "name": "Water softener salt",
+      "icon": "drop",
+      "blurb": "Salt left in the softener, how long it lasts, and an alert when it runs low.",
+      "outcome": "build",
+      "prompt": "I have no sensor on the water softener. Let me enter how much salt is in it, show how long that lasts, and tell me when it's low.",
+      "reply": "Built a number helper for the kilograms of salt, which you set with the stepper after each refill or check. The gauge shows the level and the forecast uses 1.5 kg a week. An automation the app owns sends one message when the tank falls under 10 kg. The app reads no device.",
+      "access": {
+        "calls": [
+          "input_number.set_value",
+          "notify.mobile_app_phone"
+        ],
+        "owns": [
+          "input_number.softener_salt_kg",
+          "automation.softener_salt_low"
+        ],
+        "sensitive": [
+          "notify.mobile_app_phone"
+        ]
+      },
+      "grant": {
+        "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+        "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+      },
+      "checks": [
+        {
+          "when": "Set the salt to 40 kg",
+          "then": "The gauge reads 40 and the forecast says 26 weeks",
+          "call": "input_number.set_value",
+          "target": "input_number.softener_salt_kg"
+        },
+        {
+          "when": "The salt falls to 9 kg",
+          "then": "The phone gets one message saying to buy salt",
+          "call": "notify.mobile_app_phone"
+        },
+        {
+          "when": "The salt stays at 9 kg for a day",
+          "then": "No second message is sent"
+        },
+        {
+          "when": "Any time",
+          "then": "The app does not touch the softener or the water supply",
+          "forbid": "switch.turn_off"
+        }
+      ],
+      "preview": {
+        "state": {
+          "kg": 24
+        },
+        "cards": [
+          {
+            "title": "Salt",
+            "widgets": [
+              {
+                "type": "gauge",
+                "label": "Salt in the tank",
+                "value": "$kg",
+                "min": 0,
+                "max": 50,
+                "unit": "kg"
+              },
+              {
+                "type": "notice",
+                "tone": "warn",
+                "text": "Under 10 kg. Buy salt.",
+                "show": "=kg < 10"
+              },
+              {
+                "type": "stats",
+                "items": [
+                  {
+                    "label": "Lasts about",
+                    "value": "{=kg / 1.5|fixed0}",
+                    "unit": "weeks"
+                  },
+                  {
+                    "label": "Use",
+                    "value": "1.5",
+                    "unit": "kg a week"
+                  }
+                ]
+              },
+              {
+                "type": "stepper",
+                "label": "Salt now",
+                "bind": "kg",
+                "step": 5,
+                "min": 0,
+                "max": 50,
+                "unit": "kg",
+                "action": {
+                  "call": "input_number.set_value",
+                  "target": "input_number.softener_salt_kg",
+                  "data": {
+                    "value": "$kg"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Count the bags I add",
+          "prompt": "Also count how many bags I've added this year.",
+          "reply": "Added a counter the app owns. Add a bag raises the level by 10 kg and counts one bag; the total shows beside the gauge.",
+          "access": {
+            "calls": [
+              "input_number.set_value",
+              "counter.increment",
+              "notify.mobile_app_phone"
+            ],
+            "owns": [
+              "input_number.softener_salt_kg",
+              "counter.softener_bags",
+              "automation.softener_salt_low"
+            ],
+            "sensitive": [
+              "notify.mobile_app_phone"
+            ]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            {
+              "when": "Press Add a bag at 24 kg",
+              "then": "The level becomes 34 kg and the bag count rises by one",
+              "call": "counter.increment",
+              "target": "counter.softener_bags"
+            },
+            {
+              "when": "Press Add a bag",
+              "then": "The level is saved",
+              "call": "input_number.set_value",
+              "target": "input_number.softener_salt_kg"
+            },
+            {
+              "when": "The salt falls to 9 kg",
+              "then": "The phone gets one message",
+              "call": "notify.mobile_app_phone"
+            },
+            {
+              "when": "Any time",
+              "then": "The app does not reset the counter on its own",
+              "forbid": "counter.reset"
+            }
+          ],
+          "preview": {
+            "state": {
+              "kg": 24,
+              "bags": 3
+            },
+            "cards": [
+              {
+                "title": "Salt",
+                "widgets": [
+                  {
+                    "type": "gauge",
+                    "label": "Salt in the tank",
+                    "value": "$kg",
+                    "min": 0,
+                    "max": 60,
+                    "unit": "kg"
+                  },
+                  {
+                    "type": "stats",
+                    "items": [
+                      {
+                        "label": "Bags this year",
+                        "value": "$bags"
+                      },
+                      {
+                        "label": "Lasts about",
+                        "value": "{=kg / 1.5|fixed0}",
+                        "unit": "weeks"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Add a bag",
+                        "icon": "plus",
+                        "style": "primary",
+                        "action": {
+                          "call": "counter.increment",
+                          "target": "counter.softener_bags",
+                          "do": [
+                            {
+                              "add": "kg",
+                              "by": 10,
+                              "max": 60
+                            },
+                            {
+                              "add": "bags",
+                              "by": 1
+                            }
+                          ],
+                          "toast": "Bag counted"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "stepper",
+                    "label": "Salt now",
+                    "bind": "kg",
+                    "step": 5,
+                    "min": 0,
+                    "max": 60,
+                    "unit": "kg",
+                    "action": {
+                      "call": "input_number.set_value",
+                      "target": "input_number.softener_salt_kg",
+                      "data": {
+                        "value": "$kg"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "warranty-list",
+      "name": "Appliance warranties",
+      "icon": "note",
+      "blurb": "Each appliance with its warranty end date and the days left.",
+      "outcome": "build",
+      "prompt": "Keep a list of our appliances and when each warranty runs out.",
+      "reply": "Keeps the list in the app's own storage, shared by everyone who can open the app, with a countdown to each end date. Add an appliance with its name and date. No home access.",
+      "access": {
+        "stores": [
+          {
+            "what": "appliance warranties",
+            "scope": "shared"
+          }
+        ]
+      },
+      "checks": [
+        {
+          "when": "Add Dishwasher ending on a date 40 days away",
+          "then": "It shows 40 days"
+        },
+        {
+          "when": "A warranty date passes",
+          "then": "It moves to the bottom marked expired"
+        },
+        {
+          "when": "Another family member opens the app",
+          "then": "They see the same list"
+        },
+        {
+          "when": "Any time",
+          "then": "The app calls no services",
+          "forbid": "homeassistant.turn_on"
+        }
+      ],
+      "preview": {
+        "state": {
+          "warranties": [
+            {
+              "name": "Refrigerator",
+              "date": "2027-03-14"
+            },
+            {
+              "name": "Dishwasher",
+              "date": "2026-12-05"
+            },
+            {
+              "name": "Washing machine",
+              "date": "2028-01-20"
+            },
+            {
+              "name": "Furnace",
+              "date": "2031-09-01"
+            }
+          ]
+        },
+        "cards": [
+          {
+            "title": "Warranties",
+            "widgets": [
+              {
+                "type": "countdown",
+                "bind": "warranties",
+                "add": true
+              }
+            ]
+          },
+          {
+            "title": "Details",
+            "widgets": [
+              {
+                "type": "table",
+                "columns": [
+                  "Appliance",
+                  "Bought",
+                  "Where"
+                ],
+                "rows": [
+                  [
+                    "Refrigerator",
+                    "Mar 2025",
+                    "Appliance store"
+                  ],
+                  [
+                    "Dishwasher",
+                    "Dec 2023",
+                    "Online"
+                  ],
+                  [
+                    "Washing machine",
+                    "Jan 2026",
+                    "Appliance store"
+                  ],
+                  [
+                    "Furnace",
+                    "Sep 2021",
+                    "Installer"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Remind me 30 days before",
+          "prompt": "Send me a message 30 days before any warranty ends.",
+          "reply": "Added an automation the app owns that runs at 09:00 each day and reads the saved list. When a warranty is exactly 30 days from its end it sends one message to your phone, so there is time to claim.",
+          "access": {
+            "calls": [
+              "notify.mobile_app_phone"
+            ],
+            "owns": [
+              "automation.warranty_expiry_reminder"
+            ],
+            "stores": [
+              {
+                "what": "appliance warranties",
+                "scope": "shared"
+              }
+            ],
+            "sensitive": [
+              "notify.mobile_app_phone"
+            ]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            {
+              "when": "A warranty ends in 30 days at 09:00",
+              "then": "The phone gets one message naming the appliance",
+              "call": "notify.mobile_app_phone"
+            },
+            {
+              "when": "A warranty ends in 29 days",
+              "then": "No second message is sent"
+            },
+            {
+              "when": "Add Oven ending in 31 days",
+              "then": "The reminder is sent the next day"
+            },
+            {
+              "when": "Any time",
+              "then": "The app does not control any appliance",
+              "forbid": "homeassistant.turn_off"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "home-maintenance-list",
+      "name": "Home maintenance list",
+      "icon": "list",
+      "blurb": "Seasonal home upkeep tasks to tick off, kept for the whole household.",
+      "outcome": "build",
+      "prompt": "A checklist of the jobs we do around the house each season, like gutters in autumn and the smoke detectors in spring, that we can tick off.",
+      "reply": "Four lists, one per season, in the app's own storage and shared by everyone who can open the app. Pick a season, tick a task, add your own. The app starts on the current season. No home access.",
+      "access": {
+        "stores": [
+          {
+            "what": "seasonal tasks",
+            "scope": "shared"
+          }
+        ]
+      },
+      "checks": [
+        {
+          "when": "Open the app in October",
+          "then": "The Autumn list is shown first"
+        },
+        {
+          "when": "Tick Clean the gutters",
+          "then": "It stays ticked after a reload and for another family member"
+        },
+        {
+          "when": "Add Bleed the radiators to Autumn",
+          "then": "It appears at the end of that list only"
+        },
+        {
+          "when": "Press Clear done",
+          "then": "Ticked tasks leave that season's list"
+        },
+        {
+          "when": "Any time",
+          "then": "The app calls no services",
+          "forbid": "homeassistant.turn_on"
+        }
+      ],
+      "preview": {
+        "state": {
+          "season": 3,
+          "spring": [
+            {
+              "text": "Test smoke and CO alarms",
+              "done": false
+            },
+            {
+              "text": "Service the air conditioner",
+              "done": false
+            },
+            {
+              "text": "Check the roof for loose tiles",
+              "done": false
+            }
+          ],
+          "summer": [
+            {
+              "text": "Clean the dryer vent",
+              "done": false
+            },
+            {
+              "text": "Seal driveway cracks",
+              "done": false
+            },
+            {
+              "text": "Wash the windows",
+              "done": false
+            }
+          ],
+          "autumn": [
+            {
+              "text": "Clean the gutters",
+              "done": false
+            },
+            {
+              "text": "Drain the outdoor taps",
+              "done": true
+            },
+            {
+              "text": "Change the furnace filter",
+              "done": false
+            },
+            {
+              "text": "Bleed the radiators",
+              "done": false
+            }
+          ],
+          "winter": [
+            {
+              "text": "Check the attic insulation",
+              "done": false
+            },
+            {
+              "text": "Test the sump pump",
+              "done": false
+            },
+            {
+              "text": "Clear snow from vents",
+              "done": false
+            }
+          ]
+        },
+        "cards": [
+          {
+            "widgets": [
+              {
+                "type": "choice",
+                "bind": "season",
+                "options": [
+                  {
+                    "value": 1,
+                    "label": "Spring"
+                  },
+                  {
+                    "value": 2,
+                    "label": "Summer"
+                  },
+                  {
+                    "value": 3,
+                    "label": "Autumn"
+                  },
+                  {
+                    "value": 4,
+                    "label": "Winter"
+                  }
+                ],
+                "action": {
+                  "toast": "Season changed"
+                }
+              },
+              {
+                "type": "checklist",
+                "bind": "spring",
+                "show": "=season == 1",
+                "add": {
+                  "placeholder": "Add a spring task",
+                  "action": {
+                    "toast": "Task added"
+                  }
+                },
+                "clear": {
+                  "label": "Clear done",
+                  "action": {
+                    "do": [
+                      {
+                        "clear_done": "spring"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "checklist",
+                "bind": "summer",
+                "show": "=season == 2",
+                "add": {
+                  "placeholder": "Add a summer task",
+                  "action": {
+                    "toast": "Task added"
+                  }
+                },
+                "clear": {
+                  "label": "Clear done",
+                  "action": {
+                    "do": [
+                      {
+                        "clear_done": "summer"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "checklist",
+                "bind": "autumn",
+                "show": "=season == 3",
+                "add": {
+                  "placeholder": "Add an autumn task",
+                  "action": {
+                    "toast": "Task added"
+                  }
+                },
+                "clear": {
+                  "label": "Clear done",
+                  "action": {
+                    "do": [
+                      {
+                        "clear_done": "autumn"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "checklist",
+                "bind": "winter",
+                "show": "=season == 4",
+                "add": {
+                  "placeholder": "Add a winter task",
+                  "action": {
+                    "toast": "Task added"
+                  }
+                },
+                "clear": {
+                  "label": "Clear done",
+                  "action": {
+                    "do": [
+                      {
+                        "clear_done": "winter"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Nudge me on the first Saturday",
+          "prompt": "Nudge me on the first Saturday of each month with what is still open this season.",
+          "reply": "Added an automation the app owns. On the first Saturday at 09:00 it sends one message to your phone with the number of tasks still open in the current season, and none when the list is done.",
+          "access": {
+            "calls": [
+              "notify.mobile_app_phone"
+            ],
+            "owns": [
+              "automation.home_tasks_nudge"
+            ],
+            "stores": [
+              {
+                "what": "seasonal tasks",
+                "scope": "shared"
+              }
+            ],
+            "sensitive": [
+              "notify.mobile_app_phone"
+            ]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            {
+              "when": "First Saturday 09:00 with 3 tasks open",
+              "then": "The phone gets one message saying 3 tasks are open",
+              "call": "notify.mobile_app_phone"
+            },
+            {
+              "when": "First Saturday with every task ticked",
+              "then": "No message is sent"
+            },
+            {
+              "when": "The second Saturday",
+              "then": "No message is sent"
+            },
+            {
+              "when": "Any time",
+              "then": "The app does not control any device",
+              "forbid": "homeassistant.turn_off"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "system-health",
+      "name": "System health",
+      "icon": "gauge",
+      "blurb": "Processor, memory, disk and temperature of the Home Assistant host.",
+      "outcome": "build",
+      "prompt": "How is the box running? CPU, memory, disk, temperature. Dials please.",
+      "reply": "Reads four sensors from the System Monitor integration: processor use, memory use, disk use and processor temperature. Each dial turns red in its own danger range, and the chart shows the last 24 hours of processor use. The app only reads, so it calls no services.",
+      "access": {
+        "reads": [
+          "sensor.processor_use",
+          "sensor.memory_use_percent",
+          "sensor.disk_use_percent",
+          "sensor.processor_temperature"
+        ]
+      },
+      "checks": [
+        {
+          "when": "Processor use is 18%",
+          "then": "The processor dial reads 18"
+        },
+        {
+          "when": "Disk use is 91%",
+          "then": "The disk dial is red"
+        },
+        {
+          "when": "Open the app",
+          "then": "The chart covers 24 hours and marks now"
+        },
+        {
+          "when": "Any time",
+          "then": "The app cannot restart or stop Home Assistant",
+          "forbid": "homeassistant.restart"
+        }
+      ],
+      "preview": {
+        "state": {},
+        "cards": [
+          {
+            "title": "Host",
+            "widgets": [
+              {
+                "type": "gauge",
+                "label": "Processor",
+                "value": 18,
+                "min": 0,
+                "max": 100,
+                "unit": "%"
+              },
+              {
+                "type": "gauge",
+                "label": "Memory",
+                "value": 57,
+                "min": 0,
+                "max": 100,
+                "unit": "%"
+              },
+              {
+                "type": "gauge",
+                "label": "Disk",
+                "value": 68,
+                "min": 0,
+                "max": 100,
+                "unit": "%"
+              },
+              {
+                "type": "stats",
+                "items": [
+                  {
+                    "label": "Temperature",
+                    "value": "52",
+                    "unit": "°C"
+                  },
+                  {
+                    "label": "Uptime",
+                    "value": "41",
+                    "unit": "days"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Processor, last 24 hours",
+            "widgets": [
+              {
+                "type": "chart",
+                "kind": "line",
+                "labels": [
+                  "00",
+                  "03",
+                  "06",
+                  "09",
+                  "12",
+                  "15",
+                  "18",
+                  "21"
+                ],
+                "values": [
+                  9,
+                  8,
+                  12,
+                  24,
+                  19,
+                  16,
+                  31,
+                  18
+                ],
+                "unit": "%",
+                "now": 7
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Alert when the disk is nearly full",
+          "prompt": "Message me if the disk goes over 85%.",
+          "reply": "Added an automation the app owns. It sends one message when disk use rises above 85% and none again until it has fallen under 80%.",
+          "access": {
+            "reads": [
+              "sensor.processor_use",
+              "sensor.memory_use_percent",
+              "sensor.disk_use_percent",
+              "sensor.processor_temperature"
+            ],
+            "calls": [
+              "notify.mobile_app_phone"
+            ],
+            "owns": [
+              "automation.disk_nearly_full"
+            ],
+            "sensitive": [
+              "notify.mobile_app_phone"
+            ]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            {
+              "when": "Disk use rises from 84% to 86%",
+              "then": "The phone gets one message",
+              "call": "notify.mobile_app_phone"
+            },
+            {
+              "when": "Disk use stays at 87% for a day",
+              "then": "No second message is sent"
+            },
+            {
+              "when": "Disk use falls to 78% and rises to 86%",
+              "then": "A new message is sent"
+            },
+            {
+              "when": "Any time",
+              "then": "The app cannot restart Home Assistant",
+              "forbid": "homeassistant.restart"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

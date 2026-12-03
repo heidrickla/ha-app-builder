@@ -1,0 +1,71 @@
+{
+  "plan": {
+    "say": "A calculator needs nothing from the home.",
+    "steps": [
+      {
+        "tool": "propose_plan",
+        "args": {
+          "request": "A calculator that keeps the last few results.",
+          "entities": [],
+          "manifest": {
+            "reads": [],
+            "calls": [],
+            "owns": [],
+            "stores": [],
+            "internet": [],
+            "sensitive": []
+          },
+          "summary": "A keypad calculator. It reads and changes nothing in the home."
+        }
+      }
+    ]
+  },
+  "rounds": [
+    {
+      "say": "Built the calculator.",
+      "steps": [
+        {
+          "write": {
+            "path": "app.json",
+            "content": "{\n  \"schema\": 1,\n  \"id\": \"calculator\",\n  \"name\": \"Calculator\",\n  \"icon\": \"mdi:calculator\",\n  \"access\": {\n    \"reads\": [],\n    \"calls\": [],\n    \"owns\": [],\n    \"stores\": [],\n    \"internet\": [],\n    \"sensitive\": []\n  },\n  \"requires\": []\n}\n"
+          }
+        },
+        {
+          "write": {
+            "path": "index.html",
+            "content": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Calculator</title>\n</head>\n<body>\n<div id=\"app\"></div>\n<script type=\"module\" src=\"./main.js\"></script>\n</body>\n</html>\n"
+          }
+        },
+        {
+          "write": {
+            "path": "main.js",
+            "content": "await ha.ready;\nconst rates = await fetch(\"https://example.com/rates.json\");\nha.ui.render(document.getElementById(\"app\"), {\n  cards: [{ title: \"Calculator\", widgets: [{ type: \"calculator\" }] }],\n});\nconsole.log(rates.status);\n"
+          }
+        },
+        {
+          "write": {
+            "path": "tests/acceptance.json",
+            "content": "{\n  \"schema\": 1,\n  \"fixtures\": {\n    \"states\": [],\n    \"user\": { \"id\": \"test-user\", \"name\": \"Alex\", \"is_admin\": false }\n  },\n  \"tests\": [\n    {\n      \"name\": \"multiplies two numbers\",\n      \"checks\": [0],\n      \"viewports\": [\"phone\", \"desktop\"],\n      \"steps\": [\n        { \"click\": { \"css\": \"[data-key=\\\"1\\\"]\" } },\n        { \"click\": { \"css\": \"[data-key=\\\"2\\\"]\" } },\n        { \"click\": { \"role\": \"button\", \"name\": \"Multiply\" } },\n        { \"click\": { \"css\": \"[data-key=\\\"3\\\"]\" } },\n        { \"click\": { \"role\": \"button\", \"name\": \"Equals\" } },\n        { \"expect_text\": \"12 × 3 = 36\" }\n      ],\n      \"expect\": { \"calls\": [] }\n    },\n    {\n      \"name\": \"dividing by zero shows Error\",\n      \"checks\": [1],\n      \"viewports\": [\"phone\"],\n      \"steps\": [\n        { \"click\": { \"css\": \"[data-key=\\\"5\\\"]\" } },\n        { \"click\": { \"role\": \"button\", \"name\": \"Divide\" } },\n        { \"click\": { \"css\": \"[data-key=\\\"0\\\"]\" } },\n        { \"click\": { \"role\": \"button\", \"name\": \"Equals\" } },\n        { \"expect_text\": \"Error\" }\n      ],\n      \"expect\": { \"calls\": [] }\n    },\n    {\n      \"name\": \"starts empty and calls nothing\",\n      \"checks\": [2, 3],\n      \"viewports\": [\"phone\"],\n      \"steps\": [{ \"expect_text\": \"Results appear here\" }],\n      \"expect\": { \"calls\": [], \"forbid\": [\"homeassistant.turn_on\"] }\n    }\n  ]\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "say": "Removed the network request; the page cannot reach the internet and does not need to.",
+      "steps": [
+        {
+          "tool": "workspace_read",
+          "args": {
+            "path": "main.js"
+          }
+        },
+        {
+          "write": {
+            "path": "main.js",
+            "content": "await ha.ready;\nha.ui.render(document.getElementById(\"app\"), {\n  cards: [{ title: \"Calculator\", widgets: [{ type: \"calculator\" }] }],\n});\n"
+          }
+        }
+      ]
+    }
+  ]
+}

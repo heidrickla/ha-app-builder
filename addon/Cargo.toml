@@ -1,0 +1,59 @@
+# Own workspace: the repository root has another one for tools/, and the add-on
+# directory is the whole Docker build context, so it must stand alone.
+[workspace]
+resolver = "3"
+members = ["crates/rootfs", "crates/protocol", "crates/supervise", "crates/warden", "crates/agents", "crates/broker", "crates/builder", "crates/checks", "crates/ha", "crates/harness", "crates/manifest-rules", "crates/programs", "crates/qualify", "crates/store"]
+# patches/ holds patched dependencies, not members; their own lints are upstream's.
+exclude = ["patches"]
+
+[workspace.package]
+# The add-on version: config.yaml carries the same, and the three binaries the image
+# ships take it; tools/validate_local.py checks both.
+version = "0.4.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/heidrickla/ha-app-builder"
+rust-version = "1.98"
+
+[workspace.dependencies]
+async-trait = "0.1"
+base64 = "0.23"
+chromiumoxide = { version = "0.9.1", default-features = false }
+futures-util = { version = "0.3", default-features = false, features = ["sink"] }
+lol_html = "3.0.2"
+oxc_allocator = "0.155.0"
+oxc_ast = "0.155.0"
+oxc_ast_visit = "0.155.0"
+oxc_parser = "0.155.0"
+oxc_semantic = "0.155.0"
+oxc_span = "0.155.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+tempfile = "3"
+thiserror = "2"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "time", "net"] }
+tracing = "0.1"
+uuid = { version = "1", features = ["v4"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing_errors_doc = "allow"
+too_many_lines = "allow"
+# The file and process calls that clippy.toml lists are refused everywhere. rootfs and supervise
+# carry their own [lints] tables with these two off; crates/programs/tests/root_paths.rs checks
+# that no other package differs from this table and that nothing else allows them.
+disallowed_methods = "deny"
+disallowed_types = "deny"
+
+[profile.release]
+strip = true
+
+# rmcp 3.11.0 with chrono (RUSTSEC-2026-0543, unmaintained) replaced by jiff, wire bytes unchanged:
+# the fork's commit b38136c72b6d72c091385cbfed2a4d344a030cf4, copied without tests/.
+[patch.crates-io]
+rmcp = { path = "patches/rmcp" }

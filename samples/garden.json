@@ -1,0 +1,1250 @@
+{
+  "category": { "id": "garden", "name": "Garden", "icon": "leaf" },
+  "samples": [
+    {
+      "id": "watering-zones",
+      "name": "Watering zones",
+      "icon": "sprinkler",
+      "blurb": "Start and stop each sprinkler zone with a run time, and a valve that always closes itself.",
+      "chip": "Watering zones with run times",
+      "outcome": "build",
+      "prompt": "I have four sprinkler valves. Let me start any zone for a set number of minutes, and make sure it shuts off by itself even if I close the page.",
+      "reply": "Found four valves: <code>valve.zone_front_lawn</code>, <code>valve.zone_back_lawn</code>, <code>valve.zone_beds</code> and <code>valve.zone_veg</code>. The app reads all valves as a group, so a fifth zone appears without a rebuild. Starting a zone opens its valve. The run time is held in <code>input_number.watering_minutes</code>, and an automation the app owns, <code>automation.watering_start_timer</code>, starts <code>timer.watering_run</code> for that time whenever a valve opens, so no run is left without a timer. <code>automation.watering_close_after_run</code> closes every valve when that timer finishes or is cancelled, which is what Stop all does, so a zone cannot run on if the page is closed. The app can open and close valves, set the run time and run its own timer; it cannot touch anything else.",
+      "access": {
+        "reads": ["valve.*"],
+        "calls": ["valve.open_valve", "valve.close_valve", "timer.start", "timer.cancel", "input_number.set_value"],
+        "owns": ["timer.watering_run", "automation.watering_close_after_run", "input_number.watering_minutes", "automation.watering_start_timer"]
+      },
+      "checks": [
+        { "when": "Set 15 minutes and tap Water front lawn", "then": "The front lawn valve opens and the ring counts down from 15:00", "call": "valve.open_valve", "target": "valve.zone_front_lawn" },
+        { "when": "The run timer reaches 0:00", "then": "Every valve is closed by the automation and the page need not be open", "call": "valve.close_valve" },
+        { "when": "Tap Stop all while the beds zone runs", "then": "The timer is cancelled and the valve closes", "call": "timer.cancel", "target": "timer.watering_run" },
+        { "when": "Tap Water beds", "then": "The run timer starts with the chosen number of minutes", "call": "timer.start", "target": "timer.watering_run" },
+        { "when": "Any time", "then": "The app never opens a valve without starting the run timer", "forbid": "valve.set_valve_position" },
+        { "when": "Change the run time to 20 minutes", "then": "The run-time helper reads 20", "call": "input_number.set_value", "target": "input_number.watering_minutes" },
+        { "when": "A valve opens", "then": "The owned automation starts the run timer for the set minutes", "call": "timer.start", "target": "timer.watering_run" }
+      ],
+      "preview": {
+        "state": { "minutes": 15, "run_secs": 900, "left": 0, "zone": "", "front": false, "back": false, "beds": false, "veg": false },
+        "tick": { "left": -1 },
+        "cards": [
+          {
+            "title": "Sprinkler zones",
+            "widgets": [
+              { "type": "rings", "items": [
+                { "label": "{zone}", "value": "=(run_secs - left) / run_secs * 100", "max": 100, "sub": "{left|mmss} left", "tone": "info", "show": "=left > 0" },
+                { "label": "Idle", "value": 0, "max": 100, "sub": "All valves closed", "show": "=left == 0" }
+              ] },
+              { "type": "stepper", "label": "Run time", "bind": "minutes", "step": 5, "min": 5, "max": 60, "unit": "min",
+                "action": { "call": "input_number.set_value", "target": "input_number.watering_minutes", "data": { "value": "$minutes" }, "do": [{ "set": "run_secs", "to": "=minutes * 60" }] } },
+              { "type": "rows", "items": [
+                { "icon": "sprinkler", "name": "Front lawn", "sub": "valve.zone_front_lawn", "state": "{front|onoff}", "tone": "info", "show": "$front" },
+                { "icon": "sprinkler", "name": "Front lawn", "sub": "valve.zone_front_lawn", "state": "Closed", "show": "!$front" },
+                { "icon": "sprinkler", "name": "Back lawn", "sub": "valve.zone_back_lawn", "state": "{back|onoff}", "tone": "info", "show": "$back" },
+                { "icon": "sprinkler", "name": "Back lawn", "sub": "valve.zone_back_lawn", "state": "Closed", "show": "!$back" },
+                { "icon": "plant", "name": "Flower beds", "sub": "valve.zone_beds", "state": "Open", "tone": "info", "show": "$beds" },
+                { "icon": "plant", "name": "Flower beds", "sub": "valve.zone_beds", "state": "Closed", "show": "!$beds" },
+                { "icon": "leaf", "name": "Vegetable patch", "sub": "valve.zone_veg", "state": "Open", "tone": "info", "show": "$veg" },
+                { "icon": "leaf", "name": "Vegetable patch", "sub": "valve.zone_veg", "state": "Closed", "show": "!$veg" }
+              ] },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Water front lawn",
+                  "icon": "sprinkler",
+                  "style": "primary",
+                  "action": {
+                    "call": "valve.open_valve",
+                    "target": "valve.zone_front_lawn",
+                    "do": [
+                      { "set": "front", "to": true },
+                      { "set": "back", "to": false },
+                      { "set": "beds", "to": false },
+                      { "set": "veg", "to": false },
+                      { "set": "zone", "to": "Front lawn" },
+                      { "set": "left", "to": "$run_secs" }
+                    ]
+                  }
+                },
+                {
+                  "label": "Water back lawn",
+                  "icon": "sprinkler",
+                  "action": {
+                    "call": "valve.open_valve",
+                    "target": "valve.zone_back_lawn",
+                    "do": [
+                      { "set": "back", "to": true },
+                      { "set": "front", "to": false },
+                      { "set": "beds", "to": false },
+                      { "set": "veg", "to": false },
+                      { "set": "zone", "to": "Back lawn" },
+                      { "set": "left", "to": "$run_secs" }
+                    ]
+                  }
+                },
+                {
+                  "label": "Water beds",
+                  "icon": "plant",
+                  "action": {
+                    "call": "valve.open_valve",
+                    "target": "valve.zone_beds",
+                    "do": [
+                      { "set": "beds", "to": true },
+                      { "set": "front", "to": false },
+                      { "set": "back", "to": false },
+                      { "set": "veg", "to": false },
+                      { "set": "zone", "to": "Flower beds" },
+                      { "set": "left", "to": "$run_secs" }
+                    ]
+                  }
+                },
+                {
+                  "label": "Water veg",
+                  "icon": "leaf",
+                  "action": {
+                    "call": "valve.open_valve",
+                    "target": "valve.zone_veg",
+                    "do": [
+                      { "set": "veg", "to": true },
+                      { "set": "front", "to": false },
+                      { "set": "back", "to": false },
+                      { "set": "beds", "to": false },
+                      { "set": "zone", "to": "Vegetable patch" },
+                      { "set": "left", "to": "$run_secs" }
+                    ]
+                  }
+                }
+              ] },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Stop all",
+                  "icon": "power",
+                  "style": "danger",
+                  "show": "=left > 0",
+                  "action": {
+                    "call": "timer.cancel",
+                    "target": "timer.watering_run",
+                    "do": [{ "set": "left", "to": 0 }, { "set": "front", "to": false }, { "set": "back", "to": false }, { "set": "beds", "to": false }, { "set": "veg", "to": false }]
+                  }
+                },
+                {
+                  "label": "Close all valves",
+                  "icon": "power",
+                  "style": "plain",
+                  "action": {
+                    "call": "valve.close_valve",
+                    "target": ["valve.zone_front_lawn", "valve.zone_back_lawn", "valve.zone_beds", "valve.zone_veg"],
+                    "do": [{ "set": "front", "to": false }, { "set": "back", "to": false }, { "set": "beds", "to": false }, { "set": "veg", "to": false }, { "set": "left", "to": 0 }]
+                  }
+                }
+              ] }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Water the lawns at 06:00 on Mon, Wed, Fri",
+          "prompt": "Also water the front and back lawn at 6 in the morning on Monday, Wednesday and Friday, 20 minutes each.",
+          "reply": "Added a schedule the app owns, <code>schedule.lawn_watering</code>, for 06:00 on Monday, Wednesday and Friday, and <code>automation.lawn_watering_morning</code>, which runs the front lawn for 20 minutes and then the back lawn for 20 minutes. Both are listed with your other helpers and automations, and go away if you delete the app. The close-after-run automation still shuts every valve at the end. The morning automation sets <code>input_number.watering_minutes</code> to 20 before each lawn, so the run timer matches. The days and the start time are edited on the card.",
+          "access": {
+            "reads": ["valve.*"],
+            "calls": ["valve.open_valve", "valve.close_valve", "timer.start", "timer.cancel", "input_number.set_value"],
+            "owns": ["timer.watering_run", "automation.watering_close_after_run", "schedule.lawn_watering", "automation.lawn_watering_morning", "input_number.watering_minutes", "automation.watering_start_timer"]
+          },
+          "checks": [
+            { "when": "Monday 06:00", "then": "The front lawn valve opens and the timer starts at 20:00", "call": "valve.open_valve", "target": "valve.zone_front_lawn" },
+            { "when": "The front lawn run ends at 06:20", "then": "The back lawn valve opens for 20 minutes", "call": "valve.open_valve", "target": "valve.zone_back_lawn" },
+            { "when": "Move the Lawns start to 07:00 on the card", "then": "The owned schedule starts at 07:00 on Monday, Wednesday and Friday" },
+            { "when": "Tuesday 06:00", "then": "Nothing runs" },
+            { "when": "The second run ends at 06:40", "then": "All valves are closed", "call": "valve.close_valve" },
+            { "when": "Any time", "then": "The app never waters the beds or the vegetable patch on the schedule" },
+            { "when": "Change the run time to 20 minutes", "then": "The run-time helper reads 20", "call": "input_number.set_value", "target": "input_number.watering_minutes" },
+            { "when": "A valve opens", "then": "The owned automation starts the run timer for the set minutes", "call": "timer.start", "target": "timer.watering_run" }
+          ],
+          "preview": {
+            "state": {
+              "minutes": 15,
+              "run_secs": 900,
+              "left": 0,
+              "zone": "",
+              "front": false,
+              "back": false,
+              "beds": false,
+              "veg": false,
+              "lawns": [{ "days": ["mon", "wed", "fri"], "from": "06:00", "to": "06:40", "on": true, "name": "Lawns" }]
+            },
+            "tick": { "left": -1 },
+            "cards": [
+              {
+                "title": "Sprinkler zones",
+                "widgets": [
+                  { "type": "rings", "items": [
+                    { "label": "{zone}", "value": "=(run_secs - left) / run_secs * 100", "max": 100, "sub": "{left|mmss} left", "tone": "info", "show": "=left > 0" },
+                    { "label": "Idle", "value": 0, "max": 100, "sub": "All valves closed", "show": "=left == 0" }
+                  ] },
+                  { "type": "stepper", "label": "Run time", "bind": "minutes", "step": 5, "min": 5, "max": 60, "unit": "min",
+                    "action": { "call": "input_number.set_value", "target": "input_number.watering_minutes", "data": { "value": "$minutes" }, "do": [{ "set": "run_secs", "to": "=minutes * 60" }] } },
+                  { "type": "schedule", "bind": "lawns", "sunrise": "07:12", "sunset": "17:41", "action": { "toast": "Schedule saved" } },
+                  { "type": "rows", "items": [
+                    { "icon": "sprinkler", "name": "Front lawn", "sub": "valve.zone_front_lawn", "state": "{front|onoff}", "tone": "info", "show": "$front" },
+                    { "icon": "sprinkler", "name": "Front lawn", "sub": "valve.zone_front_lawn", "state": "Closed", "show": "!$front" },
+                    { "icon": "sprinkler", "name": "Back lawn", "sub": "valve.zone_back_lawn", "state": "{back|onoff}", "tone": "info", "show": "$back" },
+                    { "icon": "sprinkler", "name": "Back lawn", "sub": "valve.zone_back_lawn", "state": "Closed", "show": "!$back" },
+                    { "icon": "plant", "name": "Flower beds", "sub": "valve.zone_beds", "state": "Open", "tone": "info", "show": "$beds" },
+                    { "icon": "plant", "name": "Flower beds", "sub": "valve.zone_beds", "state": "Closed", "show": "!$beds" },
+                    { "icon": "leaf", "name": "Vegetable patch", "sub": "valve.zone_veg", "state": "Open", "tone": "info", "show": "$veg" },
+                    { "icon": "leaf", "name": "Vegetable patch", "sub": "valve.zone_veg", "state": "Closed", "show": "!$veg" }
+                  ] },
+                  { "type": "buttons", "items": [
+                    {
+                      "label": "Water front lawn",
+                      "icon": "sprinkler",
+                      "style": "primary",
+                      "action": {
+                        "call": "valve.open_valve",
+                        "target": "valve.zone_front_lawn",
+                        "do": [
+                          { "set": "front", "to": true },
+                          { "set": "back", "to": false },
+                          { "set": "beds", "to": false },
+                          { "set": "veg", "to": false },
+                          { "set": "zone", "to": "Front lawn" },
+                          { "set": "left", "to": "$run_secs" }
+                        ]
+                      }
+                    },
+                    {
+                      "label": "Water back lawn",
+                      "icon": "sprinkler",
+                      "action": {
+                        "call": "valve.open_valve",
+                        "target": "valve.zone_back_lawn",
+                        "do": [
+                          { "set": "back", "to": true },
+                          { "set": "front", "to": false },
+                          { "set": "beds", "to": false },
+                          { "set": "veg", "to": false },
+                          { "set": "zone", "to": "Back lawn" },
+                          { "set": "left", "to": "$run_secs" }
+                        ]
+                      }
+                    },
+                    {
+                      "label": "Water beds",
+                      "icon": "plant",
+                      "action": {
+                        "call": "valve.open_valve",
+                        "target": "valve.zone_beds",
+                        "do": [
+                          { "set": "beds", "to": true },
+                          { "set": "front", "to": false },
+                          { "set": "back", "to": false },
+                          { "set": "veg", "to": false },
+                          { "set": "zone", "to": "Flower beds" },
+                          { "set": "left", "to": "$run_secs" }
+                        ]
+                      }
+                    },
+                    {
+                      "label": "Water veg",
+                      "icon": "leaf",
+                      "action": {
+                        "call": "valve.open_valve",
+                        "target": "valve.zone_veg",
+                        "do": [
+                          { "set": "veg", "to": true },
+                          { "set": "front", "to": false },
+                          { "set": "back", "to": false },
+                          { "set": "beds", "to": false },
+                          { "set": "zone", "to": "Vegetable patch" },
+                          { "set": "left", "to": "$run_secs" }
+                        ]
+                      }
+                    }
+                  ] },
+                  { "type": "buttons", "items": [
+                    {
+                      "label": "Stop all",
+                      "icon": "power",
+                      "style": "danger",
+                      "show": "=left > 0",
+                      "action": {
+                        "call": "timer.cancel",
+                        "target": "timer.watering_run",
+                        "do": [{ "set": "left", "to": 0 }, { "set": "front", "to": false }, { "set": "back", "to": false }, { "set": "beds", "to": false }, { "set": "veg", "to": false }]
+                      }
+                    },
+                    {
+                      "label": "Close all valves",
+                      "icon": "power",
+                      "style": "plain",
+                      "action": {
+                        "call": "valve.close_valve",
+                        "target": ["valve.zone_front_lawn", "valve.zone_back_lawn", "valve.zone_beds", "valve.zone_veg"],
+                        "do": [{ "set": "front", "to": false }, { "set": "back", "to": false }, { "set": "beds", "to": false }, { "set": "veg", "to": false }, { "set": "left", "to": 0 }]
+                      }
+                    }
+                  ] }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "chip": "Never run a zone longer than 30 minutes",
+          "prompt": "Cap every run at 30 minutes, whatever I set.",
+          "reply": "The run time stepper now stops at 30 minutes, and the close-after-run automation also checks the clock: if any valve has been open for 30 minutes it closes it, even when the timer was not started. No new access was needed.",
+          "access": {
+            "reads": ["valve.*"],
+            "calls": ["valve.open_valve", "valve.close_valve", "timer.start", "timer.cancel", "input_number.set_value"],
+            "owns": ["timer.watering_run", "automation.watering_close_after_run", "input_number.watering_minutes", "automation.watering_start_timer", "schedule.lawn_watering", "automation.lawn_watering_morning"]
+          },
+          "checks": [
+            { "when": "Raise the run time to 60 minutes", "then": "The stepper stops at 30 minutes" },
+            { "when": "A valve is opened elsewhere and stays open 30 minutes", "then": "The automation closes it", "call": "valve.close_valve" },
+            { "when": "Move the Lawns start to 07:00 on the card", "then": "The owned schedule starts at 07:00 on Monday, Wednesday and Friday" },
+            { "when": "Tap Water front lawn at 30 minutes", "then": "The valve opens and the ring counts down from 30:00", "call": "valve.open_valve", "target": "valve.zone_front_lawn" },
+            { "when": "Tap Start timer", "then": "The timer runs for at most 1800 seconds", "call": "timer.start", "target": "timer.watering_run" },
+            { "when": "Tap Stop all", "then": "The timer is cancelled", "call": "timer.cancel", "target": "timer.watering_run" },
+            { "when": "Change the run time to 20 minutes", "then": "The run-time helper reads 20", "call": "input_number.set_value", "target": "input_number.watering_minutes" },
+            { "when": "A valve opens", "then": "The owned automation starts the run timer for the set minutes", "call": "timer.start", "target": "timer.watering_run" }
+          ],
+          "preview": {
+            "state": {
+              "minutes": 15,
+              "run_secs": 900,
+              "left": 0,
+              "zone": "",
+              "front": false,
+              "back": false,
+              "beds": false,
+              "veg": false,
+              "lawns": [{ "days": ["mon", "wed", "fri"], "from": "06:00", "to": "06:40", "on": true, "name": "Lawns" }]
+            },
+            "tick": { "left": -1 },
+            "cards": [
+              {
+                "title": "Sprinkler zones, 30 minute cap",
+                "widgets": [
+                  { "type": "rings", "items": [
+                    { "label": "{zone}", "value": "=(run_secs - left) / run_secs * 100", "max": 100, "sub": "{left|mmss} left", "tone": "info", "show": "=left > 0" },
+                    { "label": "Idle", "value": 0, "max": 100, "sub": "All valves closed", "show": "=left == 0" }
+                  ] },
+                  { "type": "stepper", "label": "Run time", "bind": "minutes", "step": 5, "min": 5, "max": 30, "unit": "min",
+                    "action": { "call": "input_number.set_value", "target": "input_number.watering_minutes", "data": { "value": "$minutes" }, "do": [{ "set": "run_secs", "to": "=minutes * 60" }] } },
+                  { "type": "schedule", "bind": "lawns", "sunrise": "07:12", "sunset": "17:41", "action": { "toast": "Schedule saved" } },
+                  { "type": "notice", "tone": "info", "text": "Every run is capped at 30 minutes." },
+                  { "type": "buttons", "items": [
+                    {
+                      "label": "Water front lawn",
+                      "icon": "sprinkler",
+                      "style": "primary",
+                      "action": { "call": "valve.open_valve", "target": "valve.zone_front_lawn", "do": [{ "set": "front", "to": true }, { "set": "zone", "to": "Front lawn" }, { "set": "left", "to": "$run_secs" }] }
+                    },
+                    {
+                      "label": "Stop all",
+                      "icon": "power",
+                      "style": "danger",
+                      "show": "=left > 0",
+                      "action": { "call": "timer.cancel", "target": "timer.watering_run", "do": [{ "set": "left", "to": 0 }, { "set": "front", "to": false }] }
+                    },
+                    {
+                      "label": "Close all valves",
+                      "icon": "power",
+                      "action": {
+                        "call": "valve.close_valve",
+                        "target": ["valve.zone_front_lawn", "valve.zone_back_lawn", "valve.zone_beds", "valve.zone_veg"],
+                        "do": [{ "set": "front", "to": false }, { "set": "left", "to": 0 }]
+                      }
+                    }
+                  ] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "skip-watering-on-rain",
+      "name": "Skip watering when rain is due",
+      "icon": "rain",
+      "blurb": "Holds back the watering schedule when the forecast says rain, and shows why.",
+      "outcome": "build",
+      "prompt": "Don't water if it is going to rain. Check the forecast every evening, and let me override it.",
+      "reply": "Reads <code>weather.home</code> for the forecast and the valves to show what is open. Each day at 20:00 an automation the app owns, <code>automation.watering_rain_check</code>, turns on <code>input_boolean.skip_watering</code> when rain is forecast and turns it off when it is not. Your watering schedule can check that switch. The same automation closes any valve left open when it skips. The Override button turns the skip off by hand until the next check.",
+      "access": {
+        "reads": ["weather.home", "valve.*"],
+        "calls": ["input_boolean.turn_on", "input_boolean.turn_off", "valve.close_valve", "weather.get_forecasts"],
+        "owns": ["input_boolean.skip_watering", "automation.watering_rain_check"]
+      },
+      "checks": [
+        { "when": "At 20:00 the forecast for tomorrow is rainy", "then": "Skip watering turns on and the card says watering is skipped", "call": "input_boolean.turn_on", "target": "input_boolean.skip_watering" },
+        { "when": "At 20:00 the forecast for tomorrow is sunny", "then": "Skip watering turns off", "call": "input_boolean.turn_off", "target": "input_boolean.skip_watering" },
+        { "when": "Skip is on and a valve is open", "then": "The valve is closed", "call": "valve.close_valve" },
+        { "when": "Tap Override", "then": "Skip watering turns off until the next check", "call": "input_boolean.turn_off", "target": "input_boolean.skip_watering" },
+        { "when": "Any time", "then": "The app never opens a valve", "forbid": "valve.open_valve" },
+        { "when": "The watering check runs", "then": "Tomorrow's forecast loads", "call": "weather.get_forecasts", "target": "weather.home" }
+      ],
+      "preview": {
+        "state": { "skip": true },
+        "cards": [
+          {
+            "title": "Tomorrow's forecast",
+            "widgets": [
+              { "type": "weather", "condition": "rainy", "temp": 17, "unit": "°C", "sub": "12 mm expected tomorrow", "forecast": [
+                { "day": "Tue", "condition": "rainy", "hi": 17, "lo": 11 },
+                { "day": "Wed", "condition": "cloudy", "hi": 18, "lo": 10 },
+                { "day": "Thu", "condition": "partlycloudy", "hi": 21, "lo": 11 },
+                { "day": "Fri", "condition": "sunny", "hi": 24, "lo": 12 },
+                { "day": "Sat", "condition": "sunny", "hi": 25, "lo": 13 }
+              ] },
+              { "type": "notice", "tone": "warn", "text": "Rain is forecast. Watering is skipped tomorrow.", "show": "$skip" },
+              { "type": "notice", "tone": "ok", "text": "No rain due. Watering runs as scheduled.", "show": "!$skip" },
+              { "type": "rows", "items": [
+                {
+                  "icon": "drop",
+                  "name": "Skip watering",
+                  "sub": "input_boolean.skip_watering",
+                  "toggle": "$skip",
+                  "action": { "do": [{ "toggle": "skip" }] }
+                }
+              ] },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Override: water anyway",
+                  "icon": "sprinkler",
+                  "show": "$skip",
+                  "action": { "call": "input_boolean.turn_off", "target": "input_boolean.skip_watering", "do": [{ "set": "skip", "to": false }] }
+                },
+                {
+                  "label": "Skip again",
+                  "icon": "rain",
+                  "show": "!$skip",
+                  "action": { "call": "input_boolean.turn_on", "target": "input_boolean.skip_watering", "do": [{ "set": "skip", "to": true }] }
+                },
+                { "label": "Close open valves", "icon": "power", "style": "plain", "action": { "call": "valve.close_valve", "target": "valve.zone_front_lawn", "toast": "Closed" } }
+              ] }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Tell my phone when watering is skipped",
+          "prompt": "Send a message to my phone when it skips, and say how much rain is forecast.",
+          "reply": "The rain check automation now also sends one message to your phone when it turns the skip on, naming the day and the forecast. It sends nothing when the skip stays off. The only new access is <code>notify.mobile_app_phone</code>.",
+          "access": {
+            "reads": ["weather.home", "valve.*"],
+            "calls": ["input_boolean.turn_on", "input_boolean.turn_off", "valve.close_valve", "notify.mobile_app_phone", "weather.get_forecasts"],
+            "owns": ["input_boolean.skip_watering", "automation.watering_rain_check"],
+            "sensitive": ["notify.mobile_app_phone"]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            { "when": "At 20:00 rain is forecast", "then": "The phone gets one message saying watering is skipped tomorrow", "call": "notify.mobile_app_phone" },
+            { "when": "At 20:00 rain is forecast and the skip was already on", "then": "No second message is sent" },
+            { "when": "At 20:00 the forecast is sunny", "then": "No message is sent, and the skip is off", "call": "input_boolean.turn_off", "target": "input_boolean.skip_watering" },
+            { "when": "Rain is forecast", "then": "The skip turns on", "call": "input_boolean.turn_on", "target": "input_boolean.skip_watering" },
+            { "when": "Skip is on and a valve is open", "then": "The valve is closed", "call": "valve.close_valve" },
+            { "when": "The watering check runs", "then": "Tomorrow's forecast loads", "call": "weather.get_forecasts", "target": "weather.home" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plant-soil-moisture",
+      "name": "Plant soil moisture",
+      "icon": "plant",
+      "blurb": "Every moisture sensor as a bar, driest first, so you know what to water.",
+      "outcome": "build",
+      "prompt": "Show how dry each plant is. Driest first.",
+      "reply": "Reads every sensor with the moisture device class, so a new plant sensor appears without a rebuild. The bars go red below 25%. The app only reads, so it calls no services. The list shows the first 4 plants with a button for the rest.",
+      "access": {
+        "reads": ["sensor.*[moisture]"]
+      },
+      "checks": [
+        { "when": "The fern is at 18%, the basil at 44% and the tomatoes at 61%", "then": "The bars list fern, basil, tomatoes in that order, and the fern bar is red" },
+        { "when": "The fern sensor rises to 55% after watering", "then": "Its bar turns normal and moves down the list" },
+        { "when": "A new moisture sensor is added to Home Assistant", "then": "It appears without rebuilding the app" },
+        { "when": "Any time", "then": "The app calls no services", "forbid": "valve.open_valve" }
+      ],
+      "preview": {
+        "state": {},
+        "cards": [
+          {
+            "title": "Soil moisture",
+            "widgets": [
+              { "type": "stats", "items": [{ "label": "Plants", "value": "6" }, { "label": "Need water", "value": "2" }, { "label": "Driest", "value": "Fern 18", "unit": "%" }] },
+              {
+                "type": "bars",
+                "sort": "asc",
+                "items": [
+                  { "label": "Fern", "value": 18, "max": 100, "unit": "%", "tone": "auto" },
+                  { "label": "Herb pots", "value": 23, "max": 100, "unit": "%", "tone": "auto" },
+                  { "label": "Basil", "value": 44, "max": 100, "unit": "%", "tone": "auto" },
+                  { "label": "Roses", "value": 52, "max": 100, "unit": "%", "tone": "auto" },
+                  { "label": "Tomatoes", "value": 61, "max": 100, "unit": "%", "tone": "auto" },
+                  { "label": "Lawn edge", "value": 68, "max": 100, "unit": "%", "tone": "auto" }
+                ],
+                "limit": 4,
+                "empty": "Every plant has enough water"
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Tell me when a plant gets too dry",
+          "prompt": "Message my phone when any plant drops under 25% and stays there an hour.",
+          "reply": "Added <code>automation.plant_thirsty</code>, which the app owns. When any moisture sensor stays under 25% for an hour it messages your phone once with the plant's name, and it will not message again for that plant until it has been over 40%. Reads are unchanged.",
+          "access": {
+            "reads": ["sensor.*[moisture]"],
+            "calls": ["notify.mobile_app_phone"],
+            "owns": ["automation.plant_thirsty"],
+            "sensitive": ["notify.mobile_app_phone"]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            { "when": "The fern stays under 25% for 60 minutes", "then": "The phone gets one message naming the fern", "call": "notify.mobile_app_phone" },
+            { "when": "The fern dips under 25% for 20 minutes then recovers", "then": "No message is sent" },
+            { "when": "The fern stays dry another day", "then": "No second message is sent until it has been over 40%" },
+            { "when": "Any time", "then": "The app never waters anything", "forbid": "valve.open_valve" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pool-pump-schedule",
+      "name": "Pool pump and water temperature",
+      "icon": "pool",
+      "blurb": "Pool pump on a daily schedule with a manual override, and the water temperature over the day.",
+      "chip": "Pool pump schedule",
+      "outcome": "build",
+      "prompt": "Run the pool pump from 10 to 16 every day, let me switch it by hand, and show the water temperature.",
+      "reply": "Found <code>switch.pool_pump</code> and <code>sensor.pool_water_temperature</code>. A schedule the app owns, <code>schedule.pool_pump</code>, holds 10:00 to 16:00, and <code>automation.pool_pump_schedule</code> turns the pump on at the start and off at the end, whether or not the page is open. The buttons switch the pump by hand; the next schedule edge takes over again. The chart shows the water temperature over today. Its hours are edited on the card: drag the on and off handles on the 24-hour strip or type a time, and the owned schedule follows.",
+      "access": {
+        "reads": ["switch.pool_pump", "sensor.pool_water_temperature"],
+        "calls": ["switch.turn_on", "switch.turn_off"],
+        "owns": ["schedule.pool_pump", "automation.pool_pump_schedule"]
+      },
+      "checks": [
+        { "when": "The clock reaches 10:00", "then": "The pump switches on", "call": "switch.turn_on", "target": "switch.pool_pump" },
+        { "when": "The clock reaches 16:00", "then": "The pump switches off", "call": "switch.turn_off", "target": "switch.pool_pump" },
+        { "when": "Tap Pump off at 12:00", "then": "The pump stops and the card says manual until 16:00", "call": "switch.turn_off", "target": "switch.pool_pump" },
+        { "when": "Drag the off handle to 17:00 and leave it", "then": "The schedule reads 10:00 to 17:00 and the owned schedule helper changes with it" },
+        { "when": "Water temperature is 26.4 degrees", "then": "The gauge reads 26.4 and the chart ends there" },
+        { "when": "Any time", "then": "The app touches no switch other than the pump", "forbid": "light.turn_on" }
+      ],
+      "preview": {
+        "state": {
+          "pump": true,
+          "manual": false,
+          "slots": [{ "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], "from": "10:00", "to": "16:00", "on": true, "name": "Pump" }]
+        },
+        "cards": [
+          {
+            "title": "Pool",
+            "widgets": [
+              { "type": "gauge", "label": "Water temperature", "value": 26.4, "min": 10, "max": 35, "unit": "°C" },
+              { "type": "chart", "kind": "line", "labels": ["06", "08", "10", "12", "14", "16", "18", "20"], "values": [23.8, 24.0, 24.6, 25.9, 26.8, 27.1, 26.7, 26.1], "unit": "°C", "now": 4 },
+              { "type": "schedule", "bind": "slots", "sunrise": "07:12", "sunset": "17:41", "action": { "toast": "Schedule saved" } },
+              { "type": "rows", "items": [
+                {
+                  "icon": "pool",
+                  "name": "Pump",
+                  "sub": "Follows the schedule",
+                  "state": "{pump|onoff}",
+                  "tone": "info",
+                  "toggle": "$pump",
+                  "action": { "do": [{ "toggle": "pump" }, { "set": "manual", "to": true }] }
+                }
+              ] },
+              { "type": "notice", "tone": "info", "text": "Manual change. The schedule takes over at the next 10:00 or 16:00.", "show": "$manual" },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Pump on",
+                  "icon": "power",
+                  "style": "primary",
+                  "action": { "call": "switch.turn_on", "target": "switch.pool_pump", "do": [{ "set": "pump", "to": true }, { "set": "manual", "to": true }] }
+                },
+                {
+                  "label": "Pump off",
+                  "icon": "power",
+                  "style": "plain",
+                  "action": { "call": "switch.turn_off", "target": "switch.pool_pump", "do": [{ "set": "pump", "to": false }, { "set": "manual", "to": true }] }
+                }
+              ] }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Run longer when the water is warm",
+          "prompt": "When the water is over 28 degrees, start an hour earlier and finish an hour later.",
+          "reply": "The schedule automation now reads the water temperature at 09:00 and, when it is over 28 degrees, runs the pump from 09:00 to 17:00 instead. Below 28 it keeps 10:00 to 16:00. The schedule helper still holds the base hours, and the automation adds the extra hour at each end. The card lists both slots, so the warm water hours can be switched off.",
+          "access": {
+            "reads": ["switch.pool_pump", "sensor.pool_water_temperature"],
+            "calls": ["switch.turn_on", "switch.turn_off"],
+            "owns": ["schedule.pool_pump", "automation.pool_pump_schedule"]
+          },
+          "checks": [
+            { "when": "At 09:00 the water is 29.1 degrees", "then": "The pump switches on", "call": "switch.turn_on", "target": "switch.pool_pump" },
+            { "when": "At 09:00 the water is 26.4 degrees", "then": "The pump stays off until 10:00" },
+            { "when": "At 17:00 the water was warm", "then": "The pump switches off", "call": "switch.turn_off", "target": "switch.pool_pump" },
+            { "when": "Switch off the warm water slot", "then": "The pump keeps the base 10:00 to 16:00 hours" },
+            { "when": "Any time", "then": "The pump never runs between 20:00 and 06:00" }
+          ],
+          "preview": {
+            "state": {
+              "pump": true,
+              "manual": false,
+              "slots": [
+                { "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], "from": "10:00", "to": "16:00", "on": true, "name": "Pump" },
+                { "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], "from": "09:00", "to": "17:00", "on": true, "name": "Warm water, over 28 °C" }
+              ]
+            },
+            "cards": [
+              {
+                "title": "Pool",
+                "widgets": [
+                  { "type": "gauge", "label": "Water temperature", "value": 26.4, "min": 10, "max": 35, "unit": "°C" },
+                  { "type": "chart", "kind": "line", "labels": ["06", "08", "10", "12", "14", "16", "18", "20"], "values": [23.8, 24.0, 24.6, 25.9, 26.8, 27.1, 26.7, 26.1], "unit": "°C", "now": 4 },
+                  { "type": "schedule", "bind": "slots", "sunrise": "07:12", "sunset": "17:41", "action": { "toast": "Schedule saved" } },
+                  { "type": "rows", "items": [
+                    {
+                      "icon": "pool",
+                      "name": "Pump",
+                      "sub": "Follows the schedule",
+                      "state": "{pump|onoff}",
+                      "tone": "info",
+                      "toggle": "$pump",
+                      "action": { "do": [{ "toggle": "pump" }, { "set": "manual", "to": true }] }
+                    }
+                  ] },
+                  { "type": "notice", "tone": "info", "text": "Manual change. The schedule takes over at the next 10:00 or 16:00.", "show": "$manual" },
+                  { "type": "buttons", "items": [
+                    {
+                      "label": "Pump on",
+                      "icon": "power",
+                      "style": "primary",
+                      "action": { "call": "switch.turn_on", "target": "switch.pool_pump", "do": [{ "set": "pump", "to": true }, { "set": "manual", "to": true }] }
+                    },
+                    {
+                      "label": "Pump off",
+                      "icon": "power",
+                      "style": "plain",
+                      "action": { "call": "switch.turn_off", "target": "switch.pool_pump", "do": [{ "set": "pump", "to": false }, { "set": "manual", "to": true }] }
+                    }
+                  ] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "weather-station-board",
+      "name": "Weather station board",
+      "icon": "cloudsun",
+      "blurb": "Your own garden sensors as a weather board: sky, temperature, wind, humidity and pressure.",
+      "outcome": "build",
+      "prompt": "Make a board from my garden weather station. Temperature, humidity, wind, rain and pressure, with the forecast.",
+      "reply": "Reads every temperature, humidity, pressure (generic or atmospheric), wind speed and precipitation sensor, and <code>weather.home</code> for the sky and forecast, so a new station sensor appears without a rebuild. The board only reads: the forecast comes from <code>weather.get_forecasts</code> and it changes nothing. It also reads <code>sun.sun</code> for the daylight arc, and the forecast shows hour by hour and as a range per day.",
+      "access": {
+        "reads": ["sensor.*[temperature]", "sensor.*[humidity]", "sensor.*[pressure]", "sensor.*[atmospheric_pressure]", "sensor.*[wind_speed]", "sensor.*[precipitation]", "weather.home", "sun.sun"],
+        "calls": ["weather.get_forecasts"]
+      },
+      "checks": [
+        { "when": "Outside is 19.4 degrees and partly cloudy", "then": "The sky shows partly cloudy and the temperature reads 19.4" },
+        { "when": "Wind is 22 km/h", "then": "The wind gauge points near the middle of its range" },
+        { "when": "Pressure falls 6 hPa in three hours", "then": "The card says pressure is falling" },
+        { "when": "Any time", "then": "The app calls no services", "forbid": "valve.open_valve" },
+        { "when": "The forecast says rain from 17:00", "then": "The hourly strip shows the rain chance under those hours" },
+        { "when": "The sun sets at 17:41", "then": "The daylight card says how long until sunset" },
+        { "when": "Open the page", "then": "The forecast strip shows the coming days", "call": "weather.get_forecasts", "target": "weather.home" }
+      ],
+      "preview": {
+        "state": {},
+        "cards": [
+          {
+            "title": "Garden weather",
+            "widgets": [
+              {
+                "type": "weather",
+                "condition": "partlycloudy",
+                "temp": 19.4,
+                "unit": "°C",
+                "sub": "Feels like 18. Humidity 58%",
+                "forecast": [
+                  { "day": "Tue", "condition": "partlycloudy", "hi": 21, "lo": 11 },
+                  { "day": "Wed", "condition": "cloudy", "hi": 19, "lo": 12 },
+                  { "day": "Thu", "condition": "rainy", "hi": 16, "lo": 11 },
+                  { "day": "Fri", "condition": "windy", "hi": 17, "lo": 9 },
+                  { "day": "Sat", "condition": "sunny", "hi": 22, "lo": 10 }
+                ],
+                "hourly": [
+                  { "time": "13:00", "condition": "partlycloudy", "temp": 19.4, "rain": 5 },
+                  { "time": "14:00", "condition": "partlycloudy", "temp": 19.8, "rain": 5 },
+                  { "time": "15:00", "condition": "cloudy", "temp": 19.6, "rain": 10 },
+                  { "time": "16:00", "condition": "cloudy", "temp": 18.7, "rain": 20 },
+                  { "time": "17:00", "condition": "rainy", "temp": 17.6, "rain": 55 },
+                  { "time": "18:00", "condition": "rainy", "temp": 16.4, "rain": 40 },
+                  { "time": "19:00", "condition": "cloudy", "temp": 15.1, "rain": 15 },
+                  { "time": "20:00", "condition": "clear-night", "temp": 14.0, "rain": 5 }
+                ],
+                "sunrise": "07:12",
+                "sunset": "17:41",
+                "ranges": true
+              },
+              { "type": "gauge", "label": "Wind", "value": 22, "min": 0, "max": 80, "unit": "km/h" },
+              { "type": "stats", "items": [
+                { "label": "Humidity", "value": "58", "unit": "%" },
+                { "label": "Pressure", "value": "1009", "unit": "hPa" },
+                { "label": "Rain today", "value": "0.4", "unit": "mm" },
+                { "label": "Wind", "value": "22", "unit": "km/h" }
+              ] },
+              { "type": "chart", "kind": "line", "labels": ["09", "10", "11", "12", "13", "14", "15", "16"], "values": [14.2, 15.8, 17.5, 18.9, 19.4, 19.8, 19.6, 18.7], "unit": "°C", "now": 4 },
+              { "type": "notice", "tone": "warn", "text": "Pressure is falling: 1015 to 1009 hPa in three hours." }
+            ]
+          },
+          { "title": "Daylight", "widgets": [{ "type": "sun", "sunrise": "07:12", "sunset": "17:41", "dawn": "06:41", "noon": "12:27", "dusk": "18:12", "now": "13:20" }] }
+        ]
+      }
+    },
+    {
+      "id": "frost-alert",
+      "name": "Frost alert",
+      "icon": "snow",
+      "blurb": "A phone alert in the evening when frost is likely, with the tender plants to cover.",
+      "outcome": "build",
+      "prompt": "Warn me by 6pm if tonight might go near freezing so I can cover the tender plants. Keep a list of which plants to cover.",
+      "reply": "Reads <code>weather.home</code> and <code>sensor.garden_temperature</code>. At 18:00 an automation the app owns, <code>automation.frost_alert</code>, checks tonight's forecast low and messages your phone if it is under the threshold, which you set with <code>input_number.frost_threshold</code> (default 3 degrees). Another message follows if the garden sensor drops under 1 degree. The cover list is stored by the app, for you only. The sun time is read from <code>sun.sun</code> so the card shows how long is left before dark.",
+      "access": {
+        "reads": ["weather.home", "sensor.garden_temperature", "sun.sun"],
+        "calls": ["notify.mobile_app_phone", "input_number.set_value", "weather.get_forecasts"],
+        "owns": ["automation.frost_alert", "input_number.frost_threshold"],
+        "stores": [{ "what": "the cover-up plant list", "scope": "user" }],
+        "sensitive": ["notify.mobile_app_phone"]
+      },
+      "grant": {
+        "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+        "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+      },
+      "checks": [
+        { "when": "At 18:00 the forecast low is 1 degree and the threshold is 3", "then": "The phone gets one frost warning", "call": "notify.mobile_app_phone" },
+        { "when": "Open the app at 16:10", "then": "The daylight card says the sun sets in 1 h 31 min, the time left to cover the plants" },
+        { "when": "At 18:00 the forecast low is 7 degrees", "then": "No message is sent" },
+        { "when": "Set the threshold to 4 with the stepper", "then": "The threshold helper becomes 4", "call": "input_number.set_value", "target": "input_number.frost_threshold" },
+        { "when": "Add Dahlias to the cover list", "then": "They are listed and remembered after reload" },
+        { "when": "Any time", "then": "The app never switches a heater or a cover", "forbid": "switch.turn_on" },
+        { "when": "The evening check runs", "then": "Tonight's forecast low loads", "call": "weather.get_forecasts", "target": "weather.home" }
+      ],
+      "preview": {
+        "state": { "threshold": 3, "plants": [{ "text": "Dahlias", "done": false }, { "text": "Basil pots", "done": false }, { "text": "Lemon tree", "done": true }, { "text": "Tomato seedlings", "done": false }] },
+        "cards": [
+          {
+            "title": "Tonight",
+            "widgets": [
+              { "type": "weather", "condition": "clear-night", "temp": 6, "unit": "°C", "sub": "Forecast low 1 C at 04:00", "forecast": [
+                { "day": "Tue", "condition": "sunny", "hi": 14, "lo": 1 },
+                { "day": "Wed", "condition": "partlycloudy", "hi": 13, "lo": 3 },
+                { "day": "Thu", "condition": "cloudy", "hi": 12, "lo": 5 }
+              ] },
+              { "type": "notice", "tone": "warn", "text": "Frost likely tonight. Cover the plants below before dark.", "show": "=1 < threshold" },
+              { "type": "stepper", "label": "Warn when the low is under", "bind": "threshold", "step": 1, "min": 0, "max": 6, "unit": "°C",
+                "action": { "call": "input_number.set_value", "target": "input_number.frost_threshold", "data": { "value": "$threshold" } } },
+              {
+                "type": "checklist",
+                "bind": "plants",
+                "add": { "placeholder": "Plant to cover", "action": { "toast": "Added to the cover list" } },
+                "clear": { "label": "Clear covered", "action": { "toast": "Cleared" } }
+              },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Send me the warning now",
+                  "icon": "bell",
+                  "action": { "call": "notify.mobile_app_phone", "data": { "message": "Frost tonight, low 1 C. Cover the tender plants." }, "toast": "Sent to your phone" }
+                }
+              ] }
+            ]
+          },
+          { "title": "Before dark", "widgets": [{ "type": "sun", "sunrise": "07:12", "sunset": "17:41", "dawn": "06:41", "noon": "12:27", "dusk": "18:12", "now": "16:10" }] }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Switch on the greenhouse heater too",
+          "prompt": "And turn on the greenhouse heater when frost is forecast, off again at 8 in the morning.",
+          "reply": "The frost automation now also turns on <code>switch.greenhouse_heater</code> when it warns you, and a second automation the app owns, <code>automation.greenhouse_heater_off</code>, turns it off at 08:00. The heater is the only switch the app may use.",
+          "access": {
+            "reads": ["weather.home", "sensor.garden_temperature", "switch.greenhouse_heater", "sun.sun"],
+            "calls": ["notify.mobile_app_phone", "input_number.set_value", "switch.turn_on", "switch.turn_off", "weather.get_forecasts"],
+            "owns": ["automation.frost_alert", "input_number.frost_threshold", "automation.greenhouse_heater_off"],
+            "stores": [{ "what": "the cover-up plant list", "scope": "user" }],
+            "sensitive": ["notify.mobile_app_phone"]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            { "when": "At 18:00 frost is forecast", "then": "The heater turns on and the phone is told", "call": "switch.turn_on", "target": "switch.greenhouse_heater" },
+            { "when": "08:00 the next morning", "then": "The heater turns off", "call": "switch.turn_off", "target": "switch.greenhouse_heater" },
+            { "when": "At 18:00 the low is 7 degrees", "then": "The heater stays off and no message is sent" },
+            { "when": "A frost warning is sent", "then": "The phone message says the heater is on", "call": "notify.mobile_app_phone" },
+            { "when": "Set the threshold to 4", "then": "The helper becomes 4", "call": "input_number.set_value", "target": "input_number.frost_threshold" },
+            { "when": "The evening check runs", "then": "Tonight's forecast low loads", "call": "weather.get_forecasts", "target": "weather.home" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "watering-log",
+      "name": "Watering log",
+      "icon": "drop",
+      "blurb": "A log of when each zone ran and for how long, with minutes per day this week.",
+      "outcome": "build",
+      "prompt": "Keep a log of every time a sprinkler runs and how long. I want to see the week.",
+      "reply": "Reads the valves and keeps a log in the app's own storage, shared with the household: each time a valve closes, the app writes the zone, the start time and the minutes. The chart sums minutes per day for the week. The app only reads Home Assistant, so it calls no services.",
+      "access": {
+        "reads": ["valve.*"],
+        "stores": [{ "what": "the watering log", "scope": "shared" }]
+      },
+      "checks": [
+        { "when": "The front lawn valve runs 06:00 to 06:20", "then": "A log line says Front lawn, 06:00, 20 min" },
+        { "when": "Two zones run on Monday for 20 and 15 minutes", "then": "Monday's bar reads 35" },
+        { "when": "Another household member opens the app", "then": "They see the same log" },
+        { "when": "A valve opens and closes within 30 seconds", "then": "No log line is written" },
+        { "when": "Any time", "then": "The app never operates a valve", "forbid": "valve.close_valve" }
+      ],
+      "preview": {
+        "state": {},
+        "cards": [
+          {
+            "title": "Minutes watered this week",
+            "widgets": [
+              { "type": "stats", "items": [{ "label": "This week", "value": "185", "unit": "min" }, { "label": "Runs", "value": "9" }, { "label": "Last run", "value": "06:20" }] },
+              { "type": "chart", "kind": "bars", "labels": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], "values": [35, 0, 40, 20, 40, 30, 20], "unit": "min", "now": 6 },
+              { "type": "agenda", "items": [
+                { "time": "Sun 06:20", "title": "Back lawn", "sub": "20 min", "icon": "sprinkler" },
+                { "time": "Sun 06:00", "title": "Front lawn", "sub": "20 min", "icon": "sprinkler" },
+                { "time": "Sat 18:10", "title": "Vegetable patch", "sub": "15 min", "icon": "leaf" },
+                { "time": "Sat 06:00", "title": "Flower beds", "sub": "15 min", "icon": "plant" }
+              ] }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Add a note when I water by hand",
+          "prompt": "Let me add a note to the log when I water by hand with the hose.",
+          "reply": "Added a small form: pick the area, the minutes, and it writes a line to the same shared log marked as by hand. Nothing else changes, and the valves are still only read.",
+          "access": {
+            "reads": ["valve.*"],
+            "stores": [{ "what": "the watering log", "scope": "shared" }]
+          },
+          "checks": [
+            { "when": "Choose Roses, 10 minutes, and submit", "then": "A log line says Roses, by hand, 10 min" },
+            { "when": "Submit with the minutes empty", "then": "The form says minutes are needed and writes nothing" },
+            { "when": "Another household member opens the app", "then": "They see the hand-watering line" },
+            { "when": "Any time", "then": "The app never operates a valve", "forbid": "valve.open_valve" }
+          ],
+          "preview": {
+            "state": { "area": "Roses", "mins": 10 },
+            "cards": [
+              {
+                "title": "Minutes watered this week",
+                "widgets": [
+                  { "type": "chart", "kind": "bars", "labels": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], "values": [35, 0, 40, 20, 40, 30, 20], "unit": "min", "now": 6 },
+                  {
+                    "type": "form",
+                    "fields": [{ "label": "Area", "bind": "area", "kind": "select", "options": ["Roses", "Hedge", "Pots", "Trees"] }, { "label": "Minutes", "bind": "mins", "kind": "number" }],
+                    "submit": { "label": "Add to log", "action": { "toast": "Added: {area}, by hand, {mins} min" } }
+                  },
+                  { "type": "agenda", "items": [
+                    { "time": "Sun 06:20", "title": "Back lawn", "sub": "20 min", "icon": "sprinkler" },
+                    { "time": "Sun 06:00", "title": "Front lawn", "sub": "20 min", "icon": "sprinkler" },
+                    { "time": "Sat 17:30", "title": "Pots, by hand", "sub": "10 min", "icon": "drop" }
+                  ] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "lawn-mower",
+      "name": "Lawn mower",
+      "icon": "leaf",
+      "blurb": "Start, pause and send the mower home, with its battery and state.",
+      "outcome": "build",
+      "prompt": "Controls for the robot mower. Mow now, pause, go home, and show its battery.",
+      "reply": "Found <code>lawn_mower.garden</code> and <code>sensor.mower_battery</code>. The app reads the mower and calls <code>lawn_mower.start_mowing</code>, <code>lawn_mower.pause</code> and <code>lawn_mower.dock</code>, and nothing else. The ring shows the battery; the buttons change with the mower's state.",
+      "access": {
+        "reads": ["lawn_mower.garden", "sensor.mower_battery"],
+        "calls": ["lawn_mower.start_mowing", "lawn_mower.pause", "lawn_mower.dock"]
+      },
+      "checks": [
+        { "when": "The mower is docked at 84% and you tap Mow now", "then": "It starts and the state reads Mowing", "call": "lawn_mower.start_mowing", "target": "lawn_mower.garden" },
+        { "when": "Tap Pause while mowing", "then": "The state reads Paused", "call": "lawn_mower.pause", "target": "lawn_mower.garden" },
+        { "when": "Tap Go home", "then": "The state reads Returning", "call": "lawn_mower.dock", "target": "lawn_mower.garden" },
+        { "when": "Battery is 12%", "then": "The ring turns red and the card says low battery" },
+        { "when": "Any time", "then": "The app never switches a power outlet", "forbid": "switch.turn_off" }
+      ],
+      "preview": {
+        "state": { "mode": "Docked", "m": 0, "battery": 84 },
+        "cards": [
+          {
+            "title": "Garden mower",
+            "widgets": [
+              { "type": "rings", "items": [{ "label": "Battery", "value": "$battery", "max": 100, "unit": "%", "sub": "{mode}", "tone": "ok" }] },
+              { "type": "notice", "tone": "warn", "text": "Battery is low. Send the mower home.", "show": "=battery < 20" },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Mow now",
+                  "icon": "play",
+                  "style": "primary",
+                  "show": "=m != 1",
+                  "action": { "call": "lawn_mower.start_mowing", "target": "lawn_mower.garden", "do": [{ "set": "mode", "to": "Mowing" }, { "set": "m", "to": 1 }] }
+                },
+                {
+                  "label": "Pause",
+                  "icon": "timer",
+                  "show": "=m == 1",
+                  "action": { "call": "lawn_mower.pause", "target": "lawn_mower.garden", "do": [{ "set": "mode", "to": "Paused" }, { "set": "m", "to": 2 }] }
+                },
+                {
+                  "label": "Go home",
+                  "icon": "home",
+                  "style": "plain",
+                  "show": "=m != 0",
+                  "action": { "call": "lawn_mower.dock", "target": "lawn_mower.garden", "do": [{ "set": "mode", "to": "Returning" }, { "set": "m", "to": 3 }] }
+                }
+              ] }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Mow Monday and Thursday unless it rains",
+          "prompt": "Mow at 10 on Monday and Thursday, but not if it is raining or rain is forecast for the day.",
+          "reply": "Added <code>automation.mow_schedule</code>, which the app owns. At 10:00 on Monday and Thursday it starts the mower only if <code>weather.home</code> is not rainy now and the forecast for the day has no rain. It also sends the mower home if rain begins while it mows.",
+          "access": {
+            "reads": ["lawn_mower.garden", "sensor.mower_battery", "weather.home"],
+            "calls": ["lawn_mower.start_mowing", "lawn_mower.pause", "lawn_mower.dock", "weather.get_forecasts"],
+            "owns": ["automation.mow_schedule"]
+          },
+          "checks": [
+            { "when": "Monday 10:00, dry, no rain forecast", "then": "The mower starts", "call": "lawn_mower.start_mowing", "target": "lawn_mower.garden" },
+            { "when": "Monday 10:00 with rain forecast in the afternoon", "then": "The mower does not start" },
+            { "when": "The mower is mowing and rain begins", "then": "It is sent home", "call": "lawn_mower.dock", "target": "lawn_mower.garden" },
+            { "when": "Tuesday 10:00", "then": "Nothing starts" },
+            { "when": "Tap Pause in the app", "then": "The mower pauses", "call": "lawn_mower.pause", "target": "lawn_mower.garden" },
+            { "when": "The mowing day check runs", "then": "Today's forecast loads", "call": "weather.get_forecasts", "target": "weather.home" }
+          ],
+          "preview": {
+            "state": { "mode": "Docked", "m": 0, "battery": 84 },
+            "cards": [
+              {
+                "title": "Garden mower",
+                "widgets": [
+                  { "type": "weather", "condition": "partlycloudy", "temp": 18, "unit": "°C", "sub": "Next mow Monday 10:00", "forecast": [
+                    { "day": "Mon", "condition": "sunny", "hi": 20, "lo": 9 },
+                    { "day": "Tue", "condition": "cloudy", "hi": 18, "lo": 10 },
+                    { "day": "Wed", "condition": "rainy", "hi": 15, "lo": 10 },
+                    { "day": "Thu", "condition": "partlycloudy", "hi": 19, "lo": 9 }
+                  ] },
+                  { "type": "rings", "items": [{ "label": "Battery", "value": "$battery", "max": 100, "unit": "%", "sub": "{mode}", "tone": "ok" }] },
+                  { "type": "buttons", "items": [
+                    {
+                      "label": "Mow now",
+                      "icon": "play",
+                      "style": "primary",
+                      "show": "=m != 1",
+                      "action": { "call": "lawn_mower.start_mowing", "target": "lawn_mower.garden", "do": [{ "set": "mode", "to": "Mowing" }, { "set": "m", "to": 1 }] }
+                    },
+                    {
+                      "label": "Pause",
+                      "icon": "timer",
+                      "show": "=m == 1",
+                      "action": { "call": "lawn_mower.pause", "target": "lawn_mower.garden", "do": [{ "set": "mode", "to": "Paused" }, { "set": "m", "to": 2 }] }
+                    },
+                    {
+                      "label": "Go home",
+                      "icon": "home",
+                      "style": "plain",
+                      "show": "=m != 0",
+                      "action": { "call": "lawn_mower.dock", "target": "lawn_mower.garden", "do": [{ "set": "mode", "to": "Returning" }, { "set": "m", "to": 3 }] }
+                    }
+                  ] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "greenhouse-climate",
+      "name": "Greenhouse climate",
+      "icon": "thermo",
+      "blurb": "Greenhouse temperature and humidity, a target dial, and a vent fan that keeps it from overheating.",
+      "outcome": "build",
+      "prompt": "Greenhouse: show the temperature and humidity, let me set the night target for the heater, and open the vent fan when it gets above 30.",
+      "reply": "Found <code>sensor.greenhouse_temperature</code>, <code>sensor.greenhouse_humidity</code>, <code>switch.greenhouse_heater</code> and <code>fan.greenhouse_vent</code>. The dial sets <code>input_number.greenhouse_target</code>, a helper the app owns. An automation the app owns, <code>automation.greenhouse_climate</code>, turns the heater on under the target and off at the target, and runs the vent fan above 30 degrees, with the page closed too. It may switch the heater and the fan and nothing else.",
+      "access": {
+        "reads": ["sensor.greenhouse_temperature", "sensor.greenhouse_humidity", "switch.greenhouse_heater", "fan.greenhouse_vent"],
+        "calls": ["switch.turn_on", "switch.turn_off", "fan.turn_on", "fan.turn_off", "input_number.set_value"],
+        "owns": ["input_number.greenhouse_target", "automation.greenhouse_climate"]
+      },
+      "checks": [
+        { "when": "Set the dial to 14 and the temperature falls to 13", "then": "The heater turns on", "call": "switch.turn_on", "target": "switch.greenhouse_heater" },
+        { "when": "The temperature reaches 14", "then": "The heater turns off", "call": "switch.turn_off", "target": "switch.greenhouse_heater" },
+        { "when": "The temperature rises to 31", "then": "The vent fan turns on", "call": "fan.turn_on", "target": "fan.greenhouse_vent" },
+        { "when": "The temperature drops to 27", "then": "The vent fan turns off", "call": "fan.turn_off", "target": "fan.greenhouse_vent" },
+        { "when": "Tap plus on the dial", "then": "The target helper goes up by 1", "call": "input_number.set_value", "target": "input_number.greenhouse_target" },
+        { "when": "Any time", "then": "The app never opens a window cover", "forbid": "cover.open_cover" }
+      ],
+      "preview": {
+        "state": { "target": 14, "heater": false, "fan": false },
+        "cards": [
+          {
+            "title": "Greenhouse",
+            "widgets": [
+              { "type": "thermostat", "label": "Night target", "current": 16.8, "bind": "target", "min": 5, "max": 25, "step": 1, "unit": "°C", "mode": "heat",
+                "action": { "call": "input_number.set_value", "target": "input_number.greenhouse_target", "data": { "value": "$target" } } },
+              { "type": "stats", "items": [{ "label": "Temperature", "value": "16.8", "unit": "°C" }, { "label": "Humidity", "value": "71", "unit": "%" }] },
+              { "type": "chart", "kind": "line", "labels": ["12", "14", "16", "18", "20", "22", "00", "02"], "values": [27.4, 29.8, 26.2, 21.0, 17.6, 15.9, 14.8, 14.1], "unit": "°C", "now": 7 },
+              { "type": "rows", "items": [
+                {
+                  "icon": "fire",
+                  "name": "Heater",
+                  "sub": "switch.greenhouse_heater",
+                  "state": "{heater|onoff}",
+                  "toggle": "$heater",
+                  "action": { "do": [{ "toggle": "heater" }] }
+                },
+                {
+                  "icon": "fan",
+                  "name": "Vent fan",
+                  "sub": "fan.greenhouse_vent",
+                  "state": "{fan|onoff}",
+                  "toggle": "$fan",
+                  "action": { "do": [{ "toggle": "fan" }] }
+                }
+              ] },
+              { "type": "buttons", "items": [
+                {
+                  "label": "Heater on",
+                  "icon": "fire",
+                  "action": { "call": "switch.turn_on", "target": "switch.greenhouse_heater", "do": [{ "set": "heater", "to": true }] }
+                },
+                {
+                  "label": "Heater off",
+                  "icon": "power",
+                  "style": "plain",
+                  "action": { "call": "switch.turn_off", "target": "switch.greenhouse_heater", "do": [{ "set": "heater", "to": false }] }
+                },
+                {
+                  "label": "Vent on",
+                  "icon": "fan",
+                  "action": { "call": "fan.turn_on", "target": "fan.greenhouse_vent", "do": [{ "set": "fan", "to": true }] }
+                },
+                {
+                  "label": "Vent off",
+                  "icon": "power",
+                  "style": "plain",
+                  "action": { "call": "fan.turn_off", "target": "fan.greenhouse_vent", "do": [{ "set": "fan", "to": false }] }
+                }
+              ] }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Warn me if humidity stays high",
+          "prompt": "Message me if the humidity stays above 85% for two hours, because of mould.",
+          "reply": "Added <code>automation.greenhouse_humidity_alert</code>. When the humidity stays above 85% for two hours it runs the vent fan and messages your phone once, then waits until the humidity has dropped under 75% before it can message again.",
+          "access": {
+            "reads": ["sensor.greenhouse_temperature", "sensor.greenhouse_humidity", "switch.greenhouse_heater", "fan.greenhouse_vent"],
+            "calls": ["switch.turn_on", "switch.turn_off", "fan.turn_on", "fan.turn_off", "input_number.set_value", "notify.mobile_app_phone"],
+            "owns": ["input_number.greenhouse_target", "automation.greenhouse_climate", "automation.greenhouse_humidity_alert"],
+            "sensitive": ["notify.mobile_app_phone"]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            { "when": "Humidity stays above 85% for 2 hours", "then": "The vent fan turns on", "call": "fan.turn_on", "target": "fan.greenhouse_vent" },
+            { "when": "Humidity stays above 85% for 2 hours", "then": "The phone gets one message", "call": "notify.mobile_app_phone" },
+            { "when": "Humidity peaks at 88% for 30 minutes", "then": "No message is sent" },
+            { "when": "Humidity stays high a third hour", "then": "No second message is sent" },
+            { "when": "Set the dial to 15", "then": "The target helper becomes 15", "call": "input_number.set_value", "target": "input_number.greenhouse_target" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rainfall-this-week",
+      "name": "Rainfall this week",
+      "icon": "rain",
+      "blurb": "Rain per day this week against what the garden needs, from your rain gauge.",
+      "outcome": "build",
+      "prompt": "How much rain have we had this week? Gardens want about 25 mm a week.",
+      "reply": "Reads <code>sensor.rain_gauge_daily</code>, and <code>weather.home</code> for the rain still to come. The chart shows millimetres per day, and the ring shows the week against 25 mm. The app only reads: the rain to come is loaded with <code>weather.get_forecasts</code> and it changes nothing.",
+      "access": {
+        "reads": ["sensor.rain_gauge_daily", "weather.home"],
+        "calls": ["weather.get_forecasts"]
+      },
+      "checks": [
+        { "when": "The week so far is 6, 0, 11 and 3 mm", "then": "The total reads 20 mm and the ring is 80% full" },
+        { "when": "The total passes 25 mm", "then": "The ring is full and the card says no watering needed" },
+        { "when": "The total is under 10 mm on Friday", "then": "The card says the garden is dry this week" },
+        { "when": "Any time", "then": "The app calls no services", "forbid": "valve.open_valve" },
+        { "when": "Open the page", "then": "The forecast for the coming days loads", "call": "weather.get_forecasts", "target": "weather.home" }
+      ],
+      "preview": {
+        "state": {},
+        "cards": [
+          {
+            "title": "Rain this week",
+            "widgets": [
+              { "type": "rings", "items": [{ "label": "This week", "value": 20, "max": 25, "unit": "mm", "sub": "Garden needs 25 mm", "tone": "info" }] },
+              { "type": "chart", "kind": "bars", "labels": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], "values": [6, 0, 11, 3, 0, 0, 0], "unit": "mm", "now": 3 },
+              { "type": "weather", "condition": "cloudy", "temp": 15, "unit": "°C", "sub": "Dry spell expected", "forecast": [
+                { "day": "Fri", "condition": "cloudy", "hi": 15, "lo": 9 },
+                { "day": "Sat", "condition": "partlycloudy", "hi": 18, "lo": 9 },
+                { "day": "Sun", "condition": "sunny", "hi": 21, "lo": 10 }
+              ] },
+              { "type": "notice", "tone": "info", "text": "5 mm short of 25. Water the beds if Sunday stays dry." }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Tell me on Sunday if it was a dry week",
+          "prompt": "On Sunday evening, message me if the week got under 15 mm.",
+          "reply": "Added <code>automation.dry_week_note</code>, which the app owns. On Sunday at 18:00 it adds up the week's rain and messages your phone if it is under 15 mm. It stays quiet on a wet week.",
+          "access": {
+            "reads": ["sensor.rain_gauge_daily", "weather.home"],
+            "calls": ["notify.mobile_app_phone", "weather.get_forecasts"],
+            "owns": ["automation.dry_week_note"],
+            "sensitive": ["notify.mobile_app_phone"]
+          },
+          "grant": {
+            "text": "Allow this app to send notifications to <code>notify.mobile_app_phone</code>. A notification can show a camera picture, open a link or run an action on the phone.",
+            "err": "Grant the phone notifications first, or ask the builder for a version without alerts."
+          },
+          "checks": [
+            { "when": "Sunday 18:00 and the week totals 9 mm", "then": "The phone gets one message with the total", "call": "notify.mobile_app_phone" },
+            { "when": "Sunday 18:00 and the week totals 22 mm", "then": "No message is sent" },
+            { "when": "Any other day", "then": "No message is sent" },
+            { "when": "Any time", "then": "The app never waters anything", "forbid": "valve.open_valve" },
+            { "when": "Open the page", "then": "The forecast for the coming days loads", "call": "weather.get_forecasts", "target": "weather.home" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sun-and-daylight",
+      "name": "Sun and daylight",
+      "icon": "sun",
+      "blurb": "Sunrise, sunset, daylight left today and how the days are shortening.",
+      "chip": "Sunrise, sunset and daylight",
+      "outcome": "build",
+      "prompt": "Show me when the sun rises and sets today, how much daylight is left, and how the days are changing week by week, so I know when to water and when to shut up the greenhouse.",
+      "reply": "Reads <code>sun.sun</code> for today's dawn, sunrise, noon, sunset and dusk and where the sun is now, and <code>zone.home</code> for the location, from which it works out the length of the day for the next 8 weeks. Weeks with under 8 hours of daylight are marked in the warning colour. It only reads, so it calls no services.",
+      "access": {
+        "reads": ["sun.sun", "zone.home"],
+        "calls": []
+      },
+      "checks": [
+        { "when": "Open the app at 13:20 with sunset at 17:41", "then": "The arc shows the sun past noon and the headline says the sun sets in 4 h 21 min" },
+        { "when": "The week of 30 November", "then": "The bar is 7.9 hours and is marked as under 8 hours" },
+        { "when": "After dusk", "then": "The headline says when the sun rises" },
+        { "when": "Any time", "then": "The app changes no device", "forbid": "homeassistant.turn_off" }
+      ],
+      "preview": {
+        "state": {},
+        "cards": [
+          { "title": "Today", "widgets": [{ "type": "sun", "sunrise": "07:12", "sunset": "17:41", "dawn": "06:41", "noon": "12:27", "dusk": "18:12", "now": "13:20" }] },
+          {
+            "title": "Day length",
+            "widgets": [
+              { "type": "stats", "items": [{ "label": "Daylight today", "value": "10 h 29 min" }, { "label": "Change a day", "value": "-3", "unit": "min" }] }
+            ]
+          },
+          {
+            "title": "Daylight by week",
+            "widgets": [
+              { "type": "chart", "kind": "bars", "unit": "h", "labels": ["Oct 26", "Nov 2", "Nov 9", "Nov 16", "Nov 23", "Nov 30", "Dec 7", "Dec 14"], "values": [9.8, 9.3, 8.8, 8.4, 8.1, 7.9, 7.8, 7.8], "now": 0, "bands": [
+                { "to": 8, "tone": "warn" }
+              ] }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Porch light from just before sunset",
+          "prompt": "Turn the porch light on 15 minutes before sunset and off at 23:00, and let me change the times.",
+          "reply": "An automation the app owns, <code>automation.porch_at_sunset</code>, turns <code>light.porch</code> on 15 minutes before sunset, which moves through the year, and off at 23:00. The card lists the schedule: drag the handles or type new times, or switch it off. The app can now call <code>light.turn_on</code> and <code>light.turn_off</code> on the porch light and nothing else.",
+          "access": {
+            "reads": ["sun.sun", "zone.home", "light.porch"],
+            "calls": ["light.turn_on", "light.turn_off"],
+            "owns": ["automation.porch_at_sunset"]
+          },
+          "checks": [
+            { "when": "15 minutes before sunset", "then": "The porch light turns on", "call": "light.turn_on", "target": "light.porch" },
+            { "when": "The clock reaches 23:00", "then": "The porch light turns off", "call": "light.turn_off", "target": "light.porch" },
+            { "when": "Change the start to sunset plus 30 on the card", "then": "The automation turns the light on 30 minutes after sunset" },
+            { "when": "Switch the schedule off", "then": "The light is left alone" },
+            { "when": "Any time", "then": "The app touches no light other than the porch", "forbid": "light.toggle" }
+          ],
+          "preview": {
+            "state": {
+              "porch": [{ "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], "from": "sunset-15", "to": "23:00", "on": true, "name": "Porch light" }]
+            },
+            "cards": [
+              { "title": "Today", "widgets": [{ "type": "sun", "sunrise": "07:12", "sunset": "17:41", "dawn": "06:41", "noon": "12:27", "dusk": "18:12", "now": "13:20" }] },
+              {
+                "title": "Porch light",
+                "widgets": [
+                  { "type": "schedule", "bind": "porch", "sunrise": "07:12", "sunset": "17:41", "action": { "toast": "Schedule saved" } },
+                  { "type": "buttons", "items": [
+                    { "label": "Porch on now", "icon": "bulb", "style": "plain", "action": { "call": "light.turn_on", "target": "light.porch", "toast": "Porch light on" } },
+                    { "label": "Porch off now", "icon": "bulb", "style": "plain", "action": { "call": "light.turn_off", "target": "light.porch", "toast": "Porch light off" } }
+                  ] }
+                ]
+              },
+              {
+                "title": "Daylight by week",
+                "widgets": [
+                  { "type": "chart", "kind": "bars", "unit": "h", "labels": ["Oct 26", "Nov 2", "Nov 9", "Nov 16", "Nov 23", "Nov 30", "Dec 7", "Dec 14"], "values": [9.8, 9.3, 8.8, 8.4, 8.1, 7.9, 7.8, 7.8], "now": 0, "bands": [
+                    { "to": 8, "tone": "warn" }
+                  ] }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

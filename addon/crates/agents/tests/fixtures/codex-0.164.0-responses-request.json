@@ -1,0 +1,106 @@
+{
+ "model": "bonsai",
+ "stream": true,
+ "input": [
+  {
+   "type": "message",
+   "role": "developer",
+   "content": [
+    {
+     "type": "input_text",
+     "text": "You are Codex, a coding agent based on GPT-5. You and the user share one workspace, and yo ..."
+    }
+   ]
+  },
+  {
+   "type": "message",
+   "role": "developer",
+   "content": [
+    {
+     "type": "input_text",
+     "text": "<skills_instructions>\n## Skills\nA skill is a set of local instructions to follow that is s ..."
+    },
+    {
+     "type": "input_text",
+     "text": "<permissions instructions>\nFilesystem sandboxing defines which files can be read or writte ..."
+    }
+   ]
+  },
+  {
+   "type": "message",
+   "role": "user",
+   "content": [
+    {
+     "type": "input_text",
+     "text": "<environment_context>\n  <cwd>/root/ab-adapter-cap/ws</cwd>\n  <shell>bash</shell>\n  <curren ..."
+    }
+   ]
+  },
+  {
+   "type": "message",
+   "role": "user",
+   "content": [
+    {
+     "type": "input_text",
+     "text": "Create hello.txt"
+    }
+   ]
+  },
+  {
+   "type": "custom_tool_call",
+   "id": "ctc_1",
+   "status": "completed",
+   "call_id": "call_1",
+   "name": "apply_patch",
+   "input": "*** Begin Patch\n*** Add File: hello.txt\n+hello\n*** End Patch\n"
+  },
+  {
+   "type": "custom_tool_call_output",
+   "id": "ctco_1",
+   "call_id": "call_1",
+   "output": "patch rejected: writing is blocked by read-only sandbox; rej ..."
+  }
+ ],
+ "tools": [
+  {
+   "type": "function",
+   "name": "request_user_input",
+   "description": "Request user input for one to three short questions and wait for the response. This tool is only available in Plan mode.",
+   "strict": false,
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "questions": {
+      "type": "array"
+     }
+    },
+    "required": [
+     "questions"
+    ],
+    "additionalProperties": false
+   }
+  },
+  {
+   "type": "custom",
+   "name": "apply_patch",
+   "description": "The `apply_patch` tool can be used to edit files. This is a FREEFORM tool, so do not wrap the patch in JSON.",
+   "format": {
+    "type": "grammar",
+    "syntax": "lark",
+    "definition": "start: begin_patch hunk+ end_patch\nbegin_patch: \"*** Begin Patch\" LF\nend_patch: \"*** End Patch\" LF?\n\nhunk: add_hunk | delete_hunk | update_hunk\nadd_hunk: \"*** Add File: \" filename LF add_line+\ndelete_hunk: \"*** Delete File: \" filename LF\nupdate_hunk: \"*** Update File: \" filename LF change_move? change?\n\nfilename: /(.+)/\nadd_line: \"+\" /(.*)/ LF -> line\n\nchange_move: \"*** Move to: \" filename LF\nchange: (change_context | change_line)+ eof_line?\nchange_context: (\"@@\" | \"@@ \" /(.+)/) LF\nchange_line: (\"+\" | \"-\" | \" \") /(.*)/ LF\neof_line: \"*** End of File\" LF\n\n%import common.LF\n"
+   }
+  }
+ ],
+ "tool_choice": "auto",
+ "parallel_tool_calls": true,
+ "reasoning": {
+  "effort": "medium"
+ },
+ "store": false,
+ "include": [
+  "reasoning.encrypted_content"
+ ],
+ "text": {
+  "verbosity": "low"
+ }
+}

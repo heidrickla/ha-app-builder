@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "laundry-timer",
+  "name": "Laundry timer",
+  "icon": "mdi:washing-machine",
+  "version": 1,
+  "access": {
+    "reads": [
+      "sensor.washer_power",
+      "light.kitchen"
+    ],
+    "calls": [
+      "timer.start",
+      "timer.cancel",
+      "light.turn_off",
+      "notify.mobile_app_pixel"
+    ],
+    "owns": [
+      "timer.ab_laundry_timer_washer",
+      "automation.ab_laundry_timer_done"
+    ],
+    "stores": [
+      {
+        "what": "history",
+        "scope": "user"
+      }
+    ],
+    "internet": [
+      "api.example.com"
+    ],
+    "sensitive": [
+      "notify.mobile_app_pixel"
+    ]
+  },
+  "requires": [
+    "light"
+  ],
+  "grant": {
+    "text": "Reads the forecast from <code>api.example.com</code>.",
+    "err": "Without it the forecast is not shown."
+  }
+}

@@ -1,0 +1,311 @@
+{
+ "agenda": {
+  "fields": [
+   "items"
+  ]
+ },
+ "bars": {
+  "fields": [
+   "items",
+   "sort",
+   "warn_below",
+   "error_below",
+   "limit",
+   "empty"
+  ]
+ },
+ "buttons": {
+  "fields": [
+   "items"
+  ]
+ },
+ "calculator": {
+  "fields": []
+ },
+ "calendar": {
+  "fields": [
+   "calendars",
+   "events",
+   "view",
+   "now",
+   "next"
+  ]
+ },
+ "camera": {
+  "fields": [
+   "name",
+   "sub"
+  ]
+ },
+ "chart": {
+  "fields": [
+   "kind",
+   "labels",
+   "values",
+   "series",
+   "unit",
+   "now",
+   "stack",
+   "ref",
+   "bands",
+   "compare",
+   "group",
+   "agg"
+  ]
+ },
+ "checklist": {
+  "fields": [
+   "bind",
+   "add",
+   "clear",
+   "toggle_action"
+  ]
+ },
+ "choice": {
+  "fields": [
+   "label",
+   "bind",
+   "options",
+   "action"
+  ]
+ },
+ "clock": {
+  "fields": [
+   "format"
+  ]
+ },
+ "compute": {
+  "fields": [
+   "inputs",
+   "outputs"
+  ]
+ },
+ "countdown": {
+  "fields": [
+   "bind",
+   "add"
+  ]
+ },
+ "dice": {
+  "fields": [
+   "sides",
+   "count"
+  ]
+ },
+ "floorplan": {
+  "fields": [
+   "rooms",
+   "select"
+  ]
+ },
+ "flow": {
+  "fields": [
+   "nodes",
+   "links",
+   "unit",
+   "threshold",
+   "devices"
+  ]
+ },
+ "form": {
+  "fields": [
+   "fields",
+   "submit"
+  ]
+ },
+ "gauge": {
+  "fields": [
+   "label",
+   "value",
+   "min",
+   "max",
+   "unit"
+  ]
+ },
+ "heatmap": {
+  "fields": [
+   "rows",
+   "columns",
+   "values",
+   "unit"
+  ]
+ },
+ "media": {
+  "fields": [
+   "title",
+   "artist",
+   "sub",
+   "bind",
+   "duration",
+   "position",
+   "play",
+   "pause",
+   "next",
+   "prev"
+  ]
+ },
+ "notes": {
+  "fields": [
+   "bind",
+   "placeholder"
+  ]
+ },
+ "notice": {
+  "fields": [
+   "tone",
+   "text"
+  ]
+ },
+ "picker": {
+  "fields": [
+   "label",
+   "options"
+  ]
+ },
+ "rings": {
+  "fields": [
+   "items"
+  ]
+ },
+ "room": {
+  "fields": [
+   "items",
+   "unit"
+  ]
+ },
+ "rows": {
+  "fields": [
+   "items",
+   "limit",
+   "empty"
+  ]
+ },
+ "sankey": {
+  "fields": [
+   "nodes",
+   "links",
+   "unit",
+   "other"
+  ]
+ },
+ "schedule": {
+  "fields": [
+   "bind",
+   "sunrise",
+   "sunset",
+   "action"
+  ]
+ },
+ "slider": {
+  "fields": [
+   "label",
+   "bind",
+   "min",
+   "max",
+   "step",
+   "unit",
+   "action"
+  ]
+ },
+ "stats": {
+  "fields": [
+   "items"
+  ]
+ },
+ "stepper": {
+  "fields": [
+   "label",
+   "bind",
+   "step",
+   "min",
+   "max",
+   "unit",
+   "action"
+  ]
+ },
+ "stopwatch": {
+  "fields": []
+ },
+ "sun": {
+  "fields": [
+   "sunrise",
+   "sunset",
+   "dawn",
+   "dusk",
+   "noon",
+   "now"
+  ]
+ },
+ "table": {
+  "fields": [
+   "columns",
+   "rows"
+  ]
+ },
+ "tally": {
+  "fields": [
+   "items",
+   "action"
+  ]
+ },
+ "text": {
+  "fields": [
+   "text"
+  ]
+ },
+ "thermostat": {
+  "fields": [
+   "label",
+   "current",
+   "bind",
+   "min",
+   "max",
+   "step",
+   "unit",
+   "mode",
+   "hvac",
+   "sub",
+   "presets",
+   "action"
+  ]
+ },
+ "tile": {
+  "fields": [
+   "icon",
+   "name",
+   "state",
+   "on",
+   "tone",
+   "feature",
+   "action"
+  ]
+ },
+ "timer": {
+  "fields": [
+   "label",
+   "bind",
+   "seconds",
+   "style",
+   "start",
+   "cancel"
+  ]
+ },
+ "weather": {
+  "fields": [
+   "condition",
+   "temp",
+   "unit",
+   "sub",
+   "forecast",
+   "hourly",
+   "ranges",
+   "sunrise",
+   "sunset"
+  ]
+ },
+ "zones": {
+  "fields": [
+   "items"
+  ]
+ }
+}

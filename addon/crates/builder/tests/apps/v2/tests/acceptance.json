@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "fixtures": {
+    "states": [
+      { "entity_id": "light.kitchen", "state": "on", "attributes": { "friendly_name": "Kitchen" } }
+    ],
+    "fetch": [
+      { "method": "GET", "url": "https://api.example.com/v1/forecast", "status": 200, "content_type": "application/json", "body": "{}" }
+    ]
+  },
+  "tests": [
+    {
+      "name": "switches the kitchen off",
+      "checks": [0],
+      "viewports": ["phone", "desktop"],
+      "steps": [
+        { "expect_text": "Kitchen" },
+        { "click": { "role": "button", "name": "Switch the kitchen off" } },
+        { "advance": 500 },
+        { "expect_text": "Off" }
+      ],
+      "expect": {
+        "calls": [{ "service": "light.turn_off", "target": ["light.kitchen"] }],
+        "forbid": ["light.turn_on"]
+      }
+    }
+  ]
+}

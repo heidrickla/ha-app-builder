@@ -1,0 +1,243 @@
+#include <tunables/global>
+
+# The warden (ab-warden) and the builder run as root in this profile. The warden starts the
+# builder and every child the builder asks for, each kind under its own child profile so that
+# neither inherits root's rights over /data:
+#   agent     Claude Code and Codex (uid 1001) and what they run: git, ripgrep, a shell
+#   chromium  headless Chromium for the page checks (uid 1002)
+#   broker    the HA broker, the one process that holds Home Assistant's token (uid 1004)
+# Every program the code starts is listed in crates/programs; its test fails when a program
+# has no exec rule here.
+
+# Supervisor renames this profile to the add-on's slug (local_app_builder for a local install)
+# and rewrites only the line below, so no rule names the profile literally: the profile's own
+# rules use @{profile_name}, and its children match their parent as *app_builder.
+profile app_builder flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+  #include <abstractions/nameservice>
+  #include <abstractions/ssl_certs>
+
+  # The warden starts as root and runs the agents and Chromium as uids 1001 and 1002. It keeps
+  # chown, fsetid, kill, setgid and setuid (crates/warden/src/caps.rs), and uses setpcap once,
+  # to cut the bounding set. The builder still runs as root and uses dac_override besides.
+  capability chown,
+  capability dac_override,
+  capability fsetid,
+  capability kill,
+  capability setgid,
+  capability setpcap,
+  capability setuid,
+
+  signal (send) set=(kill,term,int,hup,cont,stop) peer=@{profile_name}//agent,
+  signal (send) set=(kill,term,int,hup,cont,stop) peer=@{profile_name}//chromium,
+  signal (send) set=(kill,term,int,hup,cont,stop) peer=@{profile_name}//broker,
+  signal (send) set=(kill,term,int,hup,cont,stop) peer=@{profile_name},
+  signal (receive) set=(kill,term,int,hup,cont,stop),
+  ptrace (read,trace) peer=@{profile_name},
+
+  # Docker's init (init: true), the warden, which also runs itself as the sweep helper, the
+  # terminal helper and the place worker (as a lower user, with no capability), and the builder
+  # it starts.
+  /sbin/docker-init ix,
+  /dev/init ix,
+  /opt/app-builder/ r,
+  /opt/app-builder/** r,
+  /opt/app-builder/ab-warden ix,
+  /opt/app-builder/app-builder ix,
+  # The HA broker, which the warden starts as uid 1004 at its start.
+  /opt/app-builder/ab-broker Cx -> broker,
+
+  # What the warden starts for the builder, each under its own profile. A program on a terminal
+  # starts as the warden's terminal helper, which becomes the program in place.
+  /usr/local/bin/claude Cx -> agent,
+  /usr/local/bin/codex Cx -> agent,
+  # Alpine's /usr/bin/chromium is a link to this script, and the kernel matches the file it runs.
+  /usr/lib/chromium/chromium-launcher.sh Cx -> chromium,
+
+  # Libraries, certificates and system facts the builder reads.
+  /usr/lib/** mr,
+  /lib/** mr,
+  /usr/share/** r,
+  /etc/ssl/** r,
+  /etc/passwd r,
+  /etc/group r,
+  /etc/hosts r,
+  /etc/resolv.conf r,
+  /proc/ r,
+  /proc/** r,
+  /proc/sys/kernel/** r,
+  owner /proc/*/fd/ r,
+  /sys/fs/cgroup/** r,
+  /dev/null rw,
+  /dev/zero r,
+  /dev/urandom r,
+  /dev/random r,
+  /dev/tty rw,
+  # The Claude sign-in terminal: the builder holds the master side.
+  /dev/ptmx rw,
+  /dev/pts/ r,
+  /dev/pts/* rw,
+
+  # State, workspaces, scratch.
+  /data/ rw,
+  /data/** rwkl,
+  /tmp/** rwkl,
+  /run/** rwk,
+
+  # Listens for ingress; reaches Home Assistant, the providers and a local model.
+  network inet stream,
+  network inet6 stream,
+  network inet dgram,
+  network inet6 dgram,
+  network unix stream,
+  network unix dgram,
+  # The channels between the warden, the builder and the HA broker.
+  network unix seqpacket,
+  network netlink raw,
+
+  # Claude Code and Codex. They read the image, write only their own home and the workspaces,
+  # and cannot reach the builder's settings, the options file or Chromium's directory.
+  profile agent flags=(attach_disconnected,mediate_deleted) {
+    #include <abstractions/base>
+    #include <abstractions/nameservice>
+    #include <abstractions/ssl_certs>
+
+    signal (receive) set=(kill,term,int,hup,cont,stop) peer=*app_builder,
+
+    /usr/local/bin/claude mrix,
+    /usr/local/bin/codex mrix,
+    /usr/bin/git ix,
+    /usr/libexec/git-core/** mrix,
+    /usr/bin/rg ix,
+    # A script's interpreter is read and mapped under the profile that runs the script.
+    /bin/busybox mrix,
+    /usr/bin/getconf ix,
+
+    /opt/app-builder/** r,
+    /usr/lib/** mr,
+    /lib/** mr,
+    /usr/share/** r,
+    /etc/ssl/** r,
+    /etc/passwd r,
+    /etc/group r,
+    /etc/hosts r,
+    /etc/resolv.conf r,
+    /etc/gitconfig r,
+    /proc/ r,
+    /proc/** r,
+    /proc/sys/kernel/** r,
+    owner /proc/*/fd/ r,
+    # Read-only CPU facts: Node and Rust runtimes size their thread pools from them.
+    /sys/devices/system/cpu/** r,
+    /sys/fs/cgroup/** r,
+    /dev/null rw,
+    /dev/zero r,
+    /dev/urandom r,
+    /dev/random r,
+    /dev/tty rw,
+    /dev/pts/* rw,
+
+    /data/agent/** rwkl,
+    /data/work/** rwkl,
+    # The qualification probes' workspaces, homes and model catalogs.
+    /data/cache/qualify/** rwkl,
+    /tmp/** rwkl,
+
+    network inet stream,
+    network inet6 stream,
+    network inet dgram,
+    network inet6 dgram,
+    network unix stream,
+    network unix dgram,
+  }
+
+  # Headless Chromium for the page checks. It reads the image and writes only its run
+  # directory; it has no capabilities and no path to /data/builder, /data/agent or /data/work.
+  profile chromium flags=(attach_disconnected,mediate_deleted) {
+    #include <abstractions/base>
+    #include <abstractions/nameservice>
+    #include <abstractions/ssl_certs>
+
+    signal (receive) set=(kill,term,int,hup,cont,stop) peer=*app_builder,
+
+    /usr/bin/chromium mrix,
+    /usr/lib/chromium/** mrix,
+    # The launcher is a shell script: the kernel reads and maps its interpreter under this
+    # profile, and without `mr` Chromium ended before it printed a line.
+    /bin/busybox mrix,
+
+    /usr/lib/** mr,
+    /lib/** mr,
+    /usr/share/** r,
+    /etc/fonts/** r,
+    /etc/chromium/** r,
+    /etc/ssl/** r,
+    /etc/passwd r,
+    /etc/group r,
+    /etc/hosts r,
+    /etc/resolv.conf r,
+    /proc/ r,
+    /proc/** r,
+    /proc/sys/kernel/** r,
+    owner /proc/*/fd/ r,
+    /sys/devices/system/cpu/** r,
+    /sys/fs/cgroup/** r,
+    /dev/null rw,
+    /dev/zero r,
+    /dev/urandom r,
+    /dev/random r,
+    /dev/shm/** rwk,
+
+    # Chromium's own processes (browser, renderers, zygote) read each other's /proc entries.
+    ptrace (read,trace) peer=@{profile_name},
+    # Read-only: the font cache and the time zone.
+    /var/cache/fontconfig/** r,
+    /etc/localtime r,
+
+    /data/cache/chromium/** rwkl,
+    /tmp/** rwkl,
+
+    network inet stream,
+    network inet6 stream,
+    network unix stream,
+    network unix dgram,
+  }
+
+  # The HA broker. It reads the image and the system's certificates, reaches Home Assistant
+  # (and in Supervisor mode the Supervisor) over the network, and of /data has only its own
+  # state directory, /data/broker.
+  profile broker flags=(attach_disconnected,mediate_deleted) {
+    #include <abstractions/base>
+    #include <abstractions/nameservice>
+    #include <abstractions/ssl_certs>
+
+    signal (receive) set=(kill,term,int,hup,cont,stop) peer=*app_builder,
+
+    /opt/app-builder/ab-broker mr,
+    /usr/lib/** mr,
+    /lib/** mr,
+    /etc/ssl/** r,
+    /etc/hosts r,
+    /etc/resolv.conf r,
+    # Its start checks: its own descriptors and status.
+    owner /proc/*/fd/ r,
+    owner /proc/*/status r,
+    # Read-only CPU facts: the Rust runtime sizes its thread pool from them.
+    /sys/devices/system/cpu/** r,
+    /sys/fs/cgroup/** r,
+    /dev/null rw,
+    /dev/urandom r,
+    # What each app owns, which outlives the broker, reached by opening each directory above.
+    / r,
+    /data/ r,
+    owner /data/broker/ r,
+    owner /data/broker/** rw,
+
+    network inet stream,
+    network inet6 stream,
+    network inet dgram,
+    network inet6 dgram,
+    # Its channel to the builder.
+    network unix seqpacket,
+  }
+}

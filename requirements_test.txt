@@ -1,0 +1,17 @@
+# Carries Home Assistant 2026.10.4 and pytest with its plugins.
+pytest-homeassistant-custom-component==0.13.375
+# The frontend integration is a dependency of app_builder; its requirement
+# at Home Assistant 2026.10.4.
+home-assistant-frontend==20260930.5
+mypy==1.18.2
+ruff==0.15.21
+# Core's service descriptions import its camera and conversation integrations, so
+# their requirements at Home Assistant 2026.10.4 are installed for the enforcement tests.
+PyTurboJPEG==1.8.3
+mutagen==1.48.1
+ha-ffmpeg==3.2.2
+pymicro-vad==1.0.1
+pyspeex-noise==1.0.2
+gazetteer-matcher==1.1.0
+hassil==3.12.1
+home-assistant-intents==2026.10.6

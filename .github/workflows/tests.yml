@@ -1,0 +1,215 @@
+name: Tests
+
+# The same gates as .gitea/workflows (integration.yml, ci.yml and addon.yml), plus the add-on image
+# for each architecture. The forge runs .gitea/workflows; every job here is gated to github.com.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# Each job reads the repository and nothing else.
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: never
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  integration:
+    if: github.server_url == 'https://github.com'
+    name: Integration (ruff, validate, mypy, pytest)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      # Home Assistant 2026.x needs Python 3.14.
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.14.7"
+
+      # The venv path is the one tests/gate.sh uses.
+      - name: venv from requirements_test.txt
+        run: |
+          python -m venv "$HOME/venvs/ha-app-builder"
+          "$HOME/venvs/ha-app-builder/bin/python" -m pip install --quiet --upgrade pip
+          "$HOME/venvs/ha-app-builder/bin/python" -m pip install --quiet -r requirements_test.txt
+
+      - run: bash tests/gate.sh ruff
+      - run: bash tests/gate.sh validate
+      - run: bash tests/gate.sh mypy
+      # Includes the config_flow.py 100 percent check.
+      - run: bash tests/gate.sh pytest
+
+  samples:
+    if: github.server_url == 'https://github.com'
+    name: Samples and tools (root workspace)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      # rustup-init pinned by version and checked against its published digest.
+      - name: toolchain (pinned)
+        shell: bash
+        run: |
+          r=1.29.1
+          i="$RUNNER_TEMP/rustup-init"
+          curl --proto '=https' --tlsv1.2 -sSf -o "$i" "https://static.rust-lang.org/rustup/archive/$r/x86_64-unknown-linux-gnu/rustup-init"
+          echo "dda7234360b7f578ca8b0ddcb80145646fa61a67c1720a5abc7051b35c9fcb71  $i" | sha256sum -c -
+          chmod +x "$i"
+          "$i" -y --profile minimal --default-toolchain 1.98.1 --component clippy,rustfmt
+          "$HOME/.cargo/bin/rustc" --version | grep -F ' 1.98.1 '
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - name: cargo-deny (pinned)
+        run: |
+          v=0.20.2
+          d=cargo-deny-$v-x86_64-unknown-linux-musl
+          curl -sSfL -o "$d.tar.gz" "https://github.com/EmbarkStudios/cargo-deny/releases/download/$v/$d.tar.gz"
+          echo "9f12ed4c49936e09b48bf862b595cde2fe64fcbd9d74dfacac6131ca824c8d5f  $d.tar.gz" | sha256sum -c -
+          tar -xzf "$d.tar.gz" --strip-components=1 -C "$HOME/.cargo/bin" "$d/cargo-deny"
+
+      - name: cargo-nextest (pinned)
+        run: |
+          n=cargo-nextest-0.9.146-x86_64-unknown-linux-musl.tar.gz
+          curl -sSfL -o "$n" "https://github.com/nextest-rs/nextest/releases/download/cargo-nextest-0.9.146/$n"
+          echo "b64617e8640624e8f9ba99819e37d7971154e97836d7ae4774fed4715501a6aa  $n" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/nextest" && tar -xzf "$n" -C "$RUNNER_TEMP/nextest"
+          install -m 755 "$(find "$RUNNER_TEMP/nextest" -type f -name cargo-nextest)" "$HOME/.cargo/bin/"
+
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo nextest run --locked
+      - run: cargo run --locked --release -p samples -- check
+      - run: cargo run --locked --release -p samples -- bundle --check
+      - run: cargo deny check
+      # cargo deny skips path and git crates; deny-patched checks them as their crates.io releases.
+      - run: cargo run --locked -q -p deny-patched -- --config deny.toml -- --locked
+
+  # The add-on's tests run as root with Docker's default capabilities, as the add-on does, so the
+  # job runs in a container (root, those capabilities) and the tests go through nextest.sh.
+  addon:
+    if: github.server_url == 'https://github.com'
+    name: Add-on (format, lint, test, dependencies)
+    runs-on: ubuntu-24.04
+    container:
+      image: ubuntu:24.04@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852
+    permissions:
+      contents: read
+    env:
+      AB_REQUIRE_CHROMIUM: 1
+      AB_CHROMIUM: /opt/chrome-linux64/chrome
+    steps:
+      - name: base packages
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends build-essential ca-certificates curl git tini unzip xz-utils fonts-liberation libasound2t64 libatk-bridge2.0-0t64 libatk1.0-0t64 libcairo2 libcups2t64 libdbus-1-3 libdrm2 libgbm1 libglib2.0-0t64 libnspr4 libnss3 libpango-1.0-0 libx11-6 libxcb1 libxcomposite1 libxdamage1 libxext6 libxfixes3 libxkbcommon0 libxrandr2
+
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: toolchain (pinned)
+        shell: bash
+        run: |
+          r=1.29.1
+          i="$RUNNER_TEMP/rustup-init"
+          curl --proto '=https' --tlsv1.2 -sSf -o "$i" "https://static.rust-lang.org/rustup/archive/$r/x86_64-unknown-linux-gnu/rustup-init"
+          echo "dda7234360b7f578ca8b0ddcb80145646fa61a67c1720a5abc7051b35c9fcb71  $i" | sha256sum -c -
+          chmod +x "$i"
+          "$i" -y --profile minimal --default-toolchain 1.98.1 --component clippy,rustfmt
+          "$HOME/.cargo/bin/rustc" --version | grep -F ' 1.98.1 '
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - name: cargo-deny (pinned)
+        run: |
+          v=0.20.2
+          d=cargo-deny-$v-x86_64-unknown-linux-musl
+          curl -sSfL -o "$d.tar.gz" "https://github.com/EmbarkStudios/cargo-deny/releases/download/$v/$d.tar.gz"
+          echo "9f12ed4c49936e09b48bf862b595cde2fe64fcbd9d74dfacac6131ca824c8d5f  $d.tar.gz" | sha256sum -c -
+          tar -xzf "$d.tar.gz" --strip-components=1 -C "$HOME/.cargo/bin" "$d/cargo-deny"
+
+      - name: cargo-nextest (pinned)
+        run: |
+          n=cargo-nextest-0.9.146-x86_64-unknown-linux-musl.tar.gz
+          curl -sSfL -o "$n" "https://github.com/nextest-rs/nextest/releases/download/cargo-nextest-0.9.146/$n"
+          echo "b64617e8640624e8f9ba99819e37d7971154e97836d7ae4774fed4715501a6aa  $n" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/nextest" && tar -xzf "$n" -C "$RUNNER_TEMP/nextest"
+          install -m 755 "$(find "$RUNNER_TEMP/nextest" -type f -name cargo-nextest)" "$HOME/.cargo/bin/"
+
+      # Chrome for Testing pinned by version and digest; under /opt so uid 1002 can read it.
+      - name: chromium (pinned)
+        run: |
+          v=156.0.8078.47
+          curl -sSfL -o "$RUNNER_TEMP/chrome.zip" "https://storage.googleapis.com/chrome-for-testing-public/$v/linux64/chrome-linux64.zip"
+          echo "e6c94490f0b6b337225aeb2d2a5034858516b7017356980ba94f5176d8774a50  $RUNNER_TEMP/chrome.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/chrome.zip" -d /opt
+          chmod -R a+rX /opt/chrome-linux64
+          if ldd "$AB_CHROMIUM" | grep 'not found'; then exit 1; fi
+          "$AB_CHROMIUM" --version | grep -F "$v"
+
+      # fetch-axe.sh checks the tarball against the pin the Dockerfile uses.
+      - name: axe-core (pinned)
+        run: |
+          sh addon/sdk/test/fetch-axe.sh
+          echo "AB_AXE=$PWD/addon/sdk/test/.axe/axe.min.js" >> "$GITHUB_ENV"
+
+      - run: cargo fmt --manifest-path addon/Cargo.toml --all --check
+      - run: cargo clippy --manifest-path addon/Cargo.toml --locked --workspace --all-targets -- -D warnings
+      - run: sh addon/test-support/nextest.sh --manifest-path addon/Cargo.toml --locked --workspace
+      - run: cd addon && cargo deny check
+      - run: cargo run --locked -q -p deny-patched -- --manifest-path addon/Cargo.toml --config addon/deny.toml -- --locked
+
+  # The image as Supervisor builds it, from addon/ as the context, natively on each architecture.
+  image:
+    if: github.server_url == 'https://github.com'
+    name: Add-on image (${{ matrix.arch }})
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            os: ubuntu-24.04
+          - arch: aarch64
+            os: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: version from config.yaml
+        id: version
+        run: |
+          echo "version=$(sed -n 's/^version: "\(.*\)"$/\1/p' addon/config.yaml)" >> "$GITHUB_OUTPUT"
+
+      - uses: home-assistant/builder/actions/build-image@7412f0023ea9b6e58e8bb5059f1660f51376f49a # 2026.09.0
+        with:
+          arch: ${{ matrix.arch }}
+          context: addon
+          image: ghcr.io/${{ github.repository_owner }}/${{ matrix.arch }}-app-builder
+          image-tags: ${{ steps.version.outputs.version }}
+          version: ${{ steps.version.outputs.version }}
+          container-registry-password: ${{ secrets.GITHUB_TOKEN }}
+          push: "false"
+          load: "true"
+          cosign: "false"
+
+      # The warden starts the builder, which answers its health check with the add-on's version.
+      - name: Run the image
+        env:
+          TAG: ghcr.io/${{ github.repository_owner }}/${{ matrix.arch }}-app-builder:${{ steps.version.outputs.version }}
+        run: |
+          docker run -d --name app-builder-ci "$TAG" > /dev/null
+          for _ in $(seq 1 60); do
+            docker logs app-builder-ci 2>&1 | grep 'listening on 0.0.0.0:8099' > /dev/null && break
+            sleep 2
+          done
+          docker logs app-builder-ci 2>&1 | tail -n 20
+          health=$(docker exec app-builder-ci wget -qO- http://127.0.0.1:8099/api/health)
+          echo "$health"
+          grep -qF '"ok":true' <<< "$health"
+          grep -qF '"version":"${{ steps.version.outputs.version }}"' <<< "$health"

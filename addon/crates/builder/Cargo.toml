@@ -1,0 +1,58 @@
+[package]
+name = "builder"
+version.workspace = true
+description = "The App Builder add-on server"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "builder"
+path = "src/lib.rs"
+
+[[bin]]
+name = "app-builder"
+path = "src/main.rs"
+
+[dependencies]
+agents = { version = "0.4.0", path = "../agents" }
+async-trait.workspace = true
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "json", "query", "ws", "matched-path"] }
+base64.workspace = true
+checks = { version = "0.1.0", path = "../checks" }
+ha = { version = "0.1.0", path = "../ha" }
+harness = { version = "0.1.0", path = "../harness" }
+manifest-rules = { version = "0.1.0", path = "../manifest-rules" }
+programs = { version = "0.1.0", path = "../programs" }
+qualify = { version = "0.1.0", path = "../qualify" }
+qrcode = { version = "0.14.1", default-features = false, features = ["svg"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls-no-provider"] }
+rootfs = { version = "0.1.0", path = "../rootfs" }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+store = { version = "0.1.0", path = "../store" }
+supervise = { version = "0.1.0", path = "../supervise" }
+tokio = { workspace = true, features = ["io-util", "process", "signal"] }
+futures-util.workspace = true
+tokio-util = "0.7"
+tracing.workspace = true
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "ansi"] }
+uuid.workspace = true
+
+[dev-dependencies]
+ha = { version = "0.1.0", path = "../ha", features = ["testing"] }
+# A channel to a broker that never answers.
+protocol = { version = "0.1.0", path = "../protocol" }
+rustix = { version = "1.1", default-features = false, features = ["std", "fs", "net"] }
+# Tests that run as root never sweep the host's real users unless one asks to.
+supervise = { version = "0.1.0", path = "../supervise", features = ["stand-in"] }
+tempfile.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["connect"] }
+tower = { version = "0.5", features = ["util"] }
+
+[lints]
+workspace = true

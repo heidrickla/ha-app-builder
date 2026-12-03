@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solar flow</title>
+<style>
+  main { max-width: 36rem; margin: 0 auto; display: grid; gap: 12px; }
+  h1 { margin: 0; font-size: 1.4rem; font-weight: 500; }
+  dl { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; margin: 0; padding: 16px; border-radius: 12px; border: 1px solid var(--divider-color); background: var(--card-background-color); }
+  dt { color: var(--secondary-text-color); }
+  dd { margin: 0; text-align: right; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Solar flow</h1>
+  <dl id="flows"></dl>
+</main>
+<script type="module">
+  await ha.ready;
+  const rows = [
+    ['sensor.solar_power', 'Solar'],
+    ['sensor.home_power', 'Home'],
+    ['sensor.grid_power', 'Grid'],
+    ['sensor.battery_power', 'Battery'],
+    ['sensor.battery_level', 'Battery level'],
+    ['sensor.heat_pump_power', 'Heat pump'],
+    ['sensor.hot_water_power', 'Hot water'],
+    ['sensor.ev_charger_power', 'EV charger'],
+  ];
+  const list = document.getElementById('flows');
+  const cells = new Map();
+  for (const [id, name] of rows) {
+    const term = document.createElement('dt');
+    term.textContent = name;
+    const value = document.createElement('dd');
+    value.textContent = 'Not available';
+    list.append(term, value);
+    cells.set(id, value);
+  }
+  const show = (id, s) => {
+    const cell = cells.get(id);
+    if (!cell) return;
+    const unit = s?.attributes?.unit_of_measurement ?? '';
+    cell.textContent = !s || s.state === 'unavailable' ? 'Not available' : `${s.state} ${unit}`.trim();
+  };
+  await ha.subscribe((id, next) => show(id, next));
+  for (const [id] of rows) show(id, await ha.state(id));
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+# Setup scripts are an experimental feature of cargo-nextest, which CI pins (addon.yml).
+experimental = ["setup-scripts"]
+
+# No test waits without end: the harness's browser driver bounds each call to Chromium
+# (harness::cdp), and this bounds every test, whatever it waits on. The slowest test took 89 s in
+# CI on 2026-11-26; a hung one ran for six hours before it was killed.
+[profile.default]
+slow-timeout = { period = "60s", terminate-after = 4 }
+
+# Each of these tests starts its own Chromium, so they run one at a time. None is retried: a test
+# that fails once is a failure.
+[test-groups]
+browser = { max-threads = 1 }
+
+[[profile.default.overrides]]
+filter = 'binary(browser) | binary(suite) | binary(click) | binary(e2e) | binary(deadline) | binary(panel) | binary(facts_order)'
+test-group = 'browser'
+
+# The regression gate builds every job of the runner, one after another.
+[[profile.default.overrides]]
+filter = 'binary(regression) & test(every_job_of_the_runner_ends_with_a_verdict_and_the_report_is_kept)'
+slow-timeout = { period = "60s", terminate-after = 20 }
+
+# These end every process of uid 1002 on the host, so no other test may be running a browser.
+[[profile.default.overrides]]
+filter = 'binary(reap)'
+threads-required = 'num-test-threads'
+
+# Root refuses every directory that a lower user can write, /tmp included, so the tests keep
+# their files in the directory rootfs::local::private_dir makes: this script makes it and
+# exports it as TMPDIR, which tempfile reads.
+[scripts.setup.private-tmp]
+command = ['sh', '-c', 'if [ "$(id -u)" = 0 ]; then d=/run; else d=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}; fi; d=$d/abt; mkdir -p -m 0711 "$d" && chmod 0711 "$d" && echo "TMPDIR=$d" >> "$NEXTEST_ENV"']
+
+[[profile.default.scripts]]
+filter = 'all()'
+setup = 'private-tmp'

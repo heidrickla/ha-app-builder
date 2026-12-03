@@ -1,0 +1,36 @@
+{
+  "entity_id": "automation.ab_laundry_timer_done",
+  "config": {
+    "alias": "Laundry done",
+    "description": "",
+    "mode": "single",
+    "triggers": [
+      {
+        "trigger": "state",
+        "entity_id": "timer.ab_laundry_timer_washer",
+        "to": "idle"
+      }
+    ],
+    "conditions": [
+      {
+        "condition": "state",
+        "entity_id": "light.kitchn",
+        "state": "on"
+      }
+    ],
+    "actions": [
+      {
+        "action": "notify.mobile_app_pixel",
+        "data": {
+          "message": "Laundry is done"
+        }
+      },
+      {
+        "action": "light.turn_off",
+        "target": {
+          "entity_id": "light.kitchen"
+        }
+      }
+    ]
+  }
+}

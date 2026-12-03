@@ -1,0 +1,4357 @@
+{
+  "category": {
+    "id": "media",
+    "name": "Media",
+    "icon": "speaker"
+  },
+  "samples": [
+    {
+      "id": "now-playing-all",
+      "name": "Now playing everywhere",
+      "icon": "music",
+      "blurb": "What every speaker is playing, with play, pause and skip on each.",
+      "outcome": "build",
+      "prompt": "Show what's playing on all my speakers, and let me pause or skip.",
+      "reply": "Reads every <code>media_player</code> as a group, so a new speaker shows up without a rebuild. The big card follows the living room; the list below has a play and pause switch for each speaker. The app may call play and pause, next and previous track, and nothing else: it never changes volume or starts new media.",
+      "access": {
+        "reads": [
+          "media_player.*"
+        ],
+        "calls": [
+          "media_player.media_play_pause",
+          "media_player.media_next_track",
+          "media_player.media_previous_track"
+        ]
+      },
+      "checks": [
+        {
+          "when": "The living room plays a song and the kitchen plays radio",
+          "then": "Both appear with title and artist; the card shows the living room track"
+        },
+        {
+          "when": "Tap play and pause on the living room card",
+          "then": "The living room pauses and the toggle turns off",
+          "call": "media_player.media_play_pause",
+          "target": "media_player.living_room"
+        },
+        {
+          "when": "Tap next on the card",
+          "then": "The living room skips to the next track",
+          "call": "media_player.media_next_track",
+          "target": "media_player.living_room"
+        },
+        {
+          "when": "Tap previous on the card",
+          "then": "The living room goes back one track",
+          "call": "media_player.media_previous_track",
+          "target": "media_player.living_room"
+        },
+        {
+          "when": "A new speaker is added to Home Assistant",
+          "then": "It appears in the list without a rebuild"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never changes volume or starts media",
+          "forbid": "media_player.play_media"
+        }
+      ],
+      "preview": {
+        "state": {
+          "pos": 84,
+          "lr": true,
+          "kit": true,
+          "bed": false
+        },
+        "cards": [
+          {
+            "title": "{=lr + kit + bed} of 4 speakers playing",
+            "widgets": [
+              {
+                "type": "media",
+                "title": "Golden Hour Drive",
+                "artist": "The Lanterns",
+                "sub": "Living room",
+                "bind": "lr",
+                "duration": 213,
+                "position": "pos",
+                "play": {
+                  "call": "media_player.media_play_pause",
+                  "target": "media_player.living_room",
+                  "do": [
+                    {
+                      "toggle": "lr"
+                    }
+                  ]
+                },
+                "pause": {
+                  "call": "media_player.media_play_pause",
+                  "target": "media_player.living_room",
+                  "do": [
+                    {
+                      "toggle": "lr"
+                    }
+                  ]
+                },
+                "next": {
+                  "call": "media_player.media_next_track",
+                  "target": "media_player.living_room"
+                },
+                "prev": {
+                  "call": "media_player.media_previous_track",
+                  "target": "media_player.living_room"
+                }
+              },
+              {
+                "type": "rows",
+                "items": [
+                  {
+                    "icon": "speaker",
+                    "name": "Living room",
+                    "sub": "Golden Hour Drive, The Lanterns",
+                    "toggle": "$lr",
+                    "action": {
+                      "call": "media_player.media_play_pause",
+                      "target": "media_player.living_room"
+                    }
+                  },
+                  {
+                    "icon": "speaker",
+                    "name": "Kitchen",
+                    "sub": "Sunday Brunch Radio",
+                    "toggle": "$kit",
+                    "action": {
+                      "call": "media_player.media_play_pause",
+                      "target": "media_player.kitchen"
+                    }
+                  },
+                  {
+                    "icon": "speaker",
+                    "name": "Office",
+                    "sub": "Idle",
+                    "state": "Off"
+                  },
+                  {
+                    "icon": "speaker",
+                    "name": "Bedroom",
+                    "sub": "Paused: Rain on Glass",
+                    "toggle": "$bed",
+                    "action": {
+                      "call": "media_player.media_play_pause",
+                      "target": "media_player.bedroom"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Add a pause everything button",
+          "prompt": "Add a button that pauses everything at once.",
+          "reply": "Added one button that pauses every speaker that is playing. It adds <code>media_player.media_pause</code> to the calls; nothing else changed, and the app still never starts media.",
+          "access": {
+            "reads": [
+              "media_player.*"
+            ],
+            "calls": [
+              "media_player.media_play_pause",
+              "media_player.media_next_track",
+              "media_player.media_previous_track",
+              "media_player.media_pause"
+            ]
+          },
+          "checks": [
+            {
+              "when": "Three speakers are playing and you tap Pause everything",
+              "then": "All three pause and the title says 0 of 4 playing",
+              "call": "media_player.media_pause",
+              "target": "media_player.kitchen"
+            },
+            {
+              "when": "Tap play and pause on the living room card",
+              "then": "Only the living room toggles",
+              "call": "media_player.media_play_pause",
+              "target": "media_player.living_room"
+            },
+            {
+              "when": "A speaker is already paused",
+              "then": "Pause everything leaves it alone"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never starts media",
+              "forbid": "media_player.play_media"
+            }
+          ],
+          "preview": {
+            "state": {
+              "pos": 84,
+              "lr": true,
+              "kit": true,
+              "bed": false
+            },
+            "cards": [
+              {
+                "title": "{=lr + kit + bed} of 4 speakers playing",
+                "widgets": [
+                  {
+                    "type": "media",
+                    "title": "Golden Hour Drive",
+                    "artist": "The Lanterns",
+                    "sub": "Living room",
+                    "bind": "lr",
+                    "duration": 213,
+                    "position": "pos",
+                    "play": {
+                      "call": "media_player.media_play_pause",
+                      "target": "media_player.living_room",
+                      "do": [
+                        {
+                          "toggle": "lr"
+                        }
+                      ]
+                    },
+                    "pause": {
+                      "call": "media_player.media_play_pause",
+                      "target": "media_player.living_room",
+                      "do": [
+                        {
+                          "toggle": "lr"
+                        }
+                      ]
+                    },
+                    "next": {
+                      "call": "media_player.media_next_track",
+                      "target": "media_player.living_room"
+                    },
+                    "prev": {
+                      "call": "media_player.media_previous_track",
+                      "target": "media_player.living_room"
+                    }
+                  },
+                  {
+                    "type": "rows",
+                    "items": [
+                      {
+                        "icon": "speaker",
+                        "name": "Living room",
+                        "sub": "Golden Hour Drive, The Lanterns",
+                        "toggle": "$lr",
+                        "action": {
+                          "call": "media_player.media_play_pause",
+                          "target": "media_player.living_room"
+                        }
+                      },
+                      {
+                        "icon": "speaker",
+                        "name": "Kitchen",
+                        "sub": "Sunday Brunch Radio",
+                        "toggle": "$kit",
+                        "action": {
+                          "call": "media_player.media_play_pause",
+                          "target": "media_player.kitchen"
+                        }
+                      },
+                      {
+                        "icon": "speaker",
+                        "name": "Office",
+                        "sub": "Idle",
+                        "state": "Off"
+                      },
+                      {
+                        "icon": "speaker",
+                        "name": "Bedroom",
+                        "sub": "Paused: Rain on Glass",
+                        "toggle": "$bed",
+                        "action": {
+                          "call": "media_player.media_play_pause",
+                          "target": "media_player.bedroom"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Pause everything",
+                        "icon": "power",
+                        "style": "danger",
+                        "action": {
+                          "call": "media_player.media_pause",
+                          "target": [
+                            "media_player.living_room",
+                            "media_player.kitchen",
+                            "media_player.bedroom"
+                          ],
+                          "do": [
+                            {
+                              "set": "lr",
+                              "to": false
+                            },
+                            {
+                              "set": "kit",
+                              "to": false
+                            },
+                            {
+                              "set": "bed",
+                              "to": false
+                            }
+                          ],
+                          "toast": "Paused 3 speakers"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "tv-remote",
+      "name": "TV remote",
+      "icon": "tv",
+      "blurb": "Power, input, arrow keys and volume for the living room TV on one phone screen.",
+      "outcome": "build",
+      "prompt": "A remote for the living room TV: power, inputs, the arrow pad, back and home, and volume. I keep losing the real one.",
+      "reply": "Built a remote for <code>media_player.living_room_tv</code> and <code>remote.living_room_tv</code>. Power, input choice and volume go through the media player; the arrow pad, OK, back, home and menu send remote commands. The app reads those two entities only and calls the seven services it shows, so it cannot touch other speakers or the lights.",
+      "access": {
+        "reads": [
+          "media_player.living_room_tv",
+          "remote.living_room_tv"
+        ],
+        "calls": [
+          "media_player.turn_on",
+          "media_player.turn_off",
+          "media_player.select_source",
+          "media_player.volume_up",
+          "media_player.volume_down",
+          "media_player.volume_mute",
+          "remote.send_command"
+        ],
+        "sensitive": [
+          "remote.send_command"
+        ]
+      },
+      "grant": {
+        "text": "Allow this app to send commands through <code>remote.living_room_tv</code>. A remote command can be any button the remote knows, so it is never granted by default.",
+        "err": "Grant the remote first, or ask the builder to leave out the arrow pad."
+      },
+      "checks": [
+        {
+          "when": "The TV is off and you tap Power on",
+          "then": "The TV turns on and the pad appears",
+          "call": "media_player.turn_on",
+          "target": "media_player.living_room_tv"
+        },
+        {
+          "when": "Pick Streamer",
+          "then": "The TV switches to HDMI 2",
+          "call": "media_player.select_source",
+          "target": "media_player.living_room_tv"
+        },
+        {
+          "when": "Tap the Down arrow",
+          "then": "The remote sends the down command",
+          "call": "remote.send_command",
+          "target": "remote.living_room_tv"
+        },
+        {
+          "when": "Tap Volume up twice",
+          "then": "The volume rises by two steps",
+          "call": "media_player.volume_up",
+          "target": "media_player.living_room_tv"
+        },
+        {
+          "when": "Tap Mute",
+          "then": "The TV mutes",
+          "call": "media_player.volume_mute",
+          "target": "media_player.living_room_tv"
+        },
+        {
+          "when": "Tap Volume down, then Power off",
+          "then": "The volume drops one step and the TV turns off",
+          "call": "media_player.volume_down",
+          "target": "media_player.living_room_tv"
+        }
+      ],
+      "preview": {
+        "state": {
+          "tv": true,
+          "source": "HDMI 2",
+          "mute": false
+        },
+        "cards": [
+          {
+            "widgets": [
+              {
+                "type": "tile",
+                "icon": "tv",
+                "name": "Living room TV",
+                "state": "{tv|onoff}",
+                "on": "$tv"
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Power on",
+                    "icon": "power",
+                    "style": "primary",
+                    "show": "!$tv",
+                    "action": {
+                      "call": "media_player.turn_on",
+                      "target": "media_player.living_room_tv",
+                      "do": [
+                        {
+                          "set": "tv",
+                          "to": true
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Power off",
+                    "icon": "power",
+                    "style": "danger",
+                    "show": "$tv",
+                    "action": {
+                      "call": "media_player.turn_off",
+                      "target": "media_player.living_room_tv",
+                      "do": [
+                        {
+                          "set": "tv",
+                          "to": false
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "choice",
+                "label": "Input",
+                "bind": "source",
+                "action": {
+                  "call": "media_player.select_source",
+                  "target": "media_player.living_room_tv",
+                  "data": {
+                    "source": "$source"
+                  }
+                },
+                "options": [
+                  {
+                    "value": "HDMI 1",
+                    "label": "Console"
+                  },
+                  {
+                    "value": "HDMI 2",
+                    "label": "Streamer"
+                  },
+                  {
+                    "value": "TV",
+                    "label": "Antenna"
+                  }
+                ],
+                "show": "$tv"
+              },
+              {
+                "type": "buttons",
+                "show": "$tv",
+                "items": [
+                  {
+                    "label": "Up",
+                    "action": {
+                      "call": "remote.send_command",
+                      "target": "remote.living_room_tv",
+                      "data": {
+                        "command": "up"
+                      }
+                    }
+                  },
+                  {
+                    "label": "Left",
+                    "action": {
+                      "call": "remote.send_command",
+                      "target": "remote.living_room_tv",
+                      "data": {
+                        "command": "left"
+                      }
+                    }
+                  },
+                  {
+                    "label": "OK",
+                    "action": {
+                      "call": "remote.send_command",
+                      "target": "remote.living_room_tv",
+                      "data": {
+                        "command": "select"
+                      }
+                    }
+                  },
+                  {
+                    "label": "Right",
+                    "action": {
+                      "call": "remote.send_command",
+                      "target": "remote.living_room_tv",
+                      "data": {
+                        "command": "right"
+                      }
+                    }
+                  },
+                  {
+                    "label": "Down",
+                    "action": {
+                      "call": "remote.send_command",
+                      "target": "remote.living_room_tv",
+                      "data": {
+                        "command": "down"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "buttons",
+                "show": "$tv",
+                "items": [
+                  {
+                    "label": "Back",
+                    "action": {
+                      "call": "remote.send_command",
+                      "target": "remote.living_room_tv",
+                      "data": {
+                        "command": "back"
+                      }
+                    }
+                  },
+                  {
+                    "label": "Home",
+                    "action": {
+                      "call": "remote.send_command",
+                      "target": "remote.living_room_tv",
+                      "data": {
+                        "command": "home"
+                      }
+                    }
+                  },
+                  {
+                    "label": "Menu",
+                    "action": {
+                      "call": "remote.send_command",
+                      "target": "remote.living_room_tv",
+                      "data": {
+                        "command": "menu"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "buttons",
+                "show": "$tv",
+                "items": [
+                  {
+                    "label": "Volume down",
+                    "icon": "speaker",
+                    "action": {
+                      "call": "media_player.volume_down",
+                      "target": "media_player.living_room_tv"
+                    }
+                  },
+                  {
+                    "label": "Mute",
+                    "action": {
+                      "call": "media_player.volume_mute",
+                      "target": "media_player.living_room_tv",
+                      "data": {
+                        "is_volume_muted": "=!mute"
+                      },
+                      "do": [
+                        {
+                          "toggle": "mute"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Volume up",
+                    "icon": "speaker",
+                    "action": {
+                      "call": "media_player.volume_up",
+                      "target": "media_player.living_room_tv"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Add a sleep timer",
+          "prompt": "Add a sleep timer that turns the TV off after 45 minutes.",
+          "reply": "Added a 45 minute sleep timer. The timer is a helper the app owns, <code>timer.tv_sleep</code>, and an automation it owns, <code>automation.tv_sleep_off</code>, turns the TV off when the timer finishes, so it works with the page closed. Cancelling the timer keeps the TV on.",
+          "access": {
+            "reads": [
+              "media_player.living_room_tv",
+              "remote.living_room_tv"
+            ],
+            "calls": [
+              "media_player.turn_on",
+              "media_player.turn_off",
+              "media_player.select_source",
+              "media_player.volume_up",
+              "media_player.volume_down",
+              "media_player.volume_mute",
+              "remote.send_command",
+              "timer.start",
+              "timer.cancel"
+            ],
+            "sensitive": [
+              "remote.send_command"
+            ],
+            "owns": [
+              "timer.tv_sleep",
+              "automation.tv_sleep_off"
+            ]
+          },
+          "grant": {
+            "text": "Allow this app to send commands through <code>remote.living_room_tv</code>. A remote command can be any button the remote knows, so it is never granted by default.",
+            "err": "Grant the remote first, or ask the builder to leave out the arrow pad."
+          },
+          "checks": [
+            {
+              "when": "The TV is on and you start the sleep timer",
+              "then": "A 45:00 countdown begins",
+              "call": "timer.start",
+              "target": "timer.tv_sleep"
+            },
+            {
+              "when": "The timer reaches 0:00 with the page closed",
+              "then": "The TV turns off",
+              "call": "media_player.turn_off",
+              "target": "media_player.living_room_tv"
+            },
+            {
+              "when": "Cancel the timer at 30:00",
+              "then": "The countdown clears and the TV stays on",
+              "call": "timer.cancel",
+              "target": "timer.tv_sleep"
+            },
+            {
+              "when": "Tap the Left arrow",
+              "then": "The remote sends the left command",
+              "call": "remote.send_command",
+              "target": "remote.living_room_tv"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never switches the TV on by itself",
+              "forbid": "remote.turn_on"
+            }
+          ],
+          "preview": {
+            "state": {
+              "tv": true,
+              "source": "HDMI 2",
+              "mute": false,
+              "left": 0
+            },
+            "cards": [
+              {
+                "widgets": [
+                  {
+                    "type": "tile",
+                    "icon": "tv",
+                    "name": "Living room TV",
+                    "state": "{tv|onoff}",
+                    "on": "$tv"
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Power on",
+                        "icon": "power",
+                        "style": "primary",
+                        "show": "!$tv",
+                        "action": {
+                          "call": "media_player.turn_on",
+                          "target": "media_player.living_room_tv",
+                          "do": [
+                            {
+                              "set": "tv",
+                              "to": true
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Power off",
+                        "icon": "power",
+                        "style": "danger",
+                        "show": "$tv",
+                        "action": {
+                          "call": "media_player.turn_off",
+                          "target": "media_player.living_room_tv",
+                          "do": [
+                            {
+                              "set": "tv",
+                              "to": false
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "choice",
+                    "label": "Input",
+                    "bind": "source",
+                    "action": {
+                      "call": "media_player.select_source",
+                      "target": "media_player.living_room_tv",
+                      "data": {
+                        "source": "$source"
+                      }
+                    },
+                    "options": [
+                      {
+                        "value": "HDMI 1",
+                        "label": "Console"
+                      },
+                      {
+                        "value": "HDMI 2",
+                        "label": "Streamer"
+                      },
+                      {
+                        "value": "TV",
+                        "label": "Antenna"
+                      }
+                    ],
+                    "show": "$tv"
+                  },
+                  {
+                    "type": "buttons",
+                    "show": "$tv",
+                    "items": [
+                      {
+                        "label": "Up",
+                        "action": {
+                          "call": "remote.send_command",
+                          "target": "remote.living_room_tv",
+                          "data": {
+                            "command": "up"
+                          }
+                        }
+                      },
+                      {
+                        "label": "Left",
+                        "action": {
+                          "call": "remote.send_command",
+                          "target": "remote.living_room_tv",
+                          "data": {
+                            "command": "left"
+                          }
+                        }
+                      },
+                      {
+                        "label": "OK",
+                        "action": {
+                          "call": "remote.send_command",
+                          "target": "remote.living_room_tv",
+                          "data": {
+                            "command": "select"
+                          }
+                        }
+                      },
+                      {
+                        "label": "Right",
+                        "action": {
+                          "call": "remote.send_command",
+                          "target": "remote.living_room_tv",
+                          "data": {
+                            "command": "right"
+                          }
+                        }
+                      },
+                      {
+                        "label": "Down",
+                        "action": {
+                          "call": "remote.send_command",
+                          "target": "remote.living_room_tv",
+                          "data": {
+                            "command": "down"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "buttons",
+                    "show": "$tv",
+                    "items": [
+                      {
+                        "label": "Back",
+                        "action": {
+                          "call": "remote.send_command",
+                          "target": "remote.living_room_tv",
+                          "data": {
+                            "command": "back"
+                          }
+                        }
+                      },
+                      {
+                        "label": "Home",
+                        "action": {
+                          "call": "remote.send_command",
+                          "target": "remote.living_room_tv",
+                          "data": {
+                            "command": "home"
+                          }
+                        }
+                      },
+                      {
+                        "label": "Menu",
+                        "action": {
+                          "call": "remote.send_command",
+                          "target": "remote.living_room_tv",
+                          "data": {
+                            "command": "menu"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "buttons",
+                    "show": "$tv",
+                    "items": [
+                      {
+                        "label": "Volume down",
+                        "icon": "speaker",
+                        "action": {
+                          "call": "media_player.volume_down",
+                          "target": "media_player.living_room_tv"
+                        }
+                      },
+                      {
+                        "label": "Mute",
+                        "action": {
+                          "call": "media_player.volume_mute",
+                          "target": "media_player.living_room_tv",
+                          "data": {
+                            "is_volume_muted": "=!mute"
+                          },
+                          "do": [
+                            {
+                              "toggle": "mute"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Volume up",
+                        "icon": "speaker",
+                        "action": {
+                          "call": "media_player.volume_up",
+                          "target": "media_player.living_room_tv"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "timer",
+                    "label": "Sleep timer",
+                    "bind": "left",
+                    "seconds": 2700,
+                    "show": "$tv",
+                    "start": {
+                      "call": "timer.start",
+                      "target": "timer.tv_sleep",
+                      "data": {
+                        "duration": "00:45:00"
+                      },
+                      "do": [
+                        {
+                          "set": "left",
+                          "to": 2700
+                        }
+                      ]
+                    },
+                    "cancel": {
+                      "call": "timer.cancel",
+                      "target": "timer.tv_sleep",
+                      "do": [
+                        {
+                          "set": "left",
+                          "to": 0
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "tick": {
+              "left": -1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "volume-by-room",
+      "name": "Volume by room",
+      "icon": "sliders",
+      "blurb": "A slider for every speaker's volume, plus mute and a one-tap quiet mode.",
+      "outcome": "build",
+      "prompt": "volume sliders for each room",
+      "reply": "Reads every <code>media_player</code>, so a new speaker gets a slider without a rebuild. The bars show the level now; the sliders set it when released. The app may set volume and mute only: it cannot play, pause or switch anything on.",
+      "access": {
+        "reads": [
+          "media_player.*"
+        ],
+        "calls": [
+          "media_player.volume_set",
+          "media_player.volume_mute"
+        ]
+      },
+      "checks": [
+        {
+          "when": "Drag the kitchen slider to 45% and release",
+          "then": "The kitchen volume is 0.45 and its bar moves to 45",
+          "call": "media_player.volume_set",
+          "target": "media_player.kitchen"
+        },
+        {
+          "when": "Tap Mute kitchen",
+          "then": "The kitchen mutes and tapping again unmutes",
+          "call": "media_player.volume_mute",
+          "target": "media_player.kitchen"
+        },
+        {
+          "when": "Tap Quiet everywhere",
+          "then": "All four speakers go to 10%",
+          "call": "media_player.volume_set",
+          "target": "media_player.bedroom"
+        },
+        {
+          "when": "A new speaker is added",
+          "then": "It gets a slider without a rebuild"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never starts or stops playback",
+          "forbid": "media_player.media_play"
+        }
+      ],
+      "preview": {
+        "state": {
+          "living": 38,
+          "kitchen": 30,
+          "office": 20,
+          "bedroom": 15,
+          "kmute": false
+        },
+        "cards": [
+          {
+            "title": "Volume by room",
+            "widgets": [
+              {
+                "type": "bars",
+                "items": [
+                  {
+                    "label": "Living room",
+                    "value": "$living",
+                    "max": 100,
+                    "unit": "%"
+                  },
+                  {
+                    "label": "Kitchen",
+                    "value": "$kitchen",
+                    "max": 100,
+                    "unit": "%"
+                  },
+                  {
+                    "label": "Office",
+                    "value": "$office",
+                    "max": 100,
+                    "unit": "%"
+                  },
+                  {
+                    "label": "Bedroom",
+                    "value": "$bedroom",
+                    "max": 100,
+                    "unit": "%"
+                  }
+                ]
+              },
+              {
+                "type": "slider",
+                "label": "Living room",
+                "bind": "living",
+                "min": 0,
+                "max": 100,
+                "step": 5,
+                "unit": "%",
+                "action": {
+                  "call": "media_player.volume_set",
+                  "target": "media_player.living_room",
+                  "data": {
+                    "volume_level": "=living / 100"
+                  }
+                }
+              },
+              {
+                "type": "slider",
+                "label": "Kitchen",
+                "bind": "kitchen",
+                "min": 0,
+                "max": 100,
+                "step": 5,
+                "unit": "%",
+                "action": {
+                  "call": "media_player.volume_set",
+                  "target": "media_player.kitchen",
+                  "data": {
+                    "volume_level": "=kitchen / 100"
+                  }
+                }
+              },
+              {
+                "type": "slider",
+                "label": "Office",
+                "bind": "office",
+                "min": 0,
+                "max": 100,
+                "step": 5,
+                "unit": "%",
+                "action": {
+                  "call": "media_player.volume_set",
+                  "target": "media_player.office",
+                  "data": {
+                    "volume_level": "=office / 100"
+                  }
+                }
+              },
+              {
+                "type": "slider",
+                "label": "Bedroom",
+                "bind": "bedroom",
+                "min": 0,
+                "max": 100,
+                "step": 5,
+                "unit": "%",
+                "action": {
+                  "call": "media_player.volume_set",
+                  "target": "media_player.bedroom",
+                  "data": {
+                    "volume_level": "=bedroom / 100"
+                  }
+                }
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Mute kitchen",
+                    "icon": "speaker",
+                    "action": {
+                      "call": "media_player.volume_mute",
+                      "target": "media_player.kitchen",
+                      "data": {
+                        "is_volume_muted": "=!kmute"
+                      },
+                      "do": [
+                        {
+                          "toggle": "kmute"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Quiet everywhere",
+                    "icon": "moon",
+                    "action": {
+                      "call": "media_player.volume_set",
+                      "target": [
+                        "media_player.living_room",
+                        "media_player.kitchen",
+                        "media_player.office",
+                        "media_player.bedroom"
+                      ],
+                      "data": {
+                        "volume_level": 0.1
+                      },
+                      "do": [
+                        {
+                          "set": "living",
+                          "to": 10
+                        },
+                        {
+                          "set": "kitchen",
+                          "to": 10
+                        },
+                        {
+                          "set": "office",
+                          "to": 10
+                        },
+                        {
+                          "set": "bedroom",
+                          "to": 10
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Cap every room at 60%",
+          "prompt": "The kids keep cranking it. Cap every room at 60%.",
+          "reply": "Sliders now stop at 60%. Because someone can still raise a speaker from its own app, the app also owns an automation, <code>automation.volume_cap</code>, that sets any speaker above 0.6 back to 0.6 within seconds. Access is otherwise the same.",
+          "access": {
+            "reads": [
+              "media_player.*"
+            ],
+            "calls": [
+              "media_player.volume_set",
+              "media_player.volume_mute"
+            ],
+            "owns": [
+              "automation.volume_cap"
+            ]
+          },
+          "checks": [
+            {
+              "when": "Drag the living room slider",
+              "then": "It stops at 60%",
+              "call": "media_player.volume_set",
+              "target": "media_player.living_room"
+            },
+            {
+              "when": "A speaker is raised to 80% from its own app",
+              "then": "Within 5 seconds the automation sets it to 60%",
+              "call": "media_player.volume_set",
+              "target": "media_player.office"
+            },
+            {
+              "when": "A speaker is at 40%",
+              "then": "The automation leaves it alone"
+            },
+            {
+              "when": "Tap Mute kitchen",
+              "then": "The kitchen mutes",
+              "call": "media_player.volume_mute",
+              "target": "media_player.kitchen"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never raises a volume above 0.6",
+              "forbid": "media_player.volume_up"
+            }
+          ],
+          "preview": {
+            "state": {
+              "living": 38,
+              "kitchen": 30,
+              "office": 20,
+              "bedroom": 15,
+              "kmute": false
+            },
+            "cards": [
+              {
+                "title": "Volume by room, capped at 60%",
+                "widgets": [
+                  {
+                    "type": "bars",
+                    "items": [
+                      {
+                        "label": "Living room",
+                        "value": "$living",
+                        "max": 60,
+                        "unit": "%"
+                      },
+                      {
+                        "label": "Kitchen",
+                        "value": "$kitchen",
+                        "max": 60,
+                        "unit": "%"
+                      },
+                      {
+                        "label": "Office",
+                        "value": "$office",
+                        "max": 60,
+                        "unit": "%"
+                      },
+                      {
+                        "label": "Bedroom",
+                        "value": "$bedroom",
+                        "max": 60,
+                        "unit": "%"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "slider",
+                    "label": "Living room",
+                    "bind": "living",
+                    "min": 0,
+                    "max": 60,
+                    "step": 5,
+                    "unit": "%",
+                    "action": {
+                      "call": "media_player.volume_set",
+                      "target": "media_player.living_room",
+                      "data": {
+                        "volume_level": "=living / 100"
+                      }
+                    }
+                  },
+                  {
+                    "type": "slider",
+                    "label": "Kitchen",
+                    "bind": "kitchen",
+                    "min": 0,
+                    "max": 60,
+                    "step": 5,
+                    "unit": "%",
+                    "action": {
+                      "call": "media_player.volume_set",
+                      "target": "media_player.kitchen",
+                      "data": {
+                        "volume_level": "=kitchen / 100"
+                      }
+                    }
+                  },
+                  {
+                    "type": "slider",
+                    "label": "Office",
+                    "bind": "office",
+                    "min": 0,
+                    "max": 60,
+                    "step": 5,
+                    "unit": "%",
+                    "action": {
+                      "call": "media_player.volume_set",
+                      "target": "media_player.office",
+                      "data": {
+                        "volume_level": "=office / 100"
+                      }
+                    }
+                  },
+                  {
+                    "type": "slider",
+                    "label": "Bedroom",
+                    "bind": "bedroom",
+                    "min": 0,
+                    "max": 60,
+                    "step": 5,
+                    "unit": "%",
+                    "action": {
+                      "call": "media_player.volume_set",
+                      "target": "media_player.bedroom",
+                      "data": {
+                        "volume_level": "=bedroom / 100"
+                      }
+                    }
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Mute kitchen",
+                        "icon": "speaker",
+                        "action": {
+                          "call": "media_player.volume_mute",
+                          "target": "media_player.kitchen",
+                          "data": {
+                            "is_volume_muted": "=!kmute"
+                          },
+                          "do": [
+                            {
+                              "toggle": "kmute"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "notice",
+                    "tone": "info",
+                    "text": "Any speaker above 60% is set back to 60% within seconds."
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "group-speakers",
+      "name": "Group speakers",
+      "icon": "swap",
+      "blurb": "Tap rooms on a plan to play the same music in them, and split them again with one button.",
+      "outcome": "build",
+      "prompt": "I want to group the kitchen and patio speakers with the living room one when I'm cooking, and ungroup them after. Something I can tap on my phone.",
+      "reply": "Reads every <code>media_player</code>, so new speakers can join. The plan shows the living room as the lead speaker; tapping a room calls <code>media_player.join</code> to add that speaker to the group, and Ungroup all calls <code>media_player.unjoin</code> on the others. Grouping needs speakers whose integration supports it (Sonos, Cast groups, HomePod, Music Assistant). The app starts and stops no music.",
+      "access": {
+        "reads": [
+          "media_player.*"
+        ],
+        "calls": [
+          "media_player.join",
+          "media_player.unjoin"
+        ]
+      },
+      "checks": [
+        {
+          "when": "The kitchen is on its own and you tap Kitchen on the plan",
+          "then": "The kitchen joins the living room and lights up",
+          "call": "media_player.join",
+          "target": "media_player.living_room"
+        },
+        {
+          "when": "Tap Patio as well",
+          "then": "The group has 3 speakers and the card says so",
+          "call": "media_player.join",
+          "target": "media_player.living_room"
+        },
+        {
+          "when": "Tap Ungroup all",
+          "then": "Every other speaker leaves the group and the plan dims",
+          "call": "media_player.unjoin",
+          "target": "media_player.kitchen"
+        },
+        {
+          "when": "The living room is playing",
+          "then": "The kitchen plays the same track after it joins"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never changes volume or starts media",
+          "forbid": "media_player.play_media"
+        }
+      ],
+      "preview": {
+        "state": {
+          "pos": 84,
+          "kitchen": true,
+          "patio": false,
+          "office": false,
+          "bedroom": false,
+          "playing": true
+        },
+        "cards": [
+          {
+            "title": "Speaker groups",
+            "widgets": [
+              {
+                "type": "floorplan",
+                "rooms": [
+                  {
+                    "name": "Living room",
+                    "x": 0,
+                    "y": 0,
+                    "w": 5,
+                    "h": 4,
+                    "on": true
+                  },
+                  {
+                    "name": "Kitchen",
+                    "x": 5,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4,
+                    "on": "$kitchen",
+                    "action": {
+                      "call": "media_player.join",
+                      "target": "media_player.living_room",
+                      "data": {
+                        "group_members": [
+                          "media_player.kitchen"
+                        ]
+                      },
+                      "do": [
+                        {
+                          "toggle": "kitchen"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "name": "Patio",
+                    "x": 9,
+                    "y": 0,
+                    "w": 3,
+                    "h": 4,
+                    "on": "$patio",
+                    "action": {
+                      "call": "media_player.join",
+                      "target": "media_player.living_room",
+                      "data": {
+                        "group_members": [
+                          "media_player.patio"
+                        ]
+                      },
+                      "do": [
+                        {
+                          "toggle": "patio"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "name": "Office",
+                    "x": 0,
+                    "y": 4,
+                    "w": 5,
+                    "h": 4,
+                    "on": "$office",
+                    "action": {
+                      "call": "media_player.join",
+                      "target": "media_player.living_room",
+                      "data": {
+                        "group_members": [
+                          "media_player.office"
+                        ]
+                      },
+                      "do": [
+                        {
+                          "toggle": "office"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "name": "Bedroom",
+                    "x": 5,
+                    "y": 4,
+                    "w": 7,
+                    "h": 4,
+                    "on": "$bedroom",
+                    "action": {
+                      "call": "media_player.join",
+                      "target": "media_player.living_room",
+                      "data": {
+                        "group_members": [
+                          "media_player.bedroom"
+                        ]
+                      },
+                      "do": [
+                        {
+                          "toggle": "bedroom"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": "Tap a room to add its speaker to the living room group."
+              },
+              {
+                "type": "media",
+                "title": "Golden Hour Drive",
+                "artist": "The Lanterns",
+                "sub": "{=1 + kitchen + patio + office + bedroom} speakers in the group",
+                "bind": "playing",
+                "duration": 213,
+                "position": "pos"
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Ungroup all",
+                    "icon": "swap",
+                    "style": "danger",
+                    "action": {
+                      "call": "media_player.unjoin",
+                      "target": [
+                        "media_player.kitchen",
+                        "media_player.patio",
+                        "media_player.office",
+                        "media_player.bedroom"
+                      ],
+                      "do": [
+                        {
+                          "set": "kitchen",
+                          "to": false
+                        },
+                        {
+                          "set": "patio",
+                          "to": false
+                        },
+                        {
+                          "set": "office",
+                          "to": false
+                        },
+                        {
+                          "set": "bedroom",
+                          "to": false
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Add an Everywhere button",
+          "prompt": "Add an Everywhere button that puts every speaker in one group.",
+          "reply": "Added Everywhere, which joins every other speaker to the living room in one call. Ungroup all still undoes it. The calls are the same two, so access did not change.",
+          "access": {
+            "reads": [
+              "media_player.*"
+            ],
+            "calls": [
+              "media_player.join",
+              "media_player.unjoin"
+            ]
+          },
+          "checks": [
+            {
+              "when": "Tap Everywhere",
+              "then": "All five speakers are in the group and every room lights up",
+              "call": "media_player.join",
+              "target": "media_player.living_room"
+            },
+            {
+              "when": "Tap Ungroup all",
+              "then": "The plan returns to only the living room",
+              "call": "media_player.unjoin",
+              "target": "media_player.patio"
+            },
+            {
+              "when": "Everywhere is tapped twice",
+              "then": "No speaker is joined twice or errors"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never switches a speaker on or off",
+              "forbid": "media_player.turn_on"
+            }
+          ],
+          "preview": {
+            "state": {
+              "pos": 84,
+              "kitchen": true,
+              "patio": false,
+              "office": false,
+              "bedroom": false,
+              "playing": true
+            },
+            "cards": [
+              {
+                "title": "Speaker groups",
+                "widgets": [
+                  {
+                    "type": "floorplan",
+                    "rooms": [
+                      {
+                        "name": "Living room",
+                        "x": 0,
+                        "y": 0,
+                        "w": 5,
+                        "h": 4,
+                        "on": true
+                      },
+                      {
+                        "name": "Kitchen",
+                        "x": 5,
+                        "y": 0,
+                        "w": 4,
+                        "h": 4,
+                        "on": "$kitchen",
+                        "action": {
+                          "call": "media_player.join",
+                          "target": "media_player.living_room",
+                          "data": {
+                            "group_members": [
+                              "media_player.kitchen"
+                            ]
+                          },
+                          "do": [
+                            {
+                              "toggle": "kitchen"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "Patio",
+                        "x": 9,
+                        "y": 0,
+                        "w": 3,
+                        "h": 4,
+                        "on": "$patio",
+                        "action": {
+                          "call": "media_player.join",
+                          "target": "media_player.living_room",
+                          "data": {
+                            "group_members": [
+                              "media_player.patio"
+                            ]
+                          },
+                          "do": [
+                            {
+                              "toggle": "patio"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "Office",
+                        "x": 0,
+                        "y": 4,
+                        "w": 5,
+                        "h": 4,
+                        "on": "$office",
+                        "action": {
+                          "call": "media_player.join",
+                          "target": "media_player.living_room",
+                          "data": {
+                            "group_members": [
+                              "media_player.office"
+                            ]
+                          },
+                          "do": [
+                            {
+                              "toggle": "office"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "Bedroom",
+                        "x": 5,
+                        "y": 4,
+                        "w": 7,
+                        "h": 4,
+                        "on": "$bedroom",
+                        "action": {
+                          "call": "media_player.join",
+                          "target": "media_player.living_room",
+                          "data": {
+                            "group_members": [
+                              "media_player.bedroom"
+                            ]
+                          },
+                          "do": [
+                            {
+                              "toggle": "bedroom"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "Tap a room to add its speaker to the living room group."
+                  },
+                  {
+                    "type": "media",
+                    "title": "Golden Hour Drive",
+                    "artist": "The Lanterns",
+                    "sub": "{=1 + kitchen + patio + office + bedroom} speakers in the group",
+                    "bind": "playing",
+                    "duration": 213,
+                    "position": "pos"
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Everywhere",
+                        "icon": "speaker",
+                        "style": "primary",
+                        "action": {
+                          "call": "media_player.join",
+                          "target": "media_player.living_room",
+                          "data": {
+                            "group_members": [
+                              "media_player.kitchen",
+                              "media_player.patio",
+                              "media_player.office",
+                              "media_player.bedroom"
+                            ]
+                          },
+                          "do": [
+                            {
+                              "set": "kitchen",
+                              "to": true
+                            },
+                            {
+                              "set": "patio",
+                              "to": true
+                            },
+                            {
+                              "set": "office",
+                              "to": true
+                            },
+                            {
+                              "set": "bedroom",
+                              "to": true
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Ungroup all",
+                        "icon": "swap",
+                        "style": "danger",
+                        "action": {
+                          "call": "media_player.unjoin",
+                          "target": [
+                            "media_player.kitchen",
+                            "media_player.patio",
+                            "media_player.office",
+                            "media_player.bedroom"
+                          ],
+                          "do": [
+                            {
+                              "set": "kitchen",
+                              "to": false
+                            },
+                            {
+                              "set": "patio",
+                              "to": false
+                            },
+                            {
+                              "set": "office",
+                              "to": false
+                            },
+                            {
+                              "set": "bedroom",
+                              "to": false
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "weekday-radio",
+      "name": "Weekday morning radio",
+      "icon": "coffee",
+      "blurb": "Starts the kitchen speaker on a favourite station at a set time, Monday to Friday.",
+      "outcome": "build",
+      "prompt": "Every weekday at 6:45 play my morning radio favourite on the kitchen speaker, quietly. I want to change the time from my phone.",
+      "reply": "Built the schedule as an automation the app owns, <code>automation.weekday_radio</code>, with a switch (<code>input_boolean.weekday_radio</code>) and a time helper (<code>input_datetime.weekday_radio_time</code>). It sets the kitchen volume to 25% and then selects the source named Morning radio, which is how a Sonos speaker lists its favourites, Monday to Friday, with the page closed. Deleting the app removes all three. The favourite must already exist on the speaker; the app does not browse for stations.",
+      "access": {
+        "reads": [
+          "media_player.kitchen_speaker"
+        ],
+        "calls": [
+          "input_boolean.turn_on",
+          "input_boolean.turn_off",
+          "input_datetime.set_datetime",
+          "media_player.select_source",
+          "media_player.volume_set"
+        ],
+        "owns": [
+          "automation.weekday_radio",
+          "input_boolean.weekday_radio",
+          "input_datetime.weekday_radio_time"
+        ]
+      },
+      "checks": [
+        {
+          "when": "It is Tuesday 06:45 and the switch is on",
+          "then": "The volume is set to 25%, then the station starts",
+          "call": "media_player.select_source",
+          "target": "media_player.kitchen_speaker"
+        },
+        {
+          "when": "It is Saturday 06:45",
+          "then": "Nothing plays"
+        },
+        {
+          "when": "Pick 7:00",
+          "then": "The time helper changes to 07:00:00 and the list updates",
+          "call": "input_datetime.set_datetime",
+          "target": "input_datetime.weekday_radio_time"
+        },
+        {
+          "when": "Turn it off, then it is Wednesday 06:45",
+          "then": "Nothing plays",
+          "call": "input_boolean.turn_off",
+          "target": "input_boolean.weekday_radio"
+        },
+        {
+          "when": "Turn it on again",
+          "then": "The helper reads on",
+          "call": "input_boolean.turn_on",
+          "target": "input_boolean.weekday_radio"
+        },
+        {
+          "when": "Step the volume to 30%",
+          "then": "The kitchen speaker volume is 0.3",
+          "call": "media_player.volume_set",
+          "target": "media_player.kitchen_speaker"
+        }
+      ],
+      "preview": {
+        "state": {
+          "on": true,
+          "time": "06:45:00",
+          "vol": 25
+        },
+        "cards": [
+          {
+            "title": "Weekday radio",
+            "widgets": [
+              {
+                "type": "tile",
+                "icon": "coffee",
+                "name": "Weekday radio",
+                "state": "{on|onoff}",
+                "on": "$on"
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Turn on",
+                    "style": "primary",
+                    "show": "!$on",
+                    "action": {
+                      "call": "input_boolean.turn_on",
+                      "target": "input_boolean.weekday_radio",
+                      "do": [
+                        {
+                          "set": "on",
+                          "to": true
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Turn off",
+                    "style": "danger",
+                    "show": "$on",
+                    "action": {
+                      "call": "input_boolean.turn_off",
+                      "target": "input_boolean.weekday_radio",
+                      "do": [
+                        {
+                          "set": "on",
+                          "to": false
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "choice",
+                "label": "Wake time",
+                "bind": "time",
+                "action": {
+                  "call": "input_datetime.set_datetime",
+                  "target": "input_datetime.weekday_radio_time",
+                  "data": {
+                    "time": "$time"
+                  }
+                },
+                "options": [
+                  {
+                    "value": "06:30:00",
+                    "label": "6:30"
+                  },
+                  {
+                    "value": "06:45:00",
+                    "label": "6:45"
+                  },
+                  {
+                    "value": "07:00:00",
+                    "label": "7:00"
+                  },
+                  {
+                    "value": "07:30:00",
+                    "label": "7:30"
+                  }
+                ]
+              },
+              {
+                "type": "stepper",
+                "label": "Volume",
+                "bind": "vol",
+                "step": 5,
+                "min": 10,
+                "max": 60,
+                "unit": "%",
+                "action": {
+                  "call": "media_player.volume_set",
+                  "target": "media_player.kitchen_speaker",
+                  "data": {
+                    "volume_level": "=vol / 100"
+                  }
+                }
+              },
+              {
+                "type": "agenda",
+                "show": "$on",
+                "items": [
+                  {
+                    "time": "Mon",
+                    "title": "Morning radio",
+                    "sub": "{time}, kitchen speaker",
+                    "icon": "coffee"
+                  },
+                  {
+                    "time": "Tue",
+                    "title": "Morning radio",
+                    "sub": "{time}, kitchen speaker",
+                    "icon": "coffee"
+                  },
+                  {
+                    "time": "Wed",
+                    "title": "Morning radio",
+                    "sub": "{time}, kitchen speaker",
+                    "icon": "coffee"
+                  },
+                  {
+                    "time": "Thu",
+                    "title": "Morning radio",
+                    "sub": "{time}, kitchen speaker",
+                    "icon": "coffee"
+                  },
+                  {
+                    "time": "Fri",
+                    "title": "Morning radio",
+                    "sub": "{time}, kitchen speaker",
+                    "icon": "coffee"
+                  }
+                ]
+              },
+              {
+                "type": "notice",
+                "tone": "info",
+                "text": "Off. Nothing plays until you turn it on.",
+                "show": "!$on"
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Play it now",
+                    "icon": "play",
+                    "action": {
+                      "call": "media_player.select_source",
+                      "target": "media_player.kitchen_speaker",
+                      "data": {
+                        "source": "Morning radio"
+                      },
+                      "toast": "Playing Morning radio"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Stop it after 45 minutes",
+          "prompt": "Stop it after 45 minutes so it doesn't play all day.",
+          "reply": "The same automation now waits 45 minutes after starting the radio and then stops the kitchen speaker. Stop is also on the page. It adds <code>media_player.media_stop</code> to the calls; the stop only happens if the radio the app started is still playing. The card shows the start and the 07:30 stop on the 24-hour strip and the start is edited by dragging it or typing a time.",
+          "access": {
+            "reads": [
+              "media_player.kitchen_speaker"
+            ],
+            "calls": [
+              "input_boolean.turn_on",
+              "input_boolean.turn_off",
+              "input_datetime.set_datetime",
+              "media_player.select_source",
+              "media_player.volume_set",
+              "media_player.media_stop"
+            ],
+            "owns": [
+              "automation.weekday_radio",
+              "input_boolean.weekday_radio",
+              "input_datetime.weekday_radio_time"
+            ]
+          },
+          "checks": [
+            {
+              "when": "The radio starts at 06:45",
+              "then": "At 07:30 the speaker stops",
+              "call": "media_player.media_stop",
+              "target": "media_player.kitchen_speaker"
+            },
+            {
+              "when": "You start music yourself at 07:20 from another app",
+              "then": "The automation does not stop it"
+            },
+            {
+              "when": "Drag the start to 07:00",
+              "then": "The time helper changes to 07:00:00",
+              "call": "input_datetime.set_datetime",
+              "target": "input_datetime.weekday_radio_time"
+            },
+            {
+              "when": "Tap Stop on the page",
+              "then": "The kitchen speaker stops",
+              "call": "media_player.media_stop",
+              "target": "media_player.kitchen_speaker"
+            },
+            {
+              "when": "It is Tuesday 06:45 and the switch is on",
+              "then": "The station starts",
+              "call": "media_player.select_source",
+              "target": "media_player.kitchen_speaker"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never touches other speakers",
+              "forbid": "media_player.join"
+            }
+          ],
+          "preview": {
+            "state": {
+              "on": true,
+              "vol": 25,
+              "slots": [
+                {
+                  "days": [
+                    "mon",
+                    "tue",
+                    "wed",
+                    "thu",
+                    "fri"
+                  ],
+                  "from": "06:45",
+                  "to": "07:30",
+                  "on": true,
+                  "name": "Morning radio"
+                }
+              ]
+            },
+            "cards": [
+              {
+                "title": "Weekday radio",
+                "widgets": [
+                  {
+                    "type": "tile",
+                    "icon": "coffee",
+                    "name": "Weekday radio",
+                    "state": "{on|onoff}",
+                    "on": "$on"
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Turn on",
+                        "style": "primary",
+                        "show": "!$on",
+                        "action": {
+                          "call": "input_boolean.turn_on",
+                          "target": "input_boolean.weekday_radio",
+                          "do": [
+                            {
+                              "set": "on",
+                              "to": true
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Turn off",
+                        "style": "danger",
+                        "show": "$on",
+                        "action": {
+                          "call": "input_boolean.turn_off",
+                          "target": "input_boolean.weekday_radio",
+                          "do": [
+                            {
+                              "set": "on",
+                              "to": false
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "stepper",
+                    "label": "Volume",
+                    "bind": "vol",
+                    "step": 5,
+                    "min": 10,
+                    "max": 60,
+                    "unit": "%",
+                    "action": {
+                      "call": "media_player.volume_set",
+                      "target": "media_player.kitchen_speaker",
+                      "data": {
+                        "volume_level": "=vol / 100"
+                      }
+                    }
+                  },
+                  {
+                    "type": "schedule",
+                    "bind": "slots",
+                    "sunrise": "07:12",
+                    "sunset": "17:41",
+                    "action": {
+                      "toast": "Schedule saved"
+                    }
+                  },
+                  {
+                    "type": "notice",
+                    "tone": "info",
+                    "text": "Off. Nothing plays until you turn it on.",
+                    "show": "!$on"
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Play it now",
+                        "icon": "play",
+                        "action": {
+                          "call": "media_player.select_source",
+                          "target": "media_player.kitchen_speaker",
+                          "data": {
+                            "source": "Morning radio"
+                          },
+                          "toast": "Playing Morning radio"
+                        }
+                      },
+                      {
+                        "label": "Stop",
+                        "icon": "power",
+                        "style": "danger",
+                        "action": {
+                          "call": "media_player.media_stop",
+                          "target": "media_player.kitchen_speaker"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "notice",
+                    "tone": "info",
+                    "text": "The radio stops 45 minutes after it starts."
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "bedtime-story-timer",
+      "name": "Bedtime story timer",
+      "icon": "moon",
+      "blurb": "Pauses the bedroom speaker when a timer ends so a story does not play all night.",
+      "outcome": "build",
+      "prompt": "Kids fall asleep to an audiobook on the bedroom speaker. I need a timer I can set to 15, 30 or 45 minutes that pauses it. Must work if the tablet screen turns off.",
+      "reply": "The countdown is a timer helper the app owns, <code>timer.bedtime_story</code>, and an owned automation, <code>automation.bedtime_story_pause</code>, pauses <code>media_player.bedroom_speaker</code> when the timer finishes, so it keeps working with the page closed. Cancelling the timer leaves the story playing. The app can pause and resume that one speaker and start and cancel its timer; it cannot change volume.",
+      "access": {
+        "reads": [
+          "media_player.bedroom_speaker"
+        ],
+        "calls": [
+          "timer.start",
+          "timer.cancel",
+          "media_player.media_pause",
+          "media_player.media_play"
+        ],
+        "owns": [
+          "timer.bedtime_story",
+          "automation.bedtime_story_pause"
+        ]
+      },
+      "checks": [
+        {
+          "when": "Tap 30 min",
+          "then": "A 30:00 countdown starts",
+          "call": "timer.start",
+          "target": "timer.bedtime_story"
+        },
+        {
+          "when": "The timer reaches 0:00 with the page closed",
+          "then": "The bedroom speaker pauses",
+          "call": "media_player.media_pause",
+          "target": "media_player.bedroom_speaker"
+        },
+        {
+          "when": "Cancel at 12:00",
+          "then": "The countdown clears and the story keeps playing",
+          "call": "timer.cancel",
+          "target": "timer.bedtime_story"
+        },
+        {
+          "when": "Tap play after the story paused",
+          "then": "The story resumes from where it stopped",
+          "call": "media_player.media_play",
+          "target": "media_player.bedroom_speaker"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never changes volume",
+          "forbid": "media_player.volume_set"
+        }
+      ],
+      "preview": {
+        "state": {
+          "pos": 410,
+          "playing": true,
+          "left": 0,
+          "vol": 30
+        },
+        "tick": {
+          "left": -1
+        },
+        "cards": [
+          {
+            "title": "Bedtime story",
+            "widgets": [
+              {
+                "type": "media",
+                "title": "The Sleepy Lighthouse",
+                "artist": "Bedtime Stories, chapter 3",
+                "sub": "Bedroom speaker",
+                "bind": "playing",
+                "duration": 1260,
+                "position": "pos",
+                "play": {
+                  "call": "media_player.media_play",
+                  "target": "media_player.bedroom_speaker",
+                  "do": [
+                    {
+                      "set": "playing",
+                      "to": true
+                    }
+                  ]
+                },
+                "pause": {
+                  "call": "media_player.media_pause",
+                  "target": "media_player.bedroom_speaker",
+                  "do": [
+                    {
+                      "set": "playing",
+                      "to": false
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "timer",
+                "label": "Pause the story in",
+                "bind": "left",
+                "seconds": 1800,
+                "start": {
+                  "call": "timer.start",
+                  "target": "timer.bedtime_story",
+                  "data": {
+                    "duration": "00:30:00"
+                  },
+                  "do": [
+                    {
+                      "set": "left",
+                      "to": 1800
+                    }
+                  ]
+                },
+                "cancel": {
+                  "call": "timer.cancel",
+                  "target": "timer.bedtime_story",
+                  "do": [
+                    {
+                      "set": "left",
+                      "to": 0
+                    }
+                  ]
+                },
+                "style": "bar"
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "15 min",
+                    "icon": "timer",
+                    "action": {
+                      "call": "timer.start",
+                      "target": "timer.bedtime_story",
+                      "data": {
+                        "duration": "00:15:00"
+                      },
+                      "do": [
+                        {
+                          "set": "left",
+                          "to": 900
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "45 min",
+                    "icon": "timer",
+                    "action": {
+                      "call": "timer.start",
+                      "target": "timer.bedtime_story",
+                      "data": {
+                        "duration": "00:45:00"
+                      },
+                      "do": [
+                        {
+                          "set": "left",
+                          "to": 2700
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Fade the volume out",
+          "prompt": "Fade the volume down over the last 5 minutes instead of stopping suddenly.",
+          "reply": "The owned automation now lowers the bedroom speaker from 30% to 10% in steps over the last 5 minutes, then pauses the story. It adds <code>media_player.volume_set</code> for that one speaker. The pause still happens even if the volume was changed by hand.",
+          "access": {
+            "reads": [
+              "media_player.bedroom_speaker"
+            ],
+            "calls": [
+              "timer.start",
+              "timer.cancel",
+              "media_player.media_pause",
+              "media_player.media_play",
+              "media_player.volume_set"
+            ],
+            "owns": [
+              "timer.bedtime_story",
+              "automation.bedtime_story_pause"
+            ]
+          },
+          "checks": [
+            {
+              "when": "Start a 30 minute timer",
+              "then": "The countdown starts",
+              "call": "timer.start",
+              "target": "timer.bedtime_story"
+            },
+            {
+              "when": "The timer shows 5:00 left",
+              "then": "The volume begins to drop toward 10%",
+              "call": "media_player.volume_set",
+              "target": "media_player.bedroom_speaker"
+            },
+            {
+              "when": "The timer reaches 0:00",
+              "then": "The speaker pauses",
+              "call": "media_player.media_pause",
+              "target": "media_player.bedroom_speaker"
+            },
+            {
+              "when": "The story is paused",
+              "then": "The next evening starts at the old volume of 30%"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never touches other speakers",
+              "forbid": "media_player.join"
+            }
+          ],
+          "preview": {
+            "state": {
+              "pos": 410,
+              "playing": true,
+              "left": 0,
+              "vol": 30
+            },
+            "tick": {
+              "left": -1
+            },
+            "cards": [
+              {
+                "title": "Bedtime story",
+                "widgets": [
+                  {
+                    "type": "media",
+                    "title": "The Sleepy Lighthouse",
+                    "artist": "Bedtime Stories, chapter 3",
+                    "sub": "Bedroom speaker",
+                    "bind": "playing",
+                    "duration": 1260,
+                    "position": "pos",
+                    "play": {
+                      "call": "media_player.media_play",
+                      "target": "media_player.bedroom_speaker",
+                      "do": [
+                        {
+                          "set": "playing",
+                          "to": true
+                        }
+                      ]
+                    },
+                    "pause": {
+                      "call": "media_player.media_pause",
+                      "target": "media_player.bedroom_speaker",
+                      "do": [
+                        {
+                          "set": "playing",
+                          "to": false
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "timer",
+                    "label": "Pause the story in",
+                    "bind": "left",
+                    "seconds": 1800,
+                    "start": {
+                      "call": "timer.start",
+                      "target": "timer.bedtime_story",
+                      "data": {
+                        "duration": "00:30:00"
+                      },
+                      "do": [
+                        {
+                          "set": "left",
+                          "to": 1800
+                        }
+                      ]
+                    },
+                    "cancel": {
+                      "call": "timer.cancel",
+                      "target": "timer.bedtime_story",
+                      "do": [
+                        {
+                          "set": "left",
+                          "to": 0
+                        }
+                      ]
+                    },
+                    "style": "bar"
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "15 min",
+                        "icon": "timer",
+                        "action": {
+                          "call": "timer.start",
+                          "target": "timer.bedtime_story",
+                          "data": {
+                            "duration": "00:15:00"
+                          },
+                          "do": [
+                            {
+                              "set": "left",
+                              "to": 900
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "45 min",
+                        "icon": "timer",
+                        "action": {
+                          "call": "timer.start",
+                          "target": "timer.bedtime_story",
+                          "data": {
+                            "duration": "00:45:00"
+                          },
+                          "do": [
+                            {
+                              "set": "left",
+                              "to": 2700
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "gauge",
+                    "label": "Speaker volume",
+                    "value": "$vol",
+                    "min": 0,
+                    "max": 100,
+                    "unit": "%"
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Test the fade",
+                        "icon": "speaker",
+                        "action": {
+                          "call": "media_player.volume_set",
+                          "target": "media_player.bedroom_speaker",
+                          "data": {
+                            "volume_level": 0.1
+                          },
+                          "do": [
+                            {
+                              "set": "vol",
+                              "to": 10
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "notice",
+                    "tone": "info",
+                    "text": "The last 5 minutes lower the volume from 30% to 10%, then the story pauses."
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "party-playlist",
+      "name": "Party playlist",
+      "icon": "music",
+      "blurb": "Link the living room, kitchen and patio, pick a playlist and set one party volume.",
+      "outcome": "build",
+      "prompt": "Party page: link the living room, kitchen and patio speakers, pick a playlist, shuffle, one volume slider, and a button to split them up at the end.",
+      "reply": "Reads the three speakers by name. Link speakers groups the kitchen and patio under the living room, the playlist choice plays on the living room and follows the group, and the slider sets all three speakers to the same level. End party unjoins the group. The playlists are names the speaker already knows; the app does not browse for music.",
+      "access": {
+        "reads": [
+          "media_player.living_room",
+          "media_player.kitchen",
+          "media_player.patio"
+        ],
+        "calls": [
+          "media_player.join",
+          "media_player.unjoin",
+          "media_player.play_media",
+          "media_player.volume_set",
+          "media_player.shuffle_set"
+        ],
+        "sensitive": [
+          "media_player.play_media"
+        ]
+      },
+      "grant": {
+        "text": "Allow this app to play media through <code>media_player.play_media</code>, which can play any media on the speakers it names, a camera among them.",
+        "err": "Grant these first, or ask the builder for a version without them."
+      },
+      "checks": [
+        {
+          "when": "Tap Link speakers",
+          "then": "The kitchen and patio join the living room",
+          "call": "media_player.join",
+          "target": "media_player.living_room"
+        },
+        {
+          "when": "Pick Barbecue",
+          "then": "The living room plays the playlist and the others follow",
+          "call": "media_player.play_media",
+          "target": "media_player.living_room"
+        },
+        {
+          "when": "Drag the slider to 60% and release",
+          "then": "All three speakers go to 0.6",
+          "call": "media_player.volume_set",
+          "target": "media_player.patio"
+        },
+        {
+          "when": "Tap Shuffle",
+          "then": "Shuffle toggles on the living room",
+          "call": "media_player.shuffle_set",
+          "target": "media_player.living_room"
+        },
+        {
+          "when": "Tap End party",
+          "then": "The kitchen and patio leave the group",
+          "call": "media_player.unjoin",
+          "target": "media_player.kitchen"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never switches a speaker off",
+          "forbid": "media_player.turn_off"
+        }
+      ],
+      "preview": {
+        "state": {
+          "pos": 0,
+          "playing": true,
+          "playlist": "Dance Floor Classics",
+          "vol": 45,
+          "shuffle": true
+        },
+        "cards": [
+          {
+            "title": "Party mode",
+            "widgets": [
+              {
+                "type": "media",
+                "title": "{playlist}",
+                "artist": "Party queue",
+                "sub": "3 speakers linked",
+                "bind": "playing",
+                "duration": 3600,
+                "position": "pos"
+              },
+              {
+                "type": "choice",
+                "label": "Playlist",
+                "bind": "playlist",
+                "action": {
+                  "call": "media_player.play_media",
+                  "target": "media_player.living_room",
+                  "data": {
+                    "media": {
+                      "media_content_id": "$playlist",
+                      "media_content_type": "playlist"
+                    }
+                  },
+                  "do": [
+                    {
+                      "set": "playing",
+                      "to": true
+                    }
+                  ]
+                },
+                "options": [
+                  {
+                    "value": "Dance Floor Classics",
+                    "label": "Dance"
+                  },
+                  {
+                    "value": "Backyard Barbecue",
+                    "label": "Barbecue"
+                  },
+                  {
+                    "value": "Chill Evening",
+                    "label": "Chill"
+                  }
+                ]
+              },
+              {
+                "type": "slider",
+                "label": "Party volume",
+                "bind": "vol",
+                "min": 10,
+                "max": 70,
+                "step": 5,
+                "unit": "%",
+                "action": {
+                  "call": "media_player.volume_set",
+                  "target": [
+                    "media_player.living_room",
+                    "media_player.kitchen",
+                    "media_player.patio"
+                  ],
+                  "data": {
+                    "volume_level": "=vol / 100"
+                  }
+                }
+              },
+              {
+                "type": "bars",
+                "items": [
+                  {
+                    "label": "Living room",
+                    "value": "$vol",
+                    "max": 100,
+                    "unit": "%"
+                  },
+                  {
+                    "label": "Kitchen",
+                    "value": "$vol",
+                    "max": 100,
+                    "unit": "%"
+                  },
+                  {
+                    "label": "Patio",
+                    "value": "$vol",
+                    "max": 100,
+                    "unit": "%"
+                  }
+                ]
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Link speakers",
+                    "icon": "swap",
+                    "style": "primary",
+                    "action": {
+                      "call": "media_player.join",
+                      "target": "media_player.living_room",
+                      "data": {
+                        "group_members": [
+                          "media_player.kitchen",
+                          "media_player.patio"
+                        ]
+                      },
+                      "toast": "Kitchen and patio joined"
+                    }
+                  },
+                  {
+                    "label": "Shuffle",
+                    "icon": "swap",
+                    "action": {
+                      "call": "media_player.shuffle_set",
+                      "target": "media_player.living_room",
+                      "data": {
+                        "shuffle": "=!shuffle"
+                      },
+                      "do": [
+                        {
+                          "toggle": "shuffle"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "End party",
+                    "icon": "power",
+                    "style": "danger",
+                    "action": {
+                      "call": "media_player.unjoin",
+                      "target": [
+                        "media_player.kitchen",
+                        "media_player.patio"
+                      ],
+                      "do": [
+                        {
+                          "set": "playing",
+                          "to": false
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Turn it down after 10pm",
+          "prompt": "Turn the volume down to 25% at 10pm so the neighbours stay happy.",
+          "reply": "Added an owned automation, <code>automation.party_quiet_hours</code>: at 22:00 it sets all three speakers to 25% if any are playing. The calls are the same, so access did not widen. Anyone can still raise the volume by hand afterward.",
+          "access": {
+            "reads": [
+              "media_player.living_room",
+              "media_player.kitchen",
+              "media_player.patio"
+            ],
+            "calls": [
+              "media_player.join",
+              "media_player.unjoin",
+              "media_player.play_media",
+              "media_player.volume_set",
+              "media_player.shuffle_set"
+            ],
+            "owns": [
+              "automation.party_quiet_hours"
+            ],
+            "sensitive": [
+              "media_player.play_media"
+            ]
+          },
+          "grant": {
+            "text": "Allow this app to play media through <code>media_player.play_media</code>, which can play any media on the speakers it names, a camera among them.",
+            "err": "Grant these first, or ask the builder for a version without them."
+          },
+          "checks": [
+            {
+              "when": "It is 22:00 and the patio is playing at 60%",
+              "then": "All three speakers go to 25%",
+              "call": "media_player.volume_set",
+              "target": "media_player.patio"
+            },
+            {
+              "when": "It is 22:00 and nothing is playing",
+              "then": "The automation changes nothing"
+            },
+            {
+              "when": "Tap Link speakers",
+              "then": "The kitchen and patio join",
+              "call": "media_player.join",
+              "target": "media_player.living_room"
+            },
+            {
+              "when": "Pick Chill",
+              "then": "The playlist changes",
+              "call": "media_player.play_media",
+              "target": "media_player.living_room"
+            },
+            {
+              "when": "Tap Shuffle",
+              "then": "Shuffle toggles",
+              "call": "media_player.shuffle_set",
+              "target": "media_player.living_room"
+            },
+            {
+              "when": "Tap End party",
+              "then": "The group splits",
+              "call": "media_player.unjoin",
+              "target": "media_player.kitchen"
+            }
+          ],
+          "preview": {
+            "state": {
+              "pos": 0,
+              "playing": true,
+              "playlist": "Dance Floor Classics",
+              "vol": 45,
+              "shuffle": true
+            },
+            "cards": [
+              {
+                "title": "Party mode",
+                "widgets": [
+                  {
+                    "type": "media",
+                    "title": "{playlist}",
+                    "artist": "Party queue",
+                    "sub": "3 speakers linked",
+                    "bind": "playing",
+                    "duration": 3600,
+                    "position": "pos"
+                  },
+                  {
+                    "type": "choice",
+                    "label": "Playlist",
+                    "bind": "playlist",
+                    "action": {
+                      "call": "media_player.play_media",
+                      "target": "media_player.living_room",
+                      "data": {
+                        "media": {
+                          "media_content_id": "$playlist",
+                          "media_content_type": "playlist"
+                        }
+                      },
+                      "do": [
+                        {
+                          "set": "playing",
+                          "to": true
+                        }
+                      ]
+                    },
+                    "options": [
+                      {
+                        "value": "Dance Floor Classics",
+                        "label": "Dance"
+                      },
+                      {
+                        "value": "Backyard Barbecue",
+                        "label": "Barbecue"
+                      },
+                      {
+                        "value": "Chill Evening",
+                        "label": "Chill"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "slider",
+                    "label": "Party volume",
+                    "bind": "vol",
+                    "min": 10,
+                    "max": 70,
+                    "step": 5,
+                    "unit": "%",
+                    "action": {
+                      "call": "media_player.volume_set",
+                      "target": [
+                        "media_player.living_room",
+                        "media_player.kitchen",
+                        "media_player.patio"
+                      ],
+                      "data": {
+                        "volume_level": "=vol / 100"
+                      }
+                    }
+                  },
+                  {
+                    "type": "bars",
+                    "items": [
+                      {
+                        "label": "Living room",
+                        "value": "$vol",
+                        "max": 100,
+                        "unit": "%"
+                      },
+                      {
+                        "label": "Kitchen",
+                        "value": "$vol",
+                        "max": 100,
+                        "unit": "%"
+                      },
+                      {
+                        "label": "Patio",
+                        "value": "$vol",
+                        "max": 100,
+                        "unit": "%"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Link speakers",
+                        "icon": "swap",
+                        "style": "primary",
+                        "action": {
+                          "call": "media_player.join",
+                          "target": "media_player.living_room",
+                          "data": {
+                            "group_members": [
+                              "media_player.kitchen",
+                              "media_player.patio"
+                            ]
+                          },
+                          "toast": "Kitchen and patio joined"
+                        }
+                      },
+                      {
+                        "label": "Shuffle",
+                        "icon": "swap",
+                        "action": {
+                          "call": "media_player.shuffle_set",
+                          "target": "media_player.living_room",
+                          "data": {
+                            "shuffle": "=!shuffle"
+                          },
+                          "do": [
+                            {
+                              "toggle": "shuffle"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "End party",
+                        "icon": "power",
+                        "style": "danger",
+                        "action": {
+                          "call": "media_player.unjoin",
+                          "target": [
+                            "media_player.kitchen",
+                            "media_player.patio"
+                          ],
+                          "do": [
+                            {
+                              "set": "playing",
+                              "to": false
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "notice",
+                    "tone": "info",
+                    "text": "After 22:00 the volume drops to 25% in every linked speaker."
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "house-announcements",
+      "name": "House announcements",
+      "icon": "bell",
+      "blurb": "Type a message or tap a preset and every room's voice satellite says it.",
+      "outcome": "build",
+      "prompt": "A page to announce things around the house. Dinner's ready, time to leave, or a typed message. Voice satellites, and also the patio speaker.",
+      "reply": "Reads every <code>assist_satellite</code> and the speech service <code>tts.piper</code>. Announce calls <code>assist_satellite.announce</code>, which plays the message on a satellite and returns the satellite to what it was doing. The patio speaker has no microphone, so it speaks through <code>tts.speak</code> instead. The app cannot start a conversation or ask questions; it only speaks.",
+      "access": {
+        "reads": [
+          "assist_satellite.*",
+          "tts.piper",
+          "media_player.patio"
+        ],
+        "calls": [
+          "assist_satellite.announce",
+          "tts.speak"
+        ],
+        "sensitive": [
+          "assist_satellite.announce"
+        ]
+      },
+      "grant": {
+        "text": "Allow this app to make announcements through <code>assist_satellite.announce</code>, which can also play any media on the satellites.",
+        "err": "Grant these first, or ask the builder for a version without them."
+      },
+      "checks": [
+        {
+          "when": "Tap Dinner is ready",
+          "then": "The kitchen satellite says the message",
+          "call": "assist_satellite.announce",
+          "target": "assist_satellite.kitchen"
+        },
+        {
+          "when": "Type Time to go and press Announce",
+          "then": "The typed text is spoken",
+          "call": "assist_satellite.announce",
+          "target": "assist_satellite.living_room"
+        },
+        {
+          "when": "Tap Say it on the patio",
+          "then": "The patio speaker says the message",
+          "call": "tts.speak",
+          "target": "tts.piper"
+        },
+        {
+          "when": "A satellite is in the middle of a conversation",
+          "then": "The announcement waits or the app shows it as busy"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never starts a conversation",
+          "forbid": "assist_satellite.start_conversation"
+        }
+      ],
+      "preview": {
+        "state": {
+          "msg": "",
+          "last": ""
+        },
+        "cards": [
+          {
+            "title": "Announce to the house",
+            "widgets": [
+              {
+                "type": "form",
+                "fields": [
+                  {
+                    "label": "Message",
+                    "bind": "msg",
+                    "kind": "text"
+                  }
+                ],
+                "submit": {
+                  "label": "Announce",
+                  "action": {
+                    "call": "assist_satellite.announce",
+                    "target": "assist_satellite.kitchen",
+                    "data": {
+                      "message": "$msg"
+                    },
+                    "do": [
+                      {
+                        "set": "last",
+                        "to": "$msg"
+                      }
+                    ],
+                    "toast": "Announced"
+                  }
+                }
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Dinner is ready",
+                    "icon": "fork",
+                    "style": "primary",
+                    "action": {
+                      "call": "assist_satellite.announce",
+                      "target": "assist_satellite.kitchen",
+                      "data": {
+                        "message": "Dinner is ready"
+                      },
+                      "do": [
+                        {
+                          "set": "last",
+                          "to": "Dinner is ready"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Time to go",
+                    "icon": "car",
+                    "action": {
+                      "call": "assist_satellite.announce",
+                      "target": "assist_satellite.living_room",
+                      "data": {
+                        "message": "Time to go, shoes on"
+                      },
+                      "do": [
+                        {
+                          "set": "last",
+                          "to": "Time to go"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Say it on the patio",
+                    "icon": "speaker",
+                    "action": {
+                      "call": "tts.speak",
+                      "target": "tts.piper",
+                      "data": {
+                        "media_player_entity_id": "media_player.patio",
+                        "message": "Dinner in ten minutes"
+                      },
+                      "do": [
+                        {
+                          "set": "last",
+                          "to": "Dinner in ten minutes"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "rows",
+                "items": [
+                  {
+                    "icon": "speaker",
+                    "name": "Kitchen",
+                    "sub": "Voice satellite",
+                    "state": "Ready",
+                    "tone": "ok"
+                  },
+                  {
+                    "icon": "speaker",
+                    "name": "Living room",
+                    "sub": "Voice satellite",
+                    "state": "Ready",
+                    "tone": "ok"
+                  },
+                  {
+                    "icon": "speaker",
+                    "name": "Office",
+                    "sub": "Voice satellite",
+                    "state": "Ready",
+                    "tone": "ok"
+                  },
+                  {
+                    "icon": "speaker",
+                    "name": "Bedroom",
+                    "sub": "Voice satellite",
+                    "state": "Ready",
+                    "tone": "ok"
+                  },
+                  {
+                    "icon": "speaker",
+                    "name": "Kids room",
+                    "sub": "Voice satellite",
+                    "state": "Ready",
+                    "tone": "ok"
+                  }
+                ]
+              },
+              {
+                "type": "agenda",
+                "items": [
+                  {
+                    "time": "18:05",
+                    "title": "Dinner is ready",
+                    "sub": "Kitchen",
+                    "icon": "fork"
+                  },
+                  {
+                    "time": "07:40",
+                    "title": "Time to go, shoes on",
+                    "sub": "Living room",
+                    "icon": "car"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Only downstairs, never bedrooms",
+          "prompt": "Only announce downstairs. Never in the bedrooms or the kids' room.",
+          "reply": "Narrowed the reads from every satellite to the kitchen, living room and office satellites by name. A satellite added upstairs will not appear, and the app cannot announce on it. The calls are the same.",
+          "access": {
+            "reads": [
+              "assist_satellite.kitchen",
+              "assist_satellite.living_room",
+              "assist_satellite.office",
+              "tts.piper",
+              "media_player.patio"
+            ],
+            "calls": [
+              "assist_satellite.announce",
+              "tts.speak"
+            ],
+            "sensitive": [
+              "assist_satellite.announce"
+            ]
+          },
+          "grant": {
+            "text": "Allow this app to make announcements through <code>assist_satellite.announce</code>, which can also play any media on the satellites.",
+            "err": "Grant these first, or ask the builder for a version without them."
+          },
+          "checks": [
+            {
+              "when": "Tap Dinner is ready",
+              "then": "Only the kitchen satellite speaks",
+              "call": "assist_satellite.announce",
+              "target": "assist_satellite.kitchen"
+            },
+            {
+              "when": "A new bedroom satellite is added",
+              "then": "It does not appear and nothing is announced there"
+            },
+            {
+              "when": "Tap Say it on the patio",
+              "then": "The patio speaks",
+              "call": "tts.speak",
+              "target": "tts.piper"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never asks a question on a satellite",
+              "forbid": "assist_satellite.ask_question"
+            }
+          ],
+          "preview": {
+            "state": {
+              "msg": "",
+              "last": ""
+            },
+            "cards": [
+              {
+                "title": "Announce to the house",
+                "widgets": [
+                  {
+                    "type": "form",
+                    "fields": [
+                      {
+                        "label": "Message",
+                        "bind": "msg",
+                        "kind": "text"
+                      }
+                    ],
+                    "submit": {
+                      "label": "Announce",
+                      "action": {
+                        "call": "assist_satellite.announce",
+                        "target": "assist_satellite.kitchen",
+                        "data": {
+                          "message": "$msg"
+                        },
+                        "do": [
+                          {
+                            "set": "last",
+                            "to": "$msg"
+                          }
+                        ],
+                        "toast": "Announced"
+                      }
+                    }
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Dinner is ready",
+                        "icon": "fork",
+                        "style": "primary",
+                        "action": {
+                          "call": "assist_satellite.announce",
+                          "target": "assist_satellite.kitchen",
+                          "data": {
+                            "message": "Dinner is ready"
+                          },
+                          "do": [
+                            {
+                              "set": "last",
+                              "to": "Dinner is ready"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Time to go",
+                        "icon": "car",
+                        "action": {
+                          "call": "assist_satellite.announce",
+                          "target": "assist_satellite.living_room",
+                          "data": {
+                            "message": "Time to go, shoes on"
+                          },
+                          "do": [
+                            {
+                              "set": "last",
+                              "to": "Time to go"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Say it on the patio",
+                        "icon": "speaker",
+                        "action": {
+                          "call": "tts.speak",
+                          "target": "tts.piper",
+                          "data": {
+                            "media_player_entity_id": "media_player.patio",
+                            "message": "Dinner in ten minutes"
+                          },
+                          "do": [
+                            {
+                              "set": "last",
+                              "to": "Dinner in ten minutes"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "rows",
+                    "items": [
+                      {
+                        "icon": "speaker",
+                        "name": "Kitchen",
+                        "sub": "Voice satellite",
+                        "state": "Ready",
+                        "tone": "ok"
+                      },
+                      {
+                        "icon": "speaker",
+                        "name": "Living room",
+                        "sub": "Voice satellite",
+                        "state": "Ready",
+                        "tone": "ok"
+                      },
+                      {
+                        "icon": "speaker",
+                        "name": "Office",
+                        "sub": "Voice satellite",
+                        "state": "Ready",
+                        "tone": "ok"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "agenda",
+                    "items": [
+                      {
+                        "time": "18:05",
+                        "title": "Dinner is ready",
+                        "sub": "Kitchen",
+                        "icon": "fork"
+                      },
+                      {
+                        "time": "07:40",
+                        "title": "Time to go, shoes on",
+                        "sub": "Living room",
+                        "icon": "car"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "movie-mode",
+      "name": "Movie mode",
+      "icon": "play",
+      "blurb": "Dims the living room lights, turns on the TV and switches to the streamer in one tap.",
+      "outcome": "build",
+      "prompt": "Movie mode for the living room: dim the ceiling light way down, lamp off, TV on and switched to the streamer. And a button to put it all back.",
+      "reply": "Reads only the living room ceiling light, the lamp and the TV, by name. Start movie dims the ceiling to 5%, switches the lamp off, turns the TV on and selects HDMI 2. End movie brings the ceiling back to 70%. The app never turns the TV off, so a movie that is already running is not cut.",
+      "access": {
+        "reads": [
+          "light.living_room_ceiling",
+          "light.living_room_lamp",
+          "media_player.living_room_tv"
+        ],
+        "calls": [
+          "light.turn_on",
+          "light.turn_off",
+          "media_player.turn_on",
+          "media_player.select_source"
+        ]
+      },
+      "checks": [
+        {
+          "when": "Tap Start movie",
+          "then": "The ceiling light goes to 5%",
+          "call": "light.turn_on",
+          "target": "light.living_room_ceiling"
+        },
+        {
+          "when": "Tap Start movie",
+          "then": "The lamp turns off",
+          "call": "light.turn_off",
+          "target": "light.living_room_lamp"
+        },
+        {
+          "when": "Tap Start movie",
+          "then": "The TV turns on",
+          "call": "media_player.turn_on",
+          "target": "media_player.living_room_tv"
+        },
+        {
+          "when": "Tap Start movie",
+          "then": "The TV input is HDMI 2",
+          "call": "media_player.select_source",
+          "target": "media_player.living_room_tv"
+        },
+        {
+          "when": "Tap End movie",
+          "then": "The ceiling light returns to 70%",
+          "call": "light.turn_on",
+          "target": "light.living_room_ceiling"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never turns the TV off",
+          "forbid": "media_player.turn_off"
+        }
+      ],
+      "preview": {
+        "state": {
+          "movie": false,
+          "lamp": 80,
+          "ceiling": 70
+        },
+        "cards": [
+          {
+            "title": "Movie mode",
+            "widgets": [
+              {
+                "type": "tile",
+                "icon": "tv",
+                "name": "Living room",
+                "state": "{movie|onoff}",
+                "on": "$movie"
+              },
+              {
+                "type": "rings",
+                "items": [
+                  {
+                    "label": "Ceiling",
+                    "value": "$ceiling",
+                    "max": 100,
+                    "unit": "%"
+                  },
+                  {
+                    "label": "Lamp",
+                    "value": "$lamp",
+                    "max": 100,
+                    "unit": "%"
+                  }
+                ]
+              },
+              {
+                "type": "buttons",
+                "items": [
+                  {
+                    "label": "Start movie",
+                    "icon": "play",
+                    "style": "primary",
+                    "show": "!$movie",
+                    "action": {
+                      "call": "light.turn_on",
+                      "target": "light.living_room_ceiling",
+                      "data": {
+                        "brightness_pct": 5
+                      },
+                      "do": [
+                        {
+                          "set": "movie",
+                          "to": true
+                        },
+                        {
+                          "set": "ceiling",
+                          "to": 5
+                        },
+                        {
+                          "set": "lamp",
+                          "to": 0
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "Lamp off",
+                    "icon": "bulb",
+                    "show": "$movie",
+                    "action": {
+                      "call": "light.turn_off",
+                      "target": "light.living_room_lamp",
+                      "do": [
+                        {
+                          "set": "lamp",
+                          "to": 0
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "TV on",
+                    "icon": "tv",
+                    "show": "$movie",
+                    "action": {
+                      "call": "media_player.turn_on",
+                      "target": "media_player.living_room_tv"
+                    }
+                  },
+                  {
+                    "label": "Streamer input",
+                    "icon": "tv",
+                    "show": "$movie",
+                    "action": {
+                      "call": "media_player.select_source",
+                      "target": "media_player.living_room_tv",
+                      "data": {
+                        "source": "HDMI 2"
+                      }
+                    }
+                  },
+                  {
+                    "label": "End movie",
+                    "icon": "sun",
+                    "style": "danger",
+                    "show": "$movie",
+                    "action": {
+                      "call": "light.turn_on",
+                      "target": "light.living_room_ceiling",
+                      "data": {
+                        "brightness_pct": 70
+                      },
+                      "do": [
+                        {
+                          "set": "movie",
+                          "to": false
+                        },
+                        {
+                          "set": "ceiling",
+                          "to": 70
+                        },
+                        {
+                          "set": "lamp",
+                          "to": 80
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Lights up a bit when paused",
+          "prompt": "When I pause the movie, bring the lights up to 30% so I can find the bathroom. Back down when I press play.",
+          "reply": "Added an owned switch, <code>input_boolean.movie_mode</code>, and an automation, <code>automation.movie_pause_lights</code>. While movie mode is on, pausing the TV sets the ceiling to 30% and playing sets it back to 5%. Start and End turn the switch on and off. It works with the page closed.",
+          "access": {
+            "reads": [
+              "light.living_room_ceiling",
+              "light.living_room_lamp",
+              "media_player.living_room_tv"
+            ],
+            "calls": [
+              "light.turn_on",
+              "light.turn_off",
+              "media_player.turn_on",
+              "media_player.select_source",
+              "input_boolean.turn_on",
+              "input_boolean.turn_off"
+            ],
+            "owns": [
+              "input_boolean.movie_mode",
+              "automation.movie_pause_lights"
+            ]
+          },
+          "checks": [
+            {
+              "when": "Movie mode is on and the TV is paused",
+              "then": "The ceiling goes to 30%",
+              "call": "light.turn_on",
+              "target": "light.living_room_ceiling"
+            },
+            {
+              "when": "Press play on the TV",
+              "then": "The ceiling goes back to 5%"
+            },
+            {
+              "when": "Tap Start movie",
+              "then": "The movie mode switch turns on",
+              "call": "input_boolean.turn_on",
+              "target": "input_boolean.movie_mode"
+            },
+            {
+              "when": "Tap End movie",
+              "then": "The switch turns off and pausing no longer changes the lights",
+              "call": "input_boolean.turn_off",
+              "target": "input_boolean.movie_mode"
+            },
+            {
+              "when": "Movie mode is off and the TV is paused",
+              "then": "The lights do not change",
+              "forbid": "media_player.turn_off"
+            }
+          ],
+          "preview": {
+            "state": {
+              "movie": false,
+              "lamp": 80,
+              "ceiling": 70
+            },
+            "cards": [
+              {
+                "title": "Movie mode",
+                "widgets": [
+                  {
+                    "type": "tile",
+                    "icon": "tv",
+                    "name": "Living room",
+                    "state": "{movie|onoff}",
+                    "on": "$movie"
+                  },
+                  {
+                    "type": "rings",
+                    "items": [
+                      {
+                        "label": "Ceiling",
+                        "value": "$ceiling",
+                        "max": 100,
+                        "unit": "%"
+                      },
+                      {
+                        "label": "Lamp",
+                        "value": "$lamp",
+                        "max": 100,
+                        "unit": "%"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "notice",
+                    "tone": "info",
+                    "text": "Paused: the ceiling rises to 30%. Playing: back to 5%.",
+                    "show": "$movie"
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Start movie",
+                        "icon": "play",
+                        "style": "primary",
+                        "show": "!$movie",
+                        "action": {
+                          "call": "light.turn_on",
+                          "target": "light.living_room_ceiling",
+                          "data": {
+                            "brightness_pct": 5
+                          },
+                          "do": [
+                            {
+                              "set": "movie",
+                              "to": true
+                            },
+                            {
+                              "set": "ceiling",
+                              "to": 5
+                            },
+                            {
+                              "set": "lamp",
+                              "to": 0
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Switch movie mode on",
+                        "icon": "check",
+                        "show": "$movie",
+                        "action": {
+                          "call": "input_boolean.turn_on",
+                          "target": "input_boolean.movie_mode"
+                        }
+                      },
+                      {
+                        "label": "Lamp off",
+                        "icon": "bulb",
+                        "show": "$movie",
+                        "action": {
+                          "call": "light.turn_off",
+                          "target": "light.living_room_lamp",
+                          "do": [
+                            {
+                              "set": "lamp",
+                              "to": 0
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "TV on",
+                        "icon": "tv",
+                        "show": "$movie",
+                        "action": {
+                          "call": "media_player.turn_on",
+                          "target": "media_player.living_room_tv"
+                        }
+                      },
+                      {
+                        "label": "Streamer input",
+                        "icon": "tv",
+                        "show": "$movie",
+                        "action": {
+                          "call": "media_player.select_source",
+                          "target": "media_player.living_room_tv",
+                          "data": {
+                            "source": "HDMI 2"
+                          }
+                        }
+                      },
+                      {
+                        "label": "End movie",
+                        "icon": "sun",
+                        "style": "danger",
+                        "show": "$movie",
+                        "action": {
+                          "call": "input_boolean.turn_off",
+                          "target": "input_boolean.movie_mode",
+                          "do": [
+                            {
+                              "set": "movie",
+                              "to": false
+                            },
+                            {
+                              "set": "ceiling",
+                              "to": 70
+                            },
+                            {
+                              "set": "lamp",
+                              "to": 80
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "label": "Restore ceiling",
+                        "icon": "bulb",
+                        "show": "$movie",
+                        "action": {
+                          "call": "light.turn_on",
+                          "target": "light.living_room_ceiling",
+                          "data": {
+                            "brightness_pct": 70
+                          },
+                          "do": [
+                            {
+                              "set": "movie",
+                              "to": false
+                            },
+                            {
+                              "set": "ceiling",
+                              "to": 70
+                            },
+                            {
+                              "set": "lamp",
+                              "to": 80
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "doorbell-chime",
+      "name": "Doorbell chime",
+      "icon": "bell",
+      "blurb": "Plays a chime on your chosen speakers when the front doorbell is pressed.",
+      "outcome": "build",
+      "prompt": "When the front doorbell is pressed I want a chime in the kitchen and living room, even if music is playing. Let me pick which rooms. I don't want the music to stop for it.",
+      "reply": "Built an automation the app owns, <code>automation.doorbell_chime</code>, that watches <code>binary_sensor.front_doorbell</code> and plays the chime on each chosen speaker as an announcement, so music ducks and then resumes. It runs with the page closed. The chart is a count of presses per day. The chime file must be in your media folder; the app does not use the internet.",
+      "access": {
+        "reads": [
+          "binary_sensor.front_doorbell",
+          "media_player.kitchen",
+          "media_player.living_room",
+          "media_player.office"
+        ],
+        "calls": [
+          "media_player.play_media"
+        ],
+        "owns": [
+          "automation.doorbell_chime"
+        ],
+        "sensitive": [
+          "media_player.play_media"
+        ]
+      },
+      "grant": {
+        "text": "Allow this app to play media through <code>media_player.play_media</code>, which can play any media on the speakers it names, a camera among them.",
+        "err": "Grant these first, or ask the builder for a version without them."
+      },
+      "checks": [
+        {
+          "when": "The doorbell is pressed and the kitchen and living room are chosen",
+          "then": "Both play the chime as an announcement",
+          "call": "media_player.play_media",
+          "target": "media_player.living_room"
+        },
+        {
+          "when": "Music is playing in the kitchen",
+          "then": "The music ducks for the chime and resumes",
+          "call": "media_player.play_media",
+          "target": "media_player.kitchen"
+        },
+        {
+          "when": "The office is not chosen",
+          "then": "The office stays silent"
+        },
+        {
+          "when": "Tap a room's switch to test it",
+          "then": "Only that room chimes",
+          "call": "media_player.play_media",
+          "target": "media_player.office"
+        },
+        {
+          "when": "Any time",
+          "then": "The app never stops or pauses music",
+          "forbid": "media_player.media_stop"
+        }
+      ],
+      "preview": {
+        "state": {
+          "kitchen": true,
+          "living": true,
+          "office": false
+        },
+        "cards": [
+          {
+            "title": "Doorbell chime",
+            "widgets": [
+              {
+                "type": "chart",
+                "kind": "bars",
+                "labels": [
+                  "Mon",
+                  "Tue",
+                  "Wed",
+                  "Thu",
+                  "Fri",
+                  "Sat",
+                  "Sun"
+                ],
+                "values": [
+                  3,
+                  5,
+                  2,
+                  4,
+                  6,
+                  9,
+                  3
+                ],
+                "unit": "rings",
+                "now": 6
+              },
+              {
+                "type": "rows",
+                "items": [
+                  {
+                    "icon": "speaker",
+                    "name": "Kitchen",
+                    "sub": "Chimes",
+                    "toggle": "$kitchen",
+                    "action": {
+                      "call": "media_player.play_media",
+                      "target": "media_player.kitchen",
+                      "data": {
+                        "announce": true,
+                        "media": {
+                          "media_content_id": "media-source://media_source/local/chime.mp3",
+                          "media_content_type": "music"
+                        }
+                      },
+                      "toast": "Test chime"
+                    }
+                  },
+                  {
+                    "icon": "speaker",
+                    "name": "Living room",
+                    "sub": "Chimes",
+                    "toggle": "$living",
+                    "action": {
+                      "call": "media_player.play_media",
+                      "target": "media_player.living_room",
+                      "data": {
+                        "announce": true,
+                        "media": {
+                          "media_content_id": "media-source://media_source/local/chime.mp3",
+                          "media_content_type": "music"
+                        }
+                      },
+                      "toast": "Test chime"
+                    }
+                  },
+                  {
+                    "icon": "speaker",
+                    "name": "Office",
+                    "sub": "Chimes",
+                    "toggle": "$office",
+                    "action": {
+                      "call": "media_player.play_media",
+                      "target": "media_player.office",
+                      "data": {
+                        "announce": true,
+                        "media": {
+                          "media_content_id": "media-source://media_source/local/chime.mp3",
+                          "media_content_type": "music"
+                        }
+                      },
+                      "toast": "Test chime"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "agenda",
+                "items": [
+                  {
+                    "time": "17:52",
+                    "title": "Front doorbell",
+                    "sub": "Chimed in 2 rooms",
+                    "icon": "bell"
+                  },
+                  {
+                    "time": "12:10",
+                    "title": "Front doorbell",
+                    "sub": "Chimed in 2 rooms",
+                    "icon": "bell"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "followups": [
+        {
+          "chip": "Quiet at night",
+          "prompt": "Don't chime between 10pm and 7am.",
+          "reply": "Added a schedule the app owns, <code>schedule.doorbell_chime_hours</code>, set to 07:00 to 22:00. The automation only chimes while the schedule is on; the doorbell sensor and the log still record every press. Access is unchanged apart from the schedule.",
+          "access": {
+            "reads": [
+              "binary_sensor.front_doorbell",
+              "media_player.kitchen",
+              "media_player.living_room",
+              "media_player.office"
+            ],
+            "calls": [
+              "media_player.play_media"
+            ],
+            "owns": [
+              "automation.doorbell_chime",
+              "schedule.doorbell_chime_hours"
+            ],
+            "sensitive": [
+              "media_player.play_media"
+            ]
+          },
+          "grant": {
+            "text": "Allow this app to play media through <code>media_player.play_media</code>, which can play any media on the speakers it names, a camera among them.",
+            "err": "Grant these first, or ask the builder for a version without them."
+          },
+          "checks": [
+            {
+              "when": "The doorbell is pressed at 18:00",
+              "then": "The chime plays in the chosen rooms",
+              "call": "media_player.play_media",
+              "target": "media_player.kitchen"
+            },
+            {
+              "when": "The doorbell is pressed at 23:30",
+              "then": "No speaker chimes and the press is still logged"
+            },
+            {
+              "when": "The doorbell is pressed at 06:59",
+              "then": "No speaker chimes"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never touches volume",
+              "forbid": "media_player.volume_set"
+            }
+          ],
+          "preview": {
+            "state": {
+              "kitchen": true,
+              "living": true,
+              "office": false
+            },
+            "cards": [
+              {
+                "title": "Doorbell chime",
+                "widgets": [
+                  {
+                    "type": "chart",
+                    "kind": "bars",
+                    "labels": [
+                      "Mon",
+                      "Tue",
+                      "Wed",
+                      "Thu",
+                      "Fri",
+                      "Sat",
+                      "Sun"
+                    ],
+                    "values": [
+                      3,
+                      5,
+                      2,
+                      4,
+                      6,
+                      9,
+                      3
+                    ],
+                    "unit": "rings",
+                    "now": 6
+                  },
+                  {
+                    "type": "rows",
+                    "items": [
+                      {
+                        "icon": "speaker",
+                        "name": "Kitchen",
+                        "sub": "Chimes",
+                        "toggle": "$kitchen",
+                        "action": {
+                          "call": "media_player.play_media",
+                          "target": "media_player.kitchen",
+                          "data": {
+                            "announce": true,
+                            "media": {
+                              "media_content_id": "media-source://media_source/local/chime.mp3",
+                              "media_content_type": "music"
+                            }
+                          },
+                          "toast": "Test chime"
+                        }
+                      },
+                      {
+                        "icon": "speaker",
+                        "name": "Living room",
+                        "sub": "Chimes",
+                        "toggle": "$living",
+                        "action": {
+                          "call": "media_player.play_media",
+                          "target": "media_player.living_room",
+                          "data": {
+                            "announce": true,
+                            "media": {
+                              "media_content_id": "media-source://media_source/local/chime.mp3",
+                              "media_content_type": "music"
+                            }
+                          },
+                          "toast": "Test chime"
+                        }
+                      },
+                      {
+                        "icon": "speaker",
+                        "name": "Office",
+                        "sub": "Chimes",
+                        "toggle": "$office",
+                        "action": {
+                          "call": "media_player.play_media",
+                          "target": "media_player.office",
+                          "data": {
+                            "announce": true,
+                            "media": {
+                              "media_content_id": "media-source://media_source/local/chime.mp3",
+                              "media_content_type": "music"
+                            }
+                          },
+                          "toast": "Test chime"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "agenda",
+                    "items": [
+                      {
+                        "time": "17:52",
+                        "title": "Front doorbell",
+                        "sub": "Chimed in 2 rooms",
+                        "icon": "bell"
+                      },
+                      {
+                        "time": "12:10",
+                        "title": "Front doorbell",
+                        "sub": "Chimed in 2 rooms",
+                        "icon": "bell"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "notice",
+                    "tone": "info",
+                    "text": "Quiet from 22:00 to 07:00: the press is logged, the speakers stay silent."
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "chip": "Say who's at the door",
+          "prompt": "Also say \"someone is at the front door\" on the living room speaker after the chime.",
+          "reply": "After the chime the automation speaks the sentence on the living room speaker with <code>tts.speak</code>. That adds one service and reads <code>tts.piper</code>. The chime rooms and quiet hours are as before.",
+          "access": {
+            "reads": [
+              "binary_sensor.front_doorbell",
+              "media_player.kitchen",
+              "media_player.living_room",
+              "media_player.office",
+              "tts.piper"
+            ],
+            "calls": [
+              "media_player.play_media",
+              "tts.speak"
+            ],
+            "owns": [
+              "automation.doorbell_chime",
+              "schedule.doorbell_chime_hours"
+            ],
+            "sensitive": [
+              "media_player.play_media"
+            ]
+          },
+          "grant": {
+            "text": "Allow this app to play media through <code>media_player.play_media</code>, which can play any media on the speakers it names, a camera among them.",
+            "err": "Grant these first, or ask the builder for a version without them."
+          },
+          "checks": [
+            {
+              "when": "The doorbell is pressed at 18:00",
+              "then": "The chime plays, then the living room says Someone is at the front door",
+              "call": "tts.speak",
+              "target": "tts.piper"
+            },
+            {
+              "when": "The doorbell is pressed at 23:30",
+              "then": "Neither the chime nor the sentence plays"
+            },
+            {
+              "when": "Tap a room's switch to test it",
+              "then": "That room plays the chime",
+              "call": "media_player.play_media",
+              "target": "media_player.living_room"
+            },
+            {
+              "when": "Any time",
+              "then": "The app never starts a conversation",
+              "forbid": "assist_satellite.start_conversation"
+            }
+          ],
+          "preview": {
+            "state": {
+              "kitchen": true,
+              "living": true,
+              "office": false
+            },
+            "cards": [
+              {
+                "title": "Doorbell chime",
+                "widgets": [
+                  {
+                    "type": "chart",
+                    "kind": "bars",
+                    "labels": [
+                      "Mon",
+                      "Tue",
+                      "Wed",
+                      "Thu",
+                      "Fri",
+                      "Sat",
+                      "Sun"
+                    ],
+                    "values": [
+                      3,
+                      5,
+                      2,
+                      4,
+                      6,
+                      9,
+                      3
+                    ],
+                    "unit": "rings",
+                    "now": 6
+                  },
+                  {
+                    "type": "rows",
+                    "items": [
+                      {
+                        "icon": "speaker",
+                        "name": "Kitchen",
+                        "sub": "Chimes",
+                        "toggle": "$kitchen",
+                        "action": {
+                          "call": "media_player.play_media",
+                          "target": "media_player.kitchen",
+                          "data": {
+                            "announce": true,
+                            "media": {
+                              "media_content_id": "media-source://media_source/local/chime.mp3",
+                              "media_content_type": "music"
+                            }
+                          },
+                          "toast": "Test chime"
+                        }
+                      },
+                      {
+                        "icon": "speaker",
+                        "name": "Living room",
+                        "sub": "Chimes",
+                        "toggle": "$living",
+                        "action": {
+                          "call": "media_player.play_media",
+                          "target": "media_player.living_room",
+                          "data": {
+                            "announce": true,
+                            "media": {
+                              "media_content_id": "media-source://media_source/local/chime.mp3",
+                              "media_content_type": "music"
+                            }
+                          },
+                          "toast": "Test chime"
+                        }
+                      },
+                      {
+                        "icon": "speaker",
+                        "name": "Office",
+                        "sub": "Chimes",
+                        "toggle": "$office",
+                        "action": {
+                          "call": "media_player.play_media",
+                          "target": "media_player.office",
+                          "data": {
+                            "announce": true,
+                            "media": {
+                              "media_content_id": "media-source://media_source/local/chime.mp3",
+                              "media_content_type": "music"
+                            }
+                          },
+                          "toast": "Test chime"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "agenda",
+                    "items": [
+                      {
+                        "time": "17:52",
+                        "title": "Front doorbell",
+                        "sub": "Chimed in 2 rooms",
+                        "icon": "bell"
+                      },
+                      {
+                        "time": "12:10",
+                        "title": "Front doorbell",
+                        "sub": "Chimed in 2 rooms",
+                        "icon": "bell"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "notice",
+                    "tone": "info",
+                    "text": "Quiet from 22:00 to 07:00: the press is logged, the speakers stay silent."
+                  },
+                  {
+                    "type": "buttons",
+                    "items": [
+                      {
+                        "label": "Test the sentence",
+                        "icon": "speaker",
+                        "action": {
+                          "call": "tts.speak",
+                          "target": "tts.piper",
+                          "data": {
+                            "media_player_entity_id": "media_player.living_room",
+                            "message": "Someone is at the front door"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "entity_id": "timer.ab_laundry_timer_washer",
+  "config": {
+    "duration": "00:10:00"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "plan": {
+    "say": "Here is the plan.",
+    "steps": [
+      {
+        "tool": "propose_plan",
+        "args": {
+          "request": "Show the attic lights",
+          "entities": [
+            {
+              "name": "Attic lights",
+              "role": "read"
+            }
+          ],
+          "manifest": {
+            "reads": [
+              "light.attic_lights"
+            ]
+          },
+          "summary": "A tile for the attic lights."
+        }
+      }
+    ]
+  },
+  "rounds": [
+    {
+      "say": "Done.",
+      "steps": [
+        {
+          "write": {
+            "path": "app.json",
+            "content": "{\n  \"schema\": 1,\n  \"id\": \"lp-attic\",\n  \"name\": \"Attic lights\",\n  \"icon\": \"mdi:lightbulb\",\n  \"access\": {\n    \"reads\": [\n      \"light.attic_lights\"\n    ],\n    \"calls\": [],\n    \"owns\": [],\n    \"stores\": [],\n    \"internet\": [],\n    \"sensitive\": []\n  },\n  \"requires\": []\n}\n"
+          }
+        },
+        {
+          "write": {
+            "path": "index.html",
+            "content": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Attic lights</title>\n</head>\n<body>\n<main>\n  <h1>Attic lights</h1>\n  <div id=\"tiles\"></div>\n</main>\n<script type=\"module\">\n  await ha.ready;\n  ha.ui.render(document.getElementById('tiles'), {\n    cards: [{ title: 'Attic', widgets: [{ type: 'tile', entity: 'light.attic_lights' }] }],\n  });\n</script>\n</body>\n</html>\n"
+          }
+        },
+        {
+          "write": {
+            "path": "tests/acceptance.json",
+            "content": "{\n  \"schema\": 1,\n  \"fixtures\": {\n    \"states\": [\n      {\n        \"entity_id\": \"light.attic_lights\",\n        \"state\": \"on\",\n        \"attributes\": {\n          \"friendly_name\": \"Attic lights\"\n        }\n      }\n    ]\n  },\n  \"tests\": [\n    {\n      \"name\": \"shows the attic\",\n      \"checks\": [],\n      \"viewports\": [\n        \"phone\",\n        \"desktop\"\n      ],\n      \"steps\": [\n        {\n          \"expect_text\": \"Attic lights\"\n        }\n      ],\n      \"expect\": {\n        \"calls\": []\n      }\n    }\n  ]\n}\n"
+          }
+        }
+      ]
+    }
+  ]
+}
