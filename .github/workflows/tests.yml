@@ -104,6 +104,9 @@ jobs:
     env:
       AB_REQUIRE_CHROMIUM: 1
       AB_CHROMIUM: /opt/chrome-linux64/chrome
+      # The runner has about 14 GB free; full debug info in every test binary filled it and ld died with SIGBUS.
+      CARGO_PROFILE_DEV_DEBUG: line-tables-only
+      CARGO_INCREMENTAL: 0
     steps:
       - name: base packages
         run: |
@@ -160,6 +163,9 @@ jobs:
       - run: cargo fmt --manifest-path addon/Cargo.toml --all --check
       - run: cargo clippy --manifest-path addon/Cargo.toml --locked --workspace --all-targets -- -D warnings
       - run: sh addon/test-support/nextest.sh --manifest-path addon/Cargo.toml --locked --workspace
+      - name: disk left
+        if: always()
+        run: df -h / && du -sh addon/target
       - run: cd addon && cargo deny check
       - run: cargo run --locked -q -p deny-patched -- --manifest-path addon/Cargo.toml --config addon/deny.toml -- --locked
 
