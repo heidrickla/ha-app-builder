@@ -154,20 +154,35 @@ jobs:
           if ldd "$AB_CHROMIUM" | grep 'not found'; then exit 1; fi
           "$AB_CHROMIUM" --version | grep -F "$v"
 
+      # The warden refuses binaries under a directory a non-root user can write, and /__w belongs to
+      # the runner's uid, so the job builds and tests a root-owned copy.
+      - name: root-owned copy
+        run: |
+          cp -a "$GITHUB_WORKSPACE" /opt/ab
+          chown -R 0:0 /opt/ab
+          chmod -R go-w /opt/ab
+
       # fetch-axe.sh checks the tarball against the pin the Dockerfile uses.
       - name: axe-core (pinned)
+        working-directory: /opt/ab
         run: |
           sh addon/sdk/test/fetch-axe.sh
           echo "AB_AXE=$PWD/addon/sdk/test/.axe/axe.min.js" >> "$GITHUB_ENV"
 
       - run: cargo fmt --manifest-path addon/Cargo.toml --all --check
+        working-directory: /opt/ab
       - run: cargo clippy --manifest-path addon/Cargo.toml --locked --workspace --all-targets -- -D warnings
+        working-directory: /opt/ab
       - run: sh addon/test-support/nextest.sh --manifest-path addon/Cargo.toml --locked --workspace
+        working-directory: /opt/ab
       - name: disk left
         if: always()
+        working-directory: /opt/ab
         run: df -h / && du -sh addon/target
       - run: cd addon && cargo deny check
+        working-directory: /opt/ab
       - run: cargo run --locked -q -p deny-patched -- --manifest-path addon/Cargo.toml --config addon/deny.toml -- --locked
+        working-directory: /opt/ab
 
   # The image as Supervisor builds it, from addon/ as the context, natively on each architecture.
   image:
