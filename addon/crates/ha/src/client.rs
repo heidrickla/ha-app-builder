@@ -31,8 +31,13 @@ impl HaClient {
     /// the client is refused otherwise.
     pub async fn connect(endpoint: &Endpoint, opts: WsOptions) -> Result<Self> {
         let rest_timeout = opts.command_timeout;
-        let ws = WsClient::connect(&endpoint.ws_url, endpoint.token.clone(), opts).await?;
-        let rest = Rest::new(&endpoint.rest_base, &endpoint.token, rest_timeout)?;
+        let ws = WsClient::connect_endpoint(endpoint, opts).await?;
+        let rest = Rest::new(
+            &endpoint.rest_base,
+            &endpoint.token,
+            endpoint.socket.clone(),
+            rest_timeout,
+        )?;
         let client = Self {
             mode: endpoint.mode,
             ws,

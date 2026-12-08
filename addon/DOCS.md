@@ -6,6 +6,8 @@ The builder and every app wear the airgap theme, dark by default. An app follows
 
 ## Install
 
+App Builder requires Supervisor 2026.11.1 or later. If App Builder reports that Supervisor did not supply its API socket, update Supervisor and restart App Builder.
+
 1. Add the repository: [![Add the repository to Home Assistant.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fheidrickla%2Fha-app-builder)
 2. Install App Builder, start it, and open App builder in the sidebar: [![Show the App Builder add-on.](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=f5e61df7_app_builder&repository_url=https%3A%2F%2Fgithub.com%2Fheidrickla%2Fha-app-builder)
 3. Install the App Builder integration from Settings, Marketplace and restart Home Assistant (use HACS on Home Assistant 2026.10 and earlier): [![Open this repository in Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=heidrickla&repository=ha-app-builder&category=integration)
@@ -57,7 +59,7 @@ An app changes only what it owns: the helpers, scripts and automations it made. 
 
 An item is the app's only while it is the very item the add-on made. The add-on makes each one under a random name or id it picks (`App Builder <code>` for a helper until it is renamed, `ab_<code>` for an automation or script, which keeps it), and writes that down before it asks Home Assistant to make it, so an item made while the add-on stopped is still found to be the app's, and one of yours with a similar name or the same configuration never is. A helper, script or automation you make later under the same name or id, after the app's was deleted, is yours, and the app needs a grant to change it. However many items an app has, the ones it made stay its own; the limit on the add-on's record applies only to making new ones. If the add-on cannot keep that record (its storage is not writable or the record is damaged), publishing and unpublishing stop with an error that says so, rather than asking for a grant; reading and the app's other work go on.
 
-Home Assistant's token is held by one process of the add-on, the HA broker, which runs as a user of its own. The builder and the coding agents never hold it; the builder asks the broker for each thing it reads from or changes in Home Assistant. The builder sees every entity and every attribute as Home Assistant reports it, so it builds for your home as it is. Only the short-lived access token of a camera's or an image's picture is taken off.
+The HA broker runs as its own user and handles each Home Assistant read or change on the builder's behalf. Supervisor identifies the app by its Unix socket. When App Builder runs standalone, the broker holds the configured Home Assistant token. The builder sees every entity and attribute Home Assistant reports, with short-lived camera and image access tokens removed.
 
 ## What the image contains
 

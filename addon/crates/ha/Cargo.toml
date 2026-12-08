@@ -17,6 +17,9 @@ rootfs = { version = "0.1.0", path = "../rootfs" }
 axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "json", "ws"], optional = true }
 base64.workspace = true
 futures-util.workspace = true
+http-body-util = "0.1"
+hyper = { version = "1", features = ["client", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
 protocol = { version = "0.1.0", path = "../protocol" }
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls-no-provider"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }

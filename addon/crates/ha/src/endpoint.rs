@@ -2,6 +2,8 @@
 
 use std::fmt;
 
+use protocol::supervisor::Connector;
+
 use crate::error::{Error, Result};
 
 /// An access token. It prints as its length so that no log line or error can leak it.
@@ -38,7 +40,7 @@ impl fmt::Debug for Secret {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Mode {
-    /// Inside the Supervisor: `SUPERVISOR_TOKEN`, the proxy URLs.
+    /// Inside Supervisor: the app's Unix socket and Core proxy routes.
     Supervisor,
     /// Standalone: a URL and a long-lived access token of an admin user.
     Container,
@@ -53,17 +55,19 @@ pub struct Endpoint {
     /// Base of the Supervisor API, Supervisor mode only.
     pub supervisor_base: Option<String>,
     pub token: Secret,
+    pub(crate) socket: Option<Connector>,
 }
 
 impl Endpoint {
     #[must_use]
-    pub fn supervisor(token: Secret) -> Self {
+    pub fn supervisor(socket: Connector) -> Self {
         Self {
             mode: Mode::Supervisor,
             rest_base: "http://supervisor/core/api".into(),
             ws_url: "ws://supervisor/core/websocket".into(),
             supervisor_base: Some("http://supervisor".into()),
-            token,
+            token: Secret::new(""),
+            socket: Some(socket),
         }
     }
 
@@ -82,6 +86,7 @@ impl Endpoint {
             ws_url: format!("ws://{host}/api/websocket"),
             supervisor_base: Some(base.to_owned()),
             token,
+            socket: None,
         })
     }
 
@@ -114,6 +119,7 @@ impl Endpoint {
             ws_url: format!("{ws_base}/api/websocket"),
             supervisor_base: None,
             token,
+            socket: None,
         })
     }
 }
@@ -126,7 +132,7 @@ mod tests {
     fn secret_never_prints_its_value() {
         let secret = Secret::new("abcdef");
         assert_eq!(format!("{secret:?}"), "Secret(6 chars)");
-        let endpoint = Endpoint::supervisor(secret);
+        let endpoint = Endpoint::supervisor_at("http://127.0.0.1:1", secret).unwrap();
         assert!(!format!("{endpoint:?}").contains("abcdef"));
     }
 

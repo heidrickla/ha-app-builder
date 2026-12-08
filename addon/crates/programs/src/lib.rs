@@ -82,6 +82,8 @@ pub enum Spawner {
     Chromium,
     /// The HA broker, child profile `broker`.
     Broker,
+    /// The builder process, child profile `builder`. Its requests are carried out by the warden.
+    BuilderProcess,
 }
 
 impl Spawner {
@@ -93,6 +95,7 @@ impl Spawner {
             Self::Agent => "agent",
             Self::Chromium => "chromium",
             Self::Broker => "broker",
+            Self::BuilderProcess => "builder",
         }
     }
 }
@@ -170,7 +173,7 @@ pub const SPAWNED: &[Program] = &[
         path: BUILDER,
         file: BUILDER,
         spawner: Spawner::Warden,
-        confined_as: None,
+        confined_as: Some(Spawner::BuilderProcess),
         user: RunsAs::Root,
     },
     Program {

@@ -1,7 +1,7 @@
 //! The warden's start in two steps, so that no secret stays with it.
 //!
-//! The first step (`ab-warden`) reads Home Assistant's token and address: `SUPERVISOR_TOKEN`,
-//! else `AB_HA_URL` and `AB_HA_TOKEN`, else `ha_url` and `ha_token` of the options file. It
+//! The first step (`ab-warden`) reads Supervisor's socket or the standalone address and token
+//! from `AB_HA_URL` and `AB_HA_TOKEN` or the options file. It
 //! writes them to a pipe as the broker's handoff, and the options without them to a second pipe
 //! as the builder's; it sends both read ends on a socket pair and execs itself as
 //! `ab-warden held` with the other end of the pair on standard input and an environment without
@@ -37,6 +37,7 @@ fn secret_keys() -> &'static [&'static str] {
     if cfg!(feature = "stand-in") {
         &[
             "SUPERVISOR_TOKEN",
+            "SUPERVISOR_SOCKET",
             "HASSIO_TOKEN",
             "AB_HA_TOKEN",
             "AB_HA_URL",
@@ -46,6 +47,7 @@ fn secret_keys() -> &'static [&'static str] {
     } else {
         &[
             "SUPERVISOR_TOKEN",
+            "SUPERVISOR_SOCKET",
             "HASSIO_TOKEN",
             "AB_HA_TOKEN",
             "AB_HA_URL",
@@ -58,6 +60,7 @@ pub(crate) struct Read {
     pub(crate) handoff: Value,
     pub(crate) secrets: Vec<String>,
     pub(crate) mode: &'static str,
+    pub(crate) supervisor_socket: bool,
 }
 
 /// Reads the sources the add-on is configured by: the environment, then the options file.
@@ -79,17 +82,30 @@ pub(crate) fn read(env: &dyn Fn(&str) -> Option<String>, options: &Value) -> Rea
     // The address people open Home Assistant at: the sign-in host in a container, and the
     // QR code's origin in either mode.
     let url = some(env("AB_HA_URL")).or_else(|| option("ha_url"));
-    if let Some(token) = some(env("SUPERVISOR_TOKEN")) {
-        let mut handoff = json!({"mode": "supervisor", "ha_url": url, "token": token});
-        if cfg!(feature = "stand-in")
-            && let Some(base) = some(env("AB_STAND_IN_SUPERVISOR"))
-        {
-            handoff["supervisor_base"] = json!(base);
-        }
+    let socket = env("SUPERVISOR_SOCKET");
+    let supervisor_socket = socket.as_deref() == Some(protocol::supervisor::PATH);
+    let legacy_token = some(env("SUPERVISOR_TOKEN"));
+    let stand_in = cfg!(feature = "stand-in")
+        .then(|| some(env("AB_STAND_IN_SUPERVISOR")).zip(legacy_token.clone()))
+        .flatten();
+    if socket.is_some()
+        || legacy_token.is_some()
+        || env("HASSIO_TOKEN").is_some()
+        || env(MODE_KEY).as_deref() == Some("supervisor")
+    {
+        let handoff = match (supervisor_socket, stand_in) {
+            (false, Some((base, token))) if socket.is_none() => {
+                json!({"mode": "supervisor", "ha_url": url, "supervisor_base": base, "token": token})
+            }
+            _ => {
+                json!({"mode": "supervisor", "ha_url": url, "supervisor_socket": supervisor_socket})
+            }
+        };
         return Read {
             handoff,
             secrets,
             mode: "supervisor",
+            supervisor_socket,
         };
     }
     let token = some(env("AB_HA_TOKEN")).or_else(|| option("ha_token"));
@@ -97,6 +113,7 @@ pub(crate) fn read(env: &dyn Fn(&str) -> Option<String>, options: &Value) -> Rea
         handoff: json!({"mode": "container", "ha_url": url, "token": token.unwrap_or_default()}),
         secrets,
         mode: "container",
+        supervisor_socket: false,
     }
 }
 
@@ -334,7 +351,10 @@ pub(crate) fn first_step(words: &[&str]) -> String {
         Err(e) => return format!("cannot make the second step's socket: {e}"),
     };
     // The socket holds the message after this end closes, until the second step takes it.
-    if let Err(e) = chan.send(&protocol::Handed, &[handoff.as_fd(), theirs.as_fd()]) {
+    let handed = protocol::Handed {
+        supervisor_socket: read.supervisor_socket,
+    };
+    if let Err(e) = chan.send(&handed, &[handoff.as_fd(), theirs.as_fd()]) {
         return format!("cannot hand the pipes to the second step: {e}");
     }
     drop((chan, handoff, theirs));
@@ -367,11 +387,32 @@ mod tests {
     const TOKEN: &str = "0123456789abcdef0123456789abcdef";
 
     #[test]
-    fn the_supervisor_token_chooses_supervisor_mode_and_else_the_address_and_token() {
-        let r = read(&env_of(&[("SUPERVISOR_TOKEN", TOKEN)]), &Value::Null);
+    fn supervisor_mode_carries_only_the_socket_and_never_falls_back_to_a_token() {
+        let options = json!({"ha_url": "http://opt:8123", "ha_token": TOKEN});
+        let r = read(
+            &env_of(&[("SUPERVISOR_SOCKET", protocol::supervisor::PATH)]),
+            &options,
+        );
         assert_eq!(r.mode, "supervisor");
-        assert_eq!(r.handoff["token"], TOKEN);
-        assert_eq!(r.secrets, vec![TOKEN.to_owned()]);
+        assert!(r.supervisor_socket);
+        assert_eq!(r.handoff["supervisor_socket"], true);
+        assert!(r.handoff.get("token").is_none());
+        for vars in [
+            &[(MODE_KEY, "supervisor")][..],
+            &[("SUPERVISOR_TOKEN", TOKEN)][..],
+            &[("SUPERVISOR_SOCKET", "http://supervisor")][..],
+            &[("SUPERVISOR_SOCKET", "/tmp/supervisor.sock")][..],
+        ] {
+            let missing = read(&env_of(vars), &options);
+            assert_eq!(missing.mode, "supervisor");
+            assert!(!missing.supervisor_socket);
+            assert!(missing.handoff.get("token").is_none());
+            assert!(missing.handoff.get("supervisor_base").is_none());
+        }
+    }
+
+    #[test]
+    fn standalone_uses_the_address_and_token_from_the_environment_or_options() {
         let r = read(
             &env_of(&[("AB_HA_URL", "http://ha:8123"), ("AB_HA_TOKEN", TOKEN)]),
             &Value::Null,
@@ -392,10 +433,17 @@ mod tests {
 
     #[test]
     fn the_second_steps_environment_holds_no_secret_and_says_the_mode() {
-        let r = read(&env_of(&[("SUPERVISOR_TOKEN", TOKEN)]), &Value::Null);
+        let r = read(
+            &env_of(&[
+                ("SUPERVISOR_TOKEN", TOKEN),
+                ("SUPERVISOR_SOCKET", protocol::supervisor::PATH),
+            ]),
+            &Value::Null,
+        );
         let vars = [
             ("PATH", "/usr/bin"),
             ("SUPERVISOR_TOKEN", TOKEN),
+            ("SUPERVISOR_SOCKET", protocol::supervisor::PATH),
             ("HASSIO_TOKEN", TOKEN),
             ("OTHER", "Bearer 0123456789abcdef0123456789abcdef"),
             ("AB_HA_URL", "http://ha"),

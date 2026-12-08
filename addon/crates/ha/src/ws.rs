@@ -10,19 +10,34 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, Once};
 use std::time::Duration;
 
-use futures_util::{SinkExt, StreamExt};
+use futures_util::{Sink, SinkExt, Stream, StreamExt};
+use protocol::supervisor::Connector;
 use serde_json::{Map, Value, json};
-use tokio::net::TcpStream;
 use tokio::sync::{mpsc, oneshot, watch};
 use tokio::time::Instant;
-use tokio_tungstenite::tungstenite::Message;
-use tokio_tungstenite::{MaybeTlsStream, WebSocketStream};
+use tokio_tungstenite::tungstenite::{self, Message};
 use tracing::{debug, warn};
 
-use crate::endpoint::Secret;
+use crate::endpoint::{Endpoint, Secret};
 use crate::error::{Error, Result};
 
-type Socket = WebSocketStream<MaybeTlsStream<TcpStream>>;
+trait SocketIo:
+    Stream<Item = tungstenite::Result<Message>>
+    + Sink<Message, Error = tungstenite::Error>
+    + Send
+    + Unpin
+{
+}
+
+impl<T> SocketIo for T where
+    T: Stream<Item = tungstenite::Result<Message>>
+        + Sink<Message, Error = tungstenite::Error>
+        + Send
+        + Unpin
+{
+}
+
+type Socket = Box<dyn SocketIo>;
 
 /// Timing of the client; the defaults suit Home Assistant.
 #[derive(Debug, Clone)]
@@ -120,10 +135,30 @@ impl WsClient {
     /// Connects and authenticates; fails when the first attempt does (a wrong token is
     /// `AuthFailed`). Later drops reconnect in the background.
     pub async fn connect(url: &str, token: Secret, opts: WsOptions) -> Result<Self> {
+        Self::connect_to(url, token, None, opts).await
+    }
+
+    pub(crate) async fn connect_endpoint(endpoint: &Endpoint, opts: WsOptions) -> Result<Self> {
+        Self::connect_to(
+            &endpoint.ws_url,
+            endpoint.token.clone(),
+            endpoint.socket.clone(),
+            opts,
+        )
+        .await
+    }
+
+    async fn connect_to(
+        url: &str,
+        token: Secret,
+        connector: Option<Connector>,
+        opts: WsOptions,
+    ) -> Result<Self> {
         ensure_crypto();
-        let socket = tokio::time::timeout(opts.command_timeout, open(url, &token))
-            .await
-            .map_err(|_| Error::Timeout(opts.command_timeout))??;
+        let socket =
+            tokio::time::timeout(opts.command_timeout, open(url, &token, connector.as_ref()))
+                .await
+                .map_err(|_| Error::Timeout(opts.command_timeout))??;
         let (cmd_tx, cmd_rx) = mpsc::unbounded_channel();
         let (state_tx, state_rx) = watch::channel(ConnState {
             connected: true,
@@ -140,6 +175,7 @@ impl WsClient {
             state_tx,
             url: url.to_owned(),
             token,
+            connector,
             subs: HashMap::new(),
             backlog: VecDeque::new(),
             generation: 1,
@@ -243,19 +279,36 @@ async fn read_json(socket: &mut Socket) -> Result<Value> {
 }
 
 /// Connects and runs the `auth` exchange.
-async fn open(url: &str, token: &Secret) -> Result<Socket> {
-    let (mut socket, _) = tokio_tungstenite::connect_async(url)
-        .await
-        .map_err(Error::transport)?;
+async fn open(url: &str, token: &Secret, connector: Option<&Connector>) -> Result<Socket> {
+    let mut socket: Socket = if let Some(connector) = connector {
+        let connector = connector.clone();
+        let stream = rootfs::blocking::run(move || connector.connect())
+            .await
+            .map_err(Error::transport)?
+            .map_err(Error::transport)?;
+        let (socket, _) = tokio_tungstenite::client_async(url, stream)
+            .await
+            .map_err(Error::transport)?;
+        Box::new(socket)
+    } else {
+        let (socket, _) = tokio_tungstenite::connect_async(url)
+            .await
+            .map_err(Error::transport)?;
+        Box::new(socket)
+    };
     let first = read_json(&mut socket).await?;
     if first["type"] != "auth_required" {
         return Err(Error::Protocol(
             "the server did not ask for authentication".into(),
         ));
     }
-    let auth = json!({"type": "auth", "access_token": token.expose()}).to_string();
+    let auth = if connector.is_some() {
+        json!({"type": "auth"})
+    } else {
+        json!({"type": "auth", "access_token": token.expose()})
+    };
     socket
-        .send(Message::text(auth))
+        .send(Message::text(auth.to_string()))
         .await
         .map_err(Error::transport)?;
     let reply = read_json(&mut socket).await?;
@@ -334,6 +387,7 @@ struct Actor {
     state_tx: watch::Sender<ConnState>,
     url: String,
     token: Secret,
+    connector: Option<Connector>,
     subs: HashMap<u64, Sub>,
     /// Commands that arrived while the socket was down.
     backlog: VecDeque<Cmd>,
@@ -402,7 +456,12 @@ impl Actor {
                     },
                 }
             }
-            match tokio::time::timeout(opts.command_timeout, open(&self.url, &self.token)).await {
+            match tokio::time::timeout(
+                opts.command_timeout,
+                open(&self.url, &self.token, self.connector.as_ref()),
+            )
+            .await
+            {
                 Ok(Ok(socket)) => {
                     self.generation += 1;
                     return Some(socket);
@@ -460,7 +519,7 @@ impl Actor {
                 },
                 cmd = self.cmd_rx.recv() => {
                     let Some(cmd) = cmd else {
-                        let _ = conn.socket.close(None).await;
+                        let _ = conn.socket.close().await;
                         return End::Closed;
                     };
                     if !self.handle_cmd(conn, cmd).await {

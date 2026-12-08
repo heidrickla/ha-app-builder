@@ -86,6 +86,31 @@ fn the_warden_can_open_data_and_make_the_brokers_state_directory() {
     );
 }
 
+#[test]
+fn only_the_warden_profile_can_connect_to_the_mounted_supervisor_socket() {
+    let text = fs::read_to_string(addon_dir().join("apparmor.txt")).unwrap();
+    let blocks = profiles(&text);
+    let socket = "/run/supervisor/api/supervisor.sock";
+    for (name, rules) in &blocks {
+        let writes = rules.iter().any(|rule| {
+            file_rule(rule)
+                .is_some_and(|(path, mode)| glob_match(path, socket) && mode.contains('w'))
+        });
+        assert_eq!(writes, name == "app_builder", "{name}");
+    }
+    assert!(exec_rule(&blocks["builder"], programs::WARDEN).is_none());
+}
+
+#[test]
+fn the_builder_profile_can_assign_agent_file_ownership() {
+    let text = fs::read_to_string(addon_dir().join("apparmor.txt")).unwrap();
+    assert!(
+        profiles(&text)["builder"]
+            .iter()
+            .any(|rule| rule == "capability chown,")
+    );
+}
+
 /// A place is worked in by its user's programs, so that user's profile must let them read and
 /// write below its parent. The qualify probes' Codex could not read its catalog without it.
 #[test]

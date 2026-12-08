@@ -1,8 +1,12 @@
-//! JSON over HTTP with the bearer token: Core's REST API and the Supervisor API.
+//! Core and Supervisor REST calls over HTTP.
 
 use std::time::Duration;
 
-use reqwest::header::{AUTHORIZATION, HeaderValue};
+use http_body_util::{BodyExt as _, Full};
+use hyper::body::Bytes;
+use hyper_util::rt::TokioIo;
+use protocol::supervisor::Connector;
+use reqwest::header::{AUTHORIZATION, CONNECTION, CONTENT_TYPE, HOST, HeaderValue};
 use reqwest::{Method, StatusCode};
 use serde_json::Value;
 
@@ -14,13 +18,30 @@ const BODY_LIMIT: usize = 300;
 
 #[derive(Clone)]
 pub struct Rest {
-    client: reqwest::Client,
+    transport: Transport,
     base: String,
-    auth: HeaderValue,
+}
+
+#[derive(Clone)]
+enum Transport {
+    Tcp(reqwest::Client, HeaderValue),
+    Supervisor(Connector, Duration),
 }
 
 impl Rest {
-    pub fn new(base: &str, token: &Secret, timeout: Duration) -> Result<Self> {
+    pub fn new(
+        base: &str,
+        token: &Secret,
+        socket: Option<Connector>,
+        timeout: Duration,
+    ) -> Result<Self> {
+        let base = base.trim_end_matches('/').to_owned();
+        if let Some(socket) = socket {
+            return Ok(Self {
+                transport: Transport::Supervisor(socket, timeout),
+                base,
+            });
+        }
         ensure_crypto();
         let mut auth =
             HeaderValue::from_str(&format!("Bearer {}", token.expose())).map_err(|_| {
@@ -32,30 +53,40 @@ impl Rest {
             .build()
             .map_err(Error::transport)?;
         Ok(Self {
-            client,
-            base: base.trim_end_matches('/').to_owned(),
-            auth,
+            transport: Transport::Tcp(client, auth),
+            base,
         })
     }
 
     /// `body` is sent as JSON when present. An empty reply body is `null`.
     pub async fn request(&self, method: Method, path: &str, body: Option<&Value>) -> Result<Value> {
-        let mut request = self
-            .client
-            .request(method, format!("{}{path}", self.base))
-            .header(AUTHORIZATION, self.auth.clone());
-        if let Some(body) = body {
-            request = request.json(body);
-        }
-        let response = request
-            .send()
+        let url = format!("{}{path}", self.base);
+        let (status, text) = match &self.transport {
+            Transport::Tcp(client, auth) => {
+                let mut request = client
+                    .request(method, url)
+                    .header(AUTHORIZATION, auth.clone());
+                if let Some(body) = body {
+                    request = request.json(body);
+                }
+                let response = request
+                    .send()
+                    .await
+                    .map_err(|e| Error::transport(e.without_url()))?;
+                let status = response.status();
+                let text = response
+                    .text()
+                    .await
+                    .map_err(|e| Error::transport(e.without_url()))?;
+                (status, text)
+            }
+            Transport::Supervisor(socket, timeout) => tokio::time::timeout(
+                *timeout,
+                request_over_socket(socket.clone(), method, &url, body),
+            )
             .await
-            .map_err(|e| Error::transport(e.without_url()))?;
-        let status = response.status();
-        let text = response
-            .text()
-            .await
-            .map_err(|e| Error::transport(e.without_url()))?;
+            .map_err(|_| Error::Timeout(*timeout))??,
+        };
         if !status.is_success() {
             return Err(status_error(status, &text));
         }
@@ -76,6 +107,55 @@ impl Rest {
     pub async fn delete(&self, path: &str) -> Result<Value> {
         self.request(Method::DELETE, path, None).await
     }
+}
+
+async fn request_over_socket(
+    socket: Connector,
+    method: Method,
+    url: &str,
+    body: Option<&Value>,
+) -> Result<(StatusCode, String)> {
+    let url = url.parse::<hyper::Uri>().map_err(Error::transport)?;
+    let mut request = hyper::Request::builder()
+        .method(method)
+        .uri(
+            url.path_and_query()
+                .map_or("/", hyper::http::uri::PathAndQuery::as_str),
+        )
+        .header(HOST, "supervisor")
+        .header(CONNECTION, "close");
+    let body = if let Some(body) = body {
+        request = request.header(CONTENT_TYPE, "application/json");
+        serde_json::to_vec(body)?
+    } else {
+        Vec::new()
+    };
+    let request = request
+        .body(Full::new(Bytes::from(body)))
+        .map_err(Error::transport)?;
+    let stream = rootfs::blocking::run(move || socket.connect())
+        .await
+        .map_err(Error::transport)?
+        .map_err(Error::transport)?;
+    let (mut sender, connection) = hyper::client::conn::http1::handshake(TokioIo::new(stream))
+        .await
+        .map_err(Error::transport)?;
+    let read = async move {
+        let response = sender
+            .send_request(request)
+            .await
+            .map_err(Error::transport)?;
+        let status = response.status();
+        let body = response
+            .into_body()
+            .collect()
+            .await
+            .map_err(Error::transport)?
+            .to_bytes();
+        Ok((status, String::from_utf8_lossy(&body).into_owned()))
+    };
+    let (response, _) = tokio::join!(read, connection);
+    response
 }
 
 fn status_error(status: StatusCode, body: &str) -> Error {

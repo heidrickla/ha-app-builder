@@ -204,6 +204,7 @@ impl Fake {
             ws_url: format!("ws://{}/api/websocket", self.addr),
             supervisor_base: (mode == Mode::Supervisor).then(|| format!("http://{}", self.addr)),
             token: Secret::new(token),
+            socket: None,
         }
     }
 

@@ -11,6 +11,9 @@ panel_title: App builder
 panel_icon: mdi:view-grid-plus
 panel_admin: false
 homeassistant_api: true
+supervisor_api_tcp: false
+environment:
+  AB_HA_MODE: supervisor
 discovery: [app_builder]
 backup_exclude: ["work/*", "cache/*"]
 options:

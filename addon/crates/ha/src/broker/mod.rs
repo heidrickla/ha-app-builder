@@ -22,6 +22,7 @@ mod server;
 use std::collections::BTreeMap;
 use std::fmt;
 
+use protocol::supervisor::Connector;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -171,6 +172,8 @@ pub struct Handoff {
     /// A stand-in Supervisor's address; only a stand-in build of the broker accepts one.
     #[serde(default)]
     pub supervisor_base: Option<String>,
+    #[serde(default)]
+    pub supervisor_socket: bool,
     /// The broker's own state directory, where what each app owns outlives the broker.
     #[serde(default)]
     pub state: Option<String>,
@@ -183,6 +186,7 @@ impl fmt::Debug for Handoff {
             .field("ha_url", &self.ha_url)
             .field("token", &format_args!("{} chars", self.token.len()))
             .field("supervisor_base", &self.supervisor_base)
+            .field("supervisor_socket", &self.supervisor_socket)
             .field("state", &self.state)
             .finish()
     }
@@ -203,19 +207,24 @@ impl Handoff {
     }
 
     /// The endpoint the handoff names.
-    pub fn endpoint(&self) -> Result<Endpoint> {
+    pub fn endpoint(&self, socket: Option<Connector>) -> Result<Endpoint> {
         let token = Secret::new(self.token.clone());
-        match (self.mode, &self.supervisor_base) {
-            (Mode::Supervisor, None) => Ok(Endpoint::supervisor(token)),
-            (Mode::Supervisor, Some(base)) => Endpoint::supervisor_at(base, token),
-            (Mode::Container, None) => Endpoint::container(
+        match (self.mode, &self.supervisor_base, self.supervisor_socket, socket) {
+            (Mode::Supervisor, None, true, Some(socket)) if token.is_empty() => {
+                Ok(Endpoint::supervisor(socket))
+            }
+            (Mode::Supervisor, Some(base), false, None) => Endpoint::supervisor_at(base, token),
+            (Mode::Supervisor, None, false, None) => Err(Error::Config(
+                "Supervisor did not supply its API socket. Update Supervisor and restart App Builder.".into(),
+            )),
+            (Mode::Container, None, false, None) => Endpoint::container(
                 self.ha_url
                     .as_deref()
                     .ok_or_else(|| Error::Config("no Home Assistant address".into()))?,
                 token,
             ),
-            (Mode::Container, Some(_)) => Err(Error::Config(
-                "a stand-in Supervisor is for Supervisor mode".into(),
+            _ => Err(Error::Config(
+                "the handoff names incompatible Home Assistant connections".into(),
             )),
         }
     }
@@ -405,10 +414,21 @@ mod tests {
         .unwrap();
         assert!(!format!("{handoff:?}").contains("abcdefgh"));
         assert_eq!(
-            handoff.endpoint().unwrap().ws_url,
+            handoff.endpoint(None).unwrap().ws_url,
             "ws://ha:8123/api/websocket"
         );
         let unknown = json!({"mode": "supervisor", "token": "t", "path": "/x"});
         assert!(serde_json::from_value::<Handoff>(unknown).is_err());
+    }
+
+    #[test]
+    fn a_missing_supervisor_socket_has_no_tcp_or_standalone_fallback() {
+        let handoff: Handoff = serde_json::from_value(
+            json!({"mode": "supervisor", "ha_url": "http://ha:8123", "token": "obsolete"}),
+        )
+        .unwrap();
+        assert!(
+            matches!(handoff.endpoint(None), Err(Error::Config(why)) if why.contains("API socket"))
+        );
     }
 }

@@ -11,7 +11,7 @@ use std::process::{Command, Stdio};
 use std::sync::{Mutex, PoisonError};
 use std::time::Duration;
 
-use protocol::{Channel, Piece};
+use protocol::{Channel, Handed, Piece, supervisor};
 use rustix::event::{PollFd, PollFlags, poll};
 use rustix::process::{Signal, WaitId, WaitIdOptions, pidfd_send_signal, waitid};
 
@@ -46,7 +46,12 @@ fn readable(fd: &OwnedFd, limit: Duration) -> io::Result<bool> {
 impl Broker {
     /// Starts `program` as `user` (when the warden is root) with `handoff` as its standard
     /// output, and waits until it says it is ready.
-    pub(crate) fn start(program: &Path, user: Option<u32>, handoff: OwnedFd) -> io::Result<Self> {
+    pub(crate) fn start(
+        program: &Path,
+        user: Option<u32>,
+        handoff: OwnedFd,
+        handed: Handed,
+    ) -> io::Result<Self> {
         let program = children::vetted(program)?;
         let (chan, theirs) = Channel::pair()?;
         let mut command = Command::new(&program);
@@ -71,12 +76,14 @@ impl Broker {
             pid,
             builders_end: Mutex::new(None),
         };
-        match Self::ready(&chan) {
-            Ok(()) => {}
-            Err(e) => {
-                broker.end();
-                return Err(e);
-            }
+        let start = if handed.supervisor_socket {
+            Self::offer_supervisor(&chan)
+        } else {
+            Ok(())
+        };
+        if let Err(e) = start.and_then(|()| Self::ready(&chan)) {
+            broker.end();
+            return Err(e);
         }
         let fd = OwnedFd::from(chan);
         *broker
@@ -84,6 +91,18 @@ impl Broker {
             .lock()
             .unwrap_or_else(PoisonError::into_inner) = Some(fd);
         Ok(broker)
+    }
+
+    fn offer_supervisor(broker: &Channel) -> io::Result<()> {
+        let (warden, broker_end) = Channel::pair()?;
+        std::thread::Builder::new()
+            .name("supervisor-dial".to_owned())
+            .spawn(move || {
+                if let Err(e) = supervisor::serve(&warden, supervisor::PATH) {
+                    eprintln!("ab-warden: Supervisor connection channel: {e}");
+                }
+            })?;
+        broker.send(&supervisor::Offer, &[broker_end.as_fd()])
     }
 
     /// The broker's first piece, which says it read its handoff and serves.

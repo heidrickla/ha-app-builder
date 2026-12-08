@@ -1593,6 +1593,9 @@ dependencies = [
  "base64 0.23.1",
  "futures-util",
  "ha",
+ "http-body-util",
+ "hyper",
+ "hyper-util",
  "protocol",
  "reqwest",
  "rootfs",
@@ -2749,6 +2752,7 @@ dependencies = [
  "serde",
  "serde_json",
  "tempfile",
+ "tokio",
 ]
 
 [[package]]

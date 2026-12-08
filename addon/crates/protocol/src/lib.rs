@@ -17,6 +17,7 @@ pub mod frames;
 mod procs;
 mod roles;
 pub mod start;
+pub mod supervisor;
 mod wire;
 
 pub use channel::{Channel, MAX_FDS, MAX_PACKET, RecvError, Writer};

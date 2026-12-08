@@ -387,7 +387,10 @@ impl Carries for Piece {
 /// step's standard input: the read ends of the HA broker's handoff pipe and of the builder's
 /// options pipe follow, in that order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Handed;
+#[serde(deny_unknown_fields)]
+pub struct Handed {
+    pub supervisor_socket: bool,
+}
 
 impl Carries for Handed {
     fn id(&self) -> u64 {
@@ -464,7 +467,13 @@ mod tests {
             answer: Answer::Options,
         };
         assert_eq!(options.fds(), 1);
-        assert_eq!(Handed.fds(), 2);
+        assert_eq!(
+            Handed {
+                supervisor_socket: false
+            }
+            .fds(),
+            2
+        );
         let piece = Piece {
             id: 3,
             seq: 0,

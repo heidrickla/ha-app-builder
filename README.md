@@ -8,7 +8,7 @@ The App Builder add-on runs the builder and the coding agent; the App Builder in
 
 ## Install
 
-Requirements: Home Assistant OS or a Supervised install, on amd64 or aarch64, with Home Assistant 2026.10 or later.
+Requirements: Home Assistant OS or a Supervised install on amd64 or aarch64, with Home Assistant Core 2026.10 or later and Supervisor 2026.11.1 or later.
 
 1. Add the add-on repository and install App Builder, then press Start. App builder appears in the sidebar.
 

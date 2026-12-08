@@ -6,7 +6,7 @@ Install details, configuration, providers, the sample library, removal and troub
 
 | Need | Detail |
 |---|---|
-| Home Assistant | 2026.10 or later, on Home Assistant OS or a Supervised install |
+| Home Assistant | Core 2026.10 or later and Supervisor 2026.11.1 or later, on Home Assistant OS or a Supervised install |
 | Architecture | amd64 or aarch64 |
 | A provider | a Claude or ChatGPT account, an Anthropic or OpenAI API key, or a local model server that qualifies |
 

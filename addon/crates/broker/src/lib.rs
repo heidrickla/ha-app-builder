@@ -13,7 +13,7 @@ use std::io::Write as _;
 use std::process::ExitCode;
 
 use ha::broker::{Handoff, Kept};
-use protocol::{Channel, Role, check_role};
+use protocol::{Channel, Role, check_role, supervisor};
 
 /// The user it must run as. A stand-in build, for tests, runs as whichever user started it,
 /// but never root.
@@ -74,9 +74,22 @@ fn start() -> Result<(), String> {
     let handoff = parse_handoff(&bytes)?;
     drop(bytes);
     let address = handoff.address();
+    let socket = if handoff.supervisor_socket {
+        let (_, mut fds) = chan
+            .recv::<supervisor::Offer>()
+            .map_err(|e| e.to_string())?;
+        let file = fds
+            .pop()
+            .ok_or("the Supervisor connection channel is missing")?;
+        Some(supervisor::Connector::new(
+            Channel::new(file).map_err(|e| e.to_string())?,
+        ))
+    } else {
+        None
+    };
     // An add-on not yet configured still serves, so the builder can say what is missing. The
     // broker answers it as a configuration fault, so it keeps only what is missing.
-    let endpoint = handoff.endpoint().map_err(|e| match e {
+    let endpoint = handoff.endpoint(socket).map_err(|e| match e {
         ha::Error::Config(why) => why,
         other => other.to_string(),
     });

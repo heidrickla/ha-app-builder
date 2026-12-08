@@ -148,10 +148,15 @@ fn serve_on_thread(warden: &std::sync::Arc<Warden>, stop: &mpsc::Sender<Stop>) {
 /// The pipes the first step left on the socket on standard input, taken off it: the broker's
 /// handoff and the builder's options. The second step refuses to start without them, and with
 /// any of the secrets' variables still set.
-fn take_handoff() -> Result<(OwnedFd, OwnedFd), String> {
-    if let Some(key) = ["SUPERVISOR_TOKEN", "HASSIO_TOKEN", "AB_HA_TOKEN"]
-        .into_iter()
-        .find(|k| std::env::var_os(k).is_some())
+fn take_handoff() -> Result<(protocol::Handed, OwnedFd, OwnedFd), String> {
+    if let Some(key) = [
+        "SUPERVISOR_TOKEN",
+        "SUPERVISOR_SOCKET",
+        "HASSIO_TOKEN",
+        "AB_HA_TOKEN",
+    ]
+    .into_iter()
+    .find(|k| std::env::var_os(k).is_some())
     {
         return Err(format!(
             "{key} is set; ab-warden held is started by ab-warden alone"
@@ -161,7 +166,7 @@ fn take_handoff() -> Result<(OwnedFd, OwnedFd), String> {
     let chan = protocol::start::take_stdin()
         .and_then(Channel::new)
         .map_err(|e| not(&e))?;
-    let (protocol::Handed, fds) = chan.recv::<protocol::Handed>().map_err(|e| not(&e))?;
+    let (handed, fds) = chan.recv::<protocol::Handed>().map_err(|e| not(&e))?;
     let owner = rustix::process::geteuid().as_raw();
     let mut fds = fds.into_iter();
     let (Some(handoff), Some(options)) = (fds.next(), fds.next()) else {
@@ -170,7 +175,7 @@ fn take_handoff() -> Result<(OwnedFd, OwnedFd), String> {
     for fd in [&handoff, &options] {
         protocol::check_role(fd.as_fd(), protocol::Role::PipeRead, owner).map_err(|e| not(&e))?;
     }
-    Ok((handoff, options))
+    Ok((handed, handoff, options))
 }
 
 /// The builder's environment: the table's keys (`programs::BUILDER_ENV`) that `get` has, and
@@ -199,7 +204,7 @@ fn add_on(builder: &Path, args: &[&str]) -> ExitCode {
     if let Err(why) = caps::check_and_drop() {
         return fail(why);
     }
-    let (handoff, options) = match take_handoff() {
+    let (handed, handoff, options) = match take_handoff() {
         Ok(fds) => fds,
         Err(why) => return fail(why),
     };
@@ -219,7 +224,7 @@ fn add_on(builder: &Path, args: &[&str]) -> ExitCode {
     let root = rustix::process::geteuid().is_root();
     // The broker holds the handoff from here; the warden's copy closes with the start.
     let broker = if let Some((uid, broker_program)) = policy.broker() {
-        match broker::Broker::start(broker_program, root.then_some(uid), handoff) {
+        match broker::Broker::start(broker_program, root.then_some(uid), handoff, handed) {
             Ok(broker) => Some(std::sync::Arc::new(broker)),
             Err(e) => return fail(format!("the HA broker did not start: {e}")),
         }

@@ -20,7 +20,12 @@ impl Supervisor {
             Error::Config("the Supervisor API exists only in Supervisor mode".into())
         })?;
         Ok(Self {
-            rest: Rest::new(base, &endpoint.token, Duration::from_secs(30))?,
+            rest: Rest::new(
+                base,
+                &endpoint.token,
+                endpoint.socket.clone(),
+                Duration::from_secs(30),
+            )?,
         })
     }
 

@@ -1,11 +1,11 @@
 #include <tunables/global>
 
-# The warden (ab-warden) and the builder run as root in this profile. The warden starts the
-# builder and every child the builder asks for, each kind under its own child profile so that
-# neither inherits root's rights over /data:
+# The warden (ab-warden) runs as root in this profile. It starts the builder and every child
+# the builder asks for under a child profile:
+#   builder   the UI and app builder, which reaches Home Assistant through typed broker calls
 #   agent     Claude Code and Codex (uid 1001) and what they run: git, ripgrep, a shell
 #   chromium  headless Chromium for the page checks (uid 1002)
-#   broker    the HA broker, the one process that holds Home Assistant's token (uid 1004)
+#   broker    the HA broker, which holds connected Supervisor sockets or a standalone token (uid 1004)
 # Every program the code starts is listed in crates/programs; its test fails when a program
 # has no exec rule here.
 
@@ -19,7 +19,7 @@ profile app_builder flags=(attach_disconnected,mediate_deleted) {
 
   # The warden starts as root and runs the agents and Chromium as uids 1001 and 1002. It keeps
   # chown, fsetid, kill, setgid and setuid (crates/warden/src/caps.rs), and uses setpcap once,
-  # to cut the bounding set. The builder still runs as root and uses dac_override besides.
+  # to cut the bounding set.
   capability chown,
   capability dac_override,
   capability fsetid,
@@ -31,6 +31,7 @@ profile app_builder flags=(attach_disconnected,mediate_deleted) {
   signal (send) set=(kill,term,int,hup,cont,stop) peer=@{profile_name}//agent,
   signal (send) set=(kill,term,int,hup,cont,stop) peer=@{profile_name}//chromium,
   signal (send) set=(kill,term,int,hup,cont,stop) peer=@{profile_name}//broker,
+  signal (send) set=(kill,term,int,hup,cont,stop) peer=@{profile_name}//builder,
   signal (send) set=(kill,term,int,hup,cont,stop) peer=@{profile_name},
   signal (receive) set=(kill,term,int,hup,cont,stop),
   ptrace (read,trace) peer=@{profile_name},
@@ -43,7 +44,7 @@ profile app_builder flags=(attach_disconnected,mediate_deleted) {
   /opt/app-builder/ r,
   /opt/app-builder/** r,
   /opt/app-builder/ab-warden ix,
-  /opt/app-builder/app-builder ix,
+  /opt/app-builder/app-builder Cx -> builder,
   # The HA broker, which the warden starts as uid 1004 at its start.
   /opt/app-builder/ab-broker Cx -> broker,
 
@@ -82,7 +83,10 @@ profile app_builder flags=(attach_disconnected,mediate_deleted) {
   /data/ rw,
   /data/** rwkl,
   /tmp/** rwkl,
-  /run/** rwk,
+  /run/abt/ rw,
+  /run/abt/** rwk,
+  # Supervisor mounts this socket mode 0600. The warden opens it on the broker's private channel.
+  /run/supervisor/api/supervisor.sock rw,
 
   # Listens for ingress; reaches Home Assistant, the providers and a local model.
   network inet stream,
@@ -94,6 +98,56 @@ profile app_builder flags=(attach_disconnected,mediate_deleted) {
   # The channels between the warden, the builder and the HA broker.
   network unix seqpacket,
   network netlink raw,
+
+  profile builder flags=(attach_disconnected,mediate_deleted) {
+    #include <abstractions/base>
+    #include <abstractions/nameservice>
+    #include <abstractions/ssl_certs>
+
+    # The builder sets up agent-owned and group-readable files under /data.
+    capability chown,
+    capability dac_override,
+    signal (receive) set=(kill,term,int,hup,cont,stop),
+    /opt/app-builder/app-builder mr,
+    /opt/app-builder/ r,
+    /opt/app-builder/** r,
+    /usr/lib/** mr,
+    /lib/** mr,
+    /usr/share/** r,
+    /etc/ssl/** r,
+    /etc/passwd r,
+    /etc/group r,
+    /etc/hosts r,
+    /etc/resolv.conf r,
+    /proc/ r,
+    /proc/** r,
+    /sys/fs/cgroup/** r,
+    /dev/null rw,
+    /dev/zero r,
+    /dev/urandom r,
+    /dev/random r,
+    /dev/tty rw,
+    /dev/ptmx rw,
+    /dev/pts/ r,
+    /dev/pts/* rw,
+    /data/ rw,
+    /data/** rwkl,
+    deny /data/options.json rwkl,
+    deny /data/broker/ rwkl,
+    deny /data/broker/** rwkl,
+    /tmp/** rwkl,
+    /run/abt/ rw,
+    /run/abt/** rwk,
+
+    network inet stream,
+    network inet6 stream,
+    network inet dgram,
+    network inet6 dgram,
+    network unix stream,
+    network unix dgram,
+    network unix seqpacket,
+    network netlink raw,
+  }
 
   # Claude Code and Codex. They read the image, write only their own home and the workspaces,
   # and cannot reach the builder's settings, the options file or Chromium's directory.
@@ -203,9 +257,8 @@ profile app_builder flags=(attach_disconnected,mediate_deleted) {
     network unix dgram,
   }
 
-  # The HA broker. It reads the image and the system's certificates, reaches Home Assistant
-  # (and in Supervisor mode the Supervisor) over the network, and of /data has only its own
-  # state directory, /data/broker.
+  # The HA broker has its own state directory and receives connected Supervisor streams
+  # through a private warden channel. Standalone Core connections use TCP.
   profile broker flags=(attach_disconnected,mediate_deleted) {
     #include <abstractions/base>
     #include <abstractions/nameservice>
@@ -237,7 +290,8 @@ profile app_builder flags=(attach_disconnected,mediate_deleted) {
     network inet6 stream,
     network inet dgram,
     network inet6 dgram,
-    # Its channel to the builder.
+    network unix stream,
+    # Separate channels to the warden and to the builder.
     network unix seqpacket,
   }
 }
