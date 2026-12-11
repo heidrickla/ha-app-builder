@@ -2,7 +2,7 @@
 
 Describe a small app in plain words, and App Builder has your own Claude Code or Codex build it, checks it against your home, and adds it to the Home Assistant sidebar.
 
-![The sample library in the builder demo](docs/images/workflow-library.png)
+![App Builder demo showing the build conversation, validation checks, and a working app preview](docs/images/workflow-build.png)
 
 The App Builder add-on runs the builder and the coding agent; the App Builder integration serves each published app in the sidebar and checks every call it makes.
 
@@ -29,8 +29,6 @@ The [guide](docs/guide.md#install-without-the-buttons) covers installing without
 3. The agent plans first: the request restated, each entity resolved (a pick-one list when a name matches several) and the draft permissions. Edit it if needed, then press Build.
 4. The builder runs its checks; a failure goes back to the agent with the exact output, for 5 correction rounds by default.
 5. Press Publish to sidebar and choose who can open the app: admins, everyone, or named users.
-
-![A build in the demo, with a failed check sent back for correction](docs/images/workflow-build.png)
 
 ## Features
 
@@ -61,6 +59,8 @@ A local model is offered only once it qualifies: a 32,000-token context window, 
 ## Sample library
 
 `samples/` holds 158 apps people ask for, in 16 categories, with 280 versions counting follow-up changes: each with its request, expected manifest, acceptance checks and a working preview. One category holds requests the builder must decline. The samples are the regression suite an admin runs against a provider, and the library of `demo/index.html`, a clickable mock of the builder that runs in a browser.
+
+![The sample library in the builder demo](docs/images/workflow-library.png)
 
 ![Solar, grid and battery flow](docs/images/sample-solar-flow.png)
 
