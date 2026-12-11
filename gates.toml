@@ -5,7 +5,7 @@
 # Whitespace errors in what the branch adds over the forge.
 [[gate]]
 name = "diff"
-command = ["git", "diff", "--check", "gitea/main...HEAD"]
+command = ["git", "diff", "--check", "gitea/dev...HEAD"]
 
 # Every workflow parses as YAML.
 [[gate]]
