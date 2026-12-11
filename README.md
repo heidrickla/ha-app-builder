@@ -2,7 +2,7 @@
 
 Describe a small app in plain words, and App Builder has your own Claude Code or Codex build it, checks it against your home, and adds it to the Home Assistant sidebar.
 
-![App Builder demo showing the build conversation, validation checks, and a working app preview](docs/images/workflow-build.png)
+![Builder conversation, validation checks, and app preview](docs/images/workflow-build.png)
 
 The App Builder add-on runs the builder and the coding agent; the App Builder integration serves each published app in the sidebar and checks every call it makes.
 
