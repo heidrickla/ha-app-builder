@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1
+
+- Connect to Core and the Supervisor through the Supervisor Unix socket. The broker uses the socket without passing a Supervisor token to the builder.
+- Keep the builder and broker in separate AppArmor profiles and cover the socket handoff with an integration test.
+- Update serde_json to 1.0.157.
+
 ## 0.4.0
 
 - A regression run keeps each sample's rounds: every round the build entered, the checks that failed in it and how it ended (passed, a correction for the checks or for the manifest, cancelled, or an error such as a provider that dropped a correction). A correction is logged only once the agent has it. Each run keeps its build events in its own folder, and a row's `log` names its own run's events (`GET /api/regression/logs/{run}/{key}`), never another run's; a row names a log only once every event is on disk, and says why otherwise. The last run's logs stay while the next run writes its own.

@@ -1,5 +1,5 @@
 name: App Builder
-version: "0.4.0"
+version: "0.4.1"
 slug: app_builder
 description: Describe a small app in plain words and get it built, checked and added to the sidebar.
 url: https://github.com/heidrickla/ha-app-builder
