@@ -43,6 +43,10 @@ const HELPER_INSTRUCTIONS: &str = "You are a read-only helper for an App Builder
 
 const TERMINAL: [&str; 4] = ["passed", "failed", "declined", "cancelled"];
 
+// The builder's atomic replacement unlinks the previous file. Keep it out of the
+// guarded read, which requires the opened inode to still have exactly one name.
+static META_IO: Mutex<()> = Mutex::new(());
+
 /// What the thread of an app needs to know about one build, kept in `meta.json`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Meta {
@@ -85,12 +89,15 @@ fn dir_of(core: &Core, build_id: &str) -> PathBuf {
     core.builds_dir().join(build_id)
 }
 
+fn write_meta(dir: &Path, meta: &Meta) -> std::io::Result<()> {
+    let bytes = serde_json::to_vec_pretty(meta)?;
+    let _guard = lock(&META_IO);
+    rootfs::local::create_dir_all(dir)?;
+    rootfs::local::write(dir.join("meta.json"), bytes)
+}
+
 fn save_meta(core: &Core, meta: &Meta) {
-    let dir = dir_of(core, &meta.build_id);
-    let written = rootfs::local::create_dir_all(&dir).and_then(|()| {
-        rootfs::local::write(dir.join("meta.json"), serde_json::to_vec_pretty(meta)?)
-    });
-    if let Err(e) = written {
+    if let Err(e) = write_meta(&dir_of(core, &meta.build_id), meta) {
         tracing::warn!("a build record could not be saved: {e}");
     }
 }
@@ -98,12 +105,7 @@ fn save_meta(core: &Core, meta: &Meta) {
 /// [`save_meta`] for async code.
 async fn save_meta_off(core: &Core, meta: &Meta) {
     let (dir, meta) = (dir_of(core, &meta.build_id), meta.clone());
-    let saved = rootfs::blocking::run(move || {
-        rootfs::local::create_dir_all(&dir).and_then(|()| {
-            rootfs::local::write(dir.join("meta.json"), serde_json::to_vec_pretty(&meta)?)
-        })
-    })
-    .await;
+    let saved = rootfs::blocking::run(move || write_meta(&dir, &meta)).await;
     if let Ok(Err(e)) = saved {
         tracing::warn!("a build record could not be saved: {e}");
     }
@@ -148,7 +150,11 @@ fn read_meta_in(builds: &Path, build_id: &str) -> ApiResult<Option<Meta>> {
             "The builder could not read the record of build {build_id}: {why}"
         ))
     };
-    match rootfs::local::read(builds.join(build_id).join("meta.json")) {
+    let bytes = {
+        let _guard = lock(&META_IO);
+        rootfs::local::read(builds.join(build_id).join("meta.json"))
+    };
+    match bytes {
         Ok(bytes) => serde_json::from_slice(&bytes)
             .map(Some)
             .map_err(|e| unreadable(&e)),
