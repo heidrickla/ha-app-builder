@@ -23,12 +23,10 @@ COPY crates crates
 COPY patches patches
 COPY sdk sdk
 COPY ui ui
-# The registry and target directory are BuildKit cache mounts, kept by the daemon that builds, so a rebuild
-# compiles only the crates that changed (a cold build compiles about 340 crates). The
-# binaries are copied out to /out, which is not a mount. One target per architecture, so two builds at once
-# do not wait on each other's cargo lock.
-RUN --mount=type=cache,id=ha-app-builder-cargo-registry,target=/usr/local/cargo/registry \
-    --mount=type=cache,id=ha-app-builder-target-${TARGETARCH},target=/target \
+# Each architecture can build in parallel. Lock both mounts across same-architecture builds because
+# Cargo's package cache lock lives outside the registry mount. Concurrent unpacking can race on .cargo-ok.
+RUN --mount=type=cache,id=ha-app-builder-cargo-registry-${TARGETARCH},target=/usr/local/cargo/registry,sharing=locked \
+    --mount=type=cache,id=ha-app-builder-target-${TARGETARCH},target=/target,sharing=locked \
     set -eu; \
     xx-cargo build --release --locked --target-dir /target -p builder -p warden -p broker \
       --bin app-builder --bin ab-warden --bin ab-broker; \
