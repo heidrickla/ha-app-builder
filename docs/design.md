@@ -167,5 +167,5 @@ An admin runs the suite through the builder's API with one provider at a time: i
 | SDK | one copy in `addon/sdk/`, composed into each page by the builder and used unchanged by the check harness |
 | Agent writes | every file write passes the builder's approval check (inside the app's workspace); every shell command is declined; the agent runs as its own user with no read access to builder state |
 | Owned helpers and automations | created and removed by the add-on through Home Assistant's own APIs; the integration records which app owns each |
-| Named users | the panel is hidden by default and added to each listed user's sidebar; the integration refuses everyone else |
+| Named users | the panel is hidden by default and added to the sidebar of each listed user who has not hidden it; the integration refuses everyone else |
 | Shared rules | `addon/crates/manifest-rules` is the one copy of the manifest rules; `tools/samples` depends on it and the integration's port is tested against its decisions |

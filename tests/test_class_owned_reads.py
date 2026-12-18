@@ -45,6 +45,7 @@ from .test_class_gate import (  # noqa: F401
     TURN_ON_FLAG,
     clock,
     go,
+    made_id,
     seed,
     set_owned,
     state,
@@ -197,9 +198,11 @@ async def test_every_trigger_and_condition_reads_what_it_names_and_is_judged_by_
     hass: HomeAssistant, home: AppManager
 ) -> None:
     built = await cases(hass)
+    # Under the ids the add-on's broker makes items under, as the builder would write them:
+    # each is held until a publish judges it, so none of them runs here.
     entries = [
         {
-            "id": uid,
+            "id": made_id(uid),
             "alias": body["label"],
             **{k: v for k, v in body.items() if k != "label"},
         }
@@ -219,7 +222,7 @@ async def test_every_trigger_and_condition_reads_what_it_names_and_is_judged_by_
     wrong: list[str] = []
     loaded = 0
     for uid, (kind, body) in built.items():
-        entity = owned.loaded_entity(hass, "automation", uid)
+        entity = owned.loaded_entity(hass, "automation", made_id(uid))
         if entity is None or not entity.available:
             continue  # Home Assistant refused the shape (a required option); counted below
         loaded += 1
@@ -286,31 +289,38 @@ async def test_an_unbounded_read_needs_the_grant_on_what_it_can_reach(
         "actions": [TURN_ON_FLAG],
         **part,
     }
-    await _load(
-        hass, "automation", [{"id": "ab_clock_wide", "alias": "wide", **config}]
-    )
-    await hass.async_block_till_done()
-    entity = owned.loaded_entity(hass, "automation", "ab_clock_wide")
-    analysis = await owned.analyze_entity(hass, "automation", entity)
-    users = frozenset({"someone"})
-    plain = record("clock", reads=["*"], calls=["input_boolean.turn_on"])
-    granted = record(
-        "clock",
-        reads=["*"],
-        calls=["input_boolean.turn_on"],
-        sensitive=[item],
-        grants=[item],
-    )
-    assert await owned.judge(hass, plain, analysis, users)
-    assert not await owned.judge(hass, granted, analysis, users)
-    narrow = record(
-        "clock",
-        reads=["light.kitchen"],
-        calls=["input_boolean.turn_on"],
-        sensitive=[item],
-        grants=[item],
-    )
-    assert await owned.judge(hass, narrow, analysis, users)
+    # Under the broker's id, so the gate holds it while the entry is loaded. Taken away at
+    # the end: with the entry unloaded nothing is held, and its own state change triggers it.
+    try:
+        await _load(
+            hass,
+            "automation",
+            [{"id": made_id("ab_clock_wide"), "alias": "wide", **config}],
+        )
+        await hass.async_block_till_done()
+        entity = owned.loaded_entity(hass, "automation", made_id("ab_clock_wide"))
+        analysis = await owned.analyze_entity(hass, "automation", entity)
+        users = frozenset({"someone"})
+        plain = record("clock", reads=["*"], calls=["input_boolean.turn_on"])
+        granted = record(
+            "clock",
+            reads=["*"],
+            calls=["input_boolean.turn_on"],
+            sensitive=[item],
+            grants=[item],
+        )
+        assert await owned.judge(hass, plain, analysis, users)
+        assert not await owned.judge(hass, granted, analysis, users)
+        narrow = record(
+            "clock",
+            reads=["light.kitchen"],
+            calls=["input_boolean.turn_on"],
+            sensitive=[item],
+            grants=[item],
+        )
+        assert await owned.judge(hass, narrow, analysis, users)
+    finally:
+        await _load(hass, "automation", [])
 
 
 # ---- every row of the reviewed tables, and every step kind with an effect off the list
@@ -807,6 +817,10 @@ async def test_an_automation_that_plays_media_when_the_watched_entity_changes(
     assert bool(played) is allowed, played
 
 
+# A script the add-on's broker made: its key is the broker's id.
+SCRIPT = made_id("ab_clock_check")
+
+
 @pytest.mark.parametrize(("watched", "allowed"), [(LOCK, True), (CAMERA, False)])
 async def test_a_script_whose_condition_reads_the_watched_entity_sets_a_flag(
     hass: HomeAssistant,
@@ -824,12 +838,16 @@ async def test_a_script_whose_condition_reads_the_watched_entity_sets_a_flag(
         calls=["input_boolean.turn_on"],
         owns=["script.ab_clock_check"],
     )
+    # The broker names the entity after the app once it is made.
+    er.async_get(hass).async_get_or_create(
+        "script", "script", SCRIPT, suggested_object_id="ab_clock_check"
+    )
     current = state(hass, watched)
     await _load(
         hass,
         "script",
         {
-            "ab_clock_check": {
+            SCRIPT: {
                 "sequence": [
                     {"condition": "state", "entity_id": watched, "state": current},
                     TURN_ON_FLAG,
@@ -841,16 +859,16 @@ async def test_a_script_whose_condition_reads_the_watched_entity_sets_a_flag(
     entry = {
         "entity_id": "script.ab_clock_check",
         "kind": "script",
-        "unique_id": "ab_clock_check",
+        "unique_id": SCRIPT,
         "item_id": "c",
     }
     reply = await set_owned(clock, hass_admin_user, entry)
     assert reply["success"] is allowed, reply
     if allowed:
-        await hass.services.async_call("script", "ab_clock_check", blocking=True)
+        await hass.services.async_call("script", SCRIPT, blocking=True)
     else:
         with pytest.raises(HomeAssistantError, match="is held"):
-            await hass.services.async_call("script", "ab_clock_check", blocking=True)
+            await hass.services.async_call("script", SCRIPT, blocking=True)
     await hass.async_block_till_done()
     assert (state(hass, FLAG) == "on") is allowed
 

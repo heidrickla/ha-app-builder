@@ -46,15 +46,21 @@ async def set_access(
 
 
 def test_panel_order_helpers() -> None:
-    added = _with_panel({"panelOrder": ["a"], "hiddenPanels": ["ab-x", "b"]}, "ab-x")
+    added = _with_panel({"panelOrder": ["a"], "hiddenPanels": ["b"]}, "ab-x")
     assert added == {"panelOrder": ["a", "ab-x"], "hiddenPanels": ["b"]}
-    assert _with_panel(None, "ab-x") == {"panelOrder": ["ab-x"], "hiddenPanels": []}
+    assert _with_panel(None, "ab-x") == {"panelOrder": ["ab-x"]}
     assert _with_panel(added, "ab-x")["panelOrder"] == ["a", "ab-x"]
     assert _without_panel(added, "ab-x")["panelOrder"] == ["a"]
     assert _without_panel("odd", "ab-x") == {"panelOrder": []}
 
 
-async def test_named_users_get_the_panel_in_their_sidebar(
+def test_a_panel_the_user_hid_stays_hidden() -> None:
+    """The user's hidden panels are theirs: the builder never un-hides or lists one."""
+    hidden = {"panelOrder": ["a"], "hiddenPanels": ["ab-x", "b"]}
+    assert _with_panel(hidden, "ab-x") == hidden
+
+
+async def test_named_users_get_the_panel_in_their_sidebar_unless_they_hid_it(
     hass: HomeAssistant,
     hass_admin_user: MockUser,
     hass_read_only_user: MockUser,
@@ -62,20 +68,21 @@ async def test_named_users_get_the_panel_in_their_sidebar(
     manager: AppManager,
 ) -> None:
     manager.apps["kitchen"] = record("kitchen")
+    chose = {"panelOrder": ["lovelace"], "hiddenPanels": [PATH]}
     store = await async_user_store(hass, hass_read_only_user.id)
-    await store.async_set_item(
-        "sidebar", {"panelOrder": ["lovelace"], "hiddenPanels": [PATH]}
-    )
+    await store.async_set_item("sidebar", chose)
+    mine = await async_user_store(hass, hass_admin_user.id)
+    await mine.async_set_item("sidebar", {"panelOrder": ["lovelace"]})
 
-    reply = await set_access(
-        admin_ws, hass_admin_user, "users", [hass_read_only_user.id]
-    )
+    users = [hass_read_only_user.id, hass_admin_user.id]
+    reply = await set_access(admin_ws, hass_admin_user, "users", users)
     assert reply["success"]
-    assert await sidebar(hass, hass_read_only_user.id) == {
-        "panelOrder": ["lovelace", PATH],
-        "hiddenPanels": [],
-    }
+    assert await sidebar(hass, hass_read_only_user.id) == chose
+    assert await sidebar(hass, hass_admin_user.id) == {"panelOrder": ["lovelace", PATH]}
     assert ir.async_get(hass).async_get_issue(DOMAIN, "sidebar_write_failed") is None
+    # The repair's retry writes every listed user's sidebar again, under the same rule.
+    assert await manager.async_retry_sidebar()
+    assert await sidebar(hass, hass_read_only_user.id) == chose
 
 
 async def test_a_user_taken_off_the_list_loses_the_entry(

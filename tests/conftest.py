@@ -18,6 +18,7 @@ from pytest_homeassistant_custom_component.typing import (
     WebSocketGenerator,
 )
 
+from custom_components.app_builder import gate as gates
 from custom_components.app_builder.const import CONF_BUILDER_URL, DOMAIN
 from custom_components.app_builder.manager import AppManager
 
@@ -28,6 +29,14 @@ from .house import build_house
 @pytest.fixture(autouse=True)
 def auto_enable_custom_integrations(enable_custom_integrations: Any) -> None:
     """Let Home Assistant load the integration from this checkout."""
+
+
+@pytest.fixture(autouse=True)
+def run_path_restored() -> Iterator[None]:
+    """Each test starts and ends on Home Assistant's own run path: the test home is stopped,
+    not unloaded, so an entry a test left loaded would leave the hooks on the classes."""
+    yield
+    gates.uninstall_hooks()
 
 
 @pytest.fixture(autouse=True)

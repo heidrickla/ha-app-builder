@@ -12,7 +12,7 @@ The oracle is the test home's flag and covers, by effect.
 The windows: a change inside the event that triggers the run (H2), a change while a run
 waits between steps (L2), a change during a publish's awaits (M3), a recompute that
 overlaps a publish (L6), and a change no decision rests on (L7), which holds nothing.
-L5: the gate governs by record ownership, not by a unique id's prefix.
+L5: the gate governs by record ownership alone, never by an id's prefix.
 M2: one app whose judgement fails holds only its own runs, with the repair.
 L1: every message the gate raises is translated.
 """
@@ -60,6 +60,7 @@ from .test_class_gate import (
     GO,
     TURN_ON_FLAG,
     go,
+    made_id,
     owned,
     seed,
     set_owned,
@@ -105,14 +106,15 @@ async def flag_runs(hass: HomeAssistant) -> bool:
     return state(hass, FLAG) == "on"
 
 
-def why(hass: HomeAssistant, unique_id: str) -> str:
-    """The gate's reason, for a failing assertion's message only."""
+def why(hass: HomeAssistant, name: str) -> str:
+    """The gate's reason for the automation named `name`, for a failing assertion's
+    message only."""
     gate = gates.gate_of(hass)
     if gate is None:
         return "no gate"
-    if gate.current("automation", unique_id) is not None:
+    if gate.current("automation", made_id(name)) is not None:
         return "allowed"
-    return gate.reason("automation", unique_id)
+    return gate.reason("automation", made_id(name))
 
 
 def template_condition(source: str) -> dict[str, Any]:
@@ -577,7 +579,7 @@ async def test_a_change_inside_the_triggering_event_holds_that_run(
     await write(
         hass,
         {
-            "id": "ab_clock_same",
+            "id": made_id("ab_clock_same"),
             "alias": "ab_clock_same",
             "triggers": [trigger],
             "actions": [TURN_ON_FLAG],
@@ -653,7 +655,7 @@ async def test_a_change_during_a_publish_leaves_its_decision_stale(
     await write(
         hass,
         {
-            "id": "ab_clock_hall",
+            "id": made_id("ab_clock_hall"),
             "alias": "ab_clock_hall",
             "triggers": [GO],
             "conditions": [condition],
@@ -819,12 +821,12 @@ async def test_a_change_no_decision_rests_on_holds_nothing(
     assert await flag_runs(hass)
 
 
-async def test_the_gate_governs_by_record_ownership_and_the_builders_namespace(
+async def test_the_gate_governs_by_record_ownership_alone(
     hass: HomeAssistant, house: AppManager, clock: Any, hass_admin_user: User
 ) -> None:
     """L5: an owned configuration with a plain unique id is gated by the record, also once
-    its entity id is renamed out of the namespace; an `ab_` configuration no app owns (one
-    a refused publish left loaded) is held, with the reason in the log."""
+    its entity id is renamed out of the namespace; an `ab_` configuration no app owns runs
+    untouched."""
     entry = {
         "entity_id": "automation.ab_clock_plain",
         "kind": "automation",
@@ -863,7 +865,7 @@ async def test_the_gate_governs_by_record_ownership_and_the_builders_namespace(
     )
     hass.bus.async_fire("left")
     await hass.async_block_till_done()
-    assert state(hass, FLAG) == "off"
+    assert state(hass, FLAG) == "on"
 
 
 async def test_one_app_whose_judgement_fails_holds_only_its_own_runs(
@@ -943,7 +945,7 @@ async def test_blueprint_substitution_is_part_of_what_is_judged(
             "automation",
             [
                 {
-                    "id": "ab_clock_bp",
+                    "id": made_id("ab_clock_bp"),
                     "alias": "ab_clock_bp",
                     "use_blueprint": {"path": "r11/watch.yaml", "input": {}},
                 }
