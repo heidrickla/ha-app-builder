@@ -68,9 +68,10 @@ rules:
     status: done
     comment: |
       The entry holds an AppBuilderData dataclass on entry.runtime_data, typed
-      through AppBuilderConfigEntry. The owned-run gate outlives an entry (its
-      run hooks hold owned runs while no entry is loaded), so it, the template
-      environment and the read-source cache are instance-wide in hass.data.
+      through AppBuilderConfigEntry. The owned-run gate's change listeners and the
+      app_builder.call action are registered once in async_setup, so it, the template
+      environment and the read-source cache are instance-wide in hass.data; its run
+      hooks are installed at entry setup and removed on unload and removal.
   test-before-configure:
     status: exempt
     comment: |
@@ -96,7 +97,7 @@ rules:
       checks refuse.
   config-entry-unloading:
     status: done
-    comment: async_unload_entry is implemented and tested; the entry reloads cleanly after reconfigure.
+    comment: async_unload_entry is implemented and tested; the entry reloads cleanly after reconfigure, and unload, reload and removal put Home Assistant's automation and script methods back.
   docs-configuration-parameters:
     status: exempt
     comment: The integration has no options flow. Its one setting is covered under installation parameters.

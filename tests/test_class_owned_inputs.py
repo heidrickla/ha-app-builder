@@ -38,7 +38,7 @@ from custom_components.app_builder.rules import MAX_EXPANDED
 
 from .helpers import record
 from .test_admin import publish
-from .test_class_gate import FLAG, GO, TURN_ON_FLAG, go, state, write
+from .test_class_gate import FLAG, GO, TURN_ON_FLAG, go, made_id, state, write
 
 CAMERA = "camera.porch"
 VALUE = {"entity_id": CAMERA, "id": CAMERA}
@@ -131,13 +131,13 @@ async def test_review_example_a_a_variables_step_that_sets_trigger_does_not_run(
     entry = {
         "entity_id": "automation.ab_clock_trick",
         "kind": "automation",
-        "unique_id": "ab_clock_trick",
+        "unique_id": made_id("ab_clock_trick"),
         "item_id": "1",
     }
     await write(
         hass,
         {
-            "id": "ab_clock_trick",
+            "id": made_id("ab_clock_trick"),
             "alias": "ab_clock_trick",
             "triggers": [GO],
             "actions": [
@@ -215,12 +215,13 @@ WIDE: dict[str, dict[str, Any]] = {
 ITEMS = {"unreviewed trigger": ["*", "trigger:webhook"]}
 
 
-def owned_entry(unique_id: str) -> dict[str, str]:
+def owned_entry(name: str) -> dict[str, str]:
+    """An automation the add-on's broker made, under its id, named `name`."""
     return {
-        "entity_id": f"automation.{unique_id}",
+        "entity_id": f"automation.{name}",
         "kind": "automation",
-        "unique_id": unique_id,
-        "item_id": unique_id,
+        "unique_id": made_id(name),
+        "item_id": made_id(name),
     }
 
 
@@ -239,7 +240,7 @@ async def test_an_owned_read_of_every_state_publishes_with_the_star_grant(
     await write(
         hass,
         {
-            "id": "ab_clock_wide",
+            "id": made_id("ab_clock_wide"),
             "alias": "ab_clock_wide",
             "actions": [TURN_ON_FLAG],
             **WIDE[kind],
@@ -290,7 +291,7 @@ async def test_a_rendered_service_name_runs_with_its_grant(
     await write(
         hass,
         {
-            "id": "ab_clock_named",
+            "id": made_id("ab_clock_named"),
             "alias": "ab_clock_named",
             "triggers": [GO],
             "actions": [step],

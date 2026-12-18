@@ -7,6 +7,7 @@ import copy
 import hashlib
 import ipaddress
 import socket
+import uuid
 from collections.abc import Iterable, Mapping
 from typing import Any
 
@@ -15,6 +16,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
 
+from custom_components.app_builder.const import DOMAIN
 from custom_components.app_builder.instances import instance_of
 from custom_components.app_builder.integrity import (
     HEAD_PREFIX,
@@ -41,8 +43,14 @@ def page(body: str = "<p>hello</p>", scripts: Iterable[str] = ()) -> str:
 
 def marked(hass: HomeAssistant, owned: Mapping[str, Any]) -> dict[str, Any]:
     """An owned record with the mark its entity's registry entry has now, as the add-on's
-    broker fills it in for an item it made."""
-    entry = er.async_get(hass).async_get(owned["entity_id"])
+    broker fills it in for an item it made. An entry the integration did not mark (its id is
+    not of the form the broker makes items under now) gets one first, as an earlier version
+    marked every entry, which its app record then keeps."""
+    registry = er.async_get(hass)
+    entry = registry.async_get(owned["entity_id"])
+    if entry is not None and instance_of(entry) is None:
+        options = {**(entry.options.get(DOMAIN) or {}), "instance": uuid.uuid4().hex}
+        entry = registry.async_update_entity_options(entry.entity_id, DOMAIN, options)
     return {**owned, "instance": instance_of(entry)}
 
 

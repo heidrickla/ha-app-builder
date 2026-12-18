@@ -89,12 +89,15 @@ def panel_path(app_id: str) -> str:
 
 
 def _with_panel(value: Any, path: str) -> dict[str, Any]:
+    """The user's sidebar with the panel listed, unless the user hid it: a hidden panel is
+    the user's choice, which the builder never undoes."""
     out = dict(value) if isinstance(value, dict) else {}
+    if path in (out.get("hiddenPanels") or []):
+        return out
     order = [p for p in (out.get("panelOrder") or []) if isinstance(p, str)]
     if path not in order:
         order.append(path)
     out["panelOrder"] = order
-    out["hiddenPanels"] = [p for p in (out.get("hiddenPanels") or []) if p != path]
     return out
 
 
@@ -186,6 +189,15 @@ class AppManager:
             await self._async_load_activity(app_id)
             await self._async_check_page(app_id)
 
+    def recorded_marks(self) -> set[str]:
+        """The registry marks the records hold: the items the broker made for an app."""
+        return {
+            mark
+            for record in self.apps.values()
+            for item in record["owned"]
+            if isinstance(mark := item.get("instance"), str) and mark
+        }
+
     def async_start(self) -> None:
         """Register every stored app's panel, and have the gate judge the owned runs."""
         for record in self.apps.values():
@@ -196,7 +208,7 @@ class AppManager:
     async def async_stop(self) -> None:
         """Close every subscription, remove the panels and write what is pending.
 
-        The records stay in storage, and every owned run is held until an entry loads.
+        The records stay in storage; with no entry loaded the gate holds nothing.
         """
         if (gate := self.gate) is not None and gate.manager is self:
             gate.detach()

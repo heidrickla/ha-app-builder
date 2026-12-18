@@ -2,17 +2,17 @@
 
 Home Assistant loads an owned configuration whoever wrote it: the builder, the agent
 through the builder, or a person in Home Assistant's editor. Only a check inside Home
-Assistant's own run path holds for every writer, so the gate wraps the places a run
-starts, `AutomationEntity.async_trigger` (before its variables and conditions) and
-`ScriptEntity._async_start_run`, and the place each step of a run starts,
-`_ScriptRun._async_step`. A configuration an app governs (a record lists its entity id or
-unique id, or either starts with a published app's owned prefix) runs only with a current
-decision: one judged for exactly the
-configuration loaded (its fingerprint), not made stale since, allowed, and for an app
-whose record still binds that entity id to that unique id in the entity registry.
-Anything else is held: an automation's run is skipped, a script's start raises, and a
-step of a run in progress ends the run. Until an entry has loaded the records, a unique id
-with the builder's prefix is presumed owned.
+Assistant's own run path holds for every writer, so while an entry is loaded the gate wraps
+the places a run starts, `AutomationEntity.async_trigger` (before its variables and
+conditions) and `ScriptEntity._async_start_run`, and the place each step of a run starts,
+`_ScriptRun._async_step`; unloading or removing the entry puts Home Assistant's own methods
+back. A configuration that is an app's (a loaded app record lists its domain and unique
+id, or the add-on's broker made it for an app) runs only with a current decision: one
+judged for exactly the configuration loaded (its fingerprint), not made stale since,
+allowed, and for an app whose record still binds that entity id to that unique id in the
+entity registry. Without one it is held: an automation's run is skipped, a script's start
+raises, and a step of a run in progress ends the run. Every other configuration runs
+untouched, whatever its id, and with no entry loaded nothing is held.
 
 Each decision names what it rests on as keys (`entity:<id>`, `device:<id>`,
 `domain:<domain>`, `all`, `area`, `floor`, `label`, `integration`, `registry`,
@@ -81,6 +81,7 @@ from . import owned, reads, templates
 from .const import DOMAIN
 from .enforce import check_call
 from .errors import AppError
+from .instances import made_by_broker
 from .rules import OWNABLE, parse_entity
 
 try:
@@ -94,7 +95,6 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__name__)
 
 GATE_KEY: HassKey[Gate] = HassKey(f"{DOMAIN}_gate")
-OWNED_PREFIX: Final = "ab_"
 RECOMPUTE_DELAY: Final = 1.0
 MAX_DELAY: Final = 5.0
 HELD_ISSUE: Final = "owned_held"
@@ -119,9 +119,6 @@ RELOADS: Final = frozenset(
         ("zone", "reload"),
     }
 )
-
-# What the records own: (domain, unique id) pairs and entity ids.
-type Owners = tuple[frozenset[tuple[str, str]], frozenset[str]]
 
 # The owned run in progress, as (app id, domain, unique id).
 RUN: contextvars.ContextVar[tuple[str, str, str] | None] = contextvars.ContextVar(
@@ -181,7 +178,6 @@ class Gate:
         self.decisions: dict[tuple[str, str], Decision] = {}
         self.seq = 0
         self.log: deque[tuple[int, frozenset[str]]] = deque(maxlen=LOG_SIZE)
-        self._owners: Owners = (frozenset(), frozenset())
         self._timer: Callable[[], None] | None = None
         self._first: float | None = None
         # A recompute after Home Assistant stops has nothing to judge, so the timer ends with it.
@@ -193,36 +189,39 @@ class Gate:
 
     # ---- the check at run entry
 
-    def owners(self) -> Owners:
-        """The (domain, unique id) pairs and the entity ids the app records own; the last
-        ones known while no entry is loaded."""
+    def owners(self) -> frozenset[tuple[str, str]]:
+        """The (domain, unique id) of every automation and script a loaded app record owns;
+        none while no entry is loaded."""
         manager = self.manager
-        if manager is not None:
-            pairs: set[tuple[str, str]] = set()
-            ids: set[str] = set()
-            for record in manager.apps.values():
-                for item in record["owned"]:
-                    parsed = parse_entity(item["entity_id"])
-                    if parsed is not None and parsed[0] in OWNABLE:
-                        pairs.add((parsed[0], item["unique_id"]))
-                        ids.add(item["entity_id"])
-            self._owners = (frozenset(pairs), frozenset(ids))
-        return self._owners
+        if manager is None:
+            return frozenset()
+        pairs: set[tuple[str, str]] = set()
+        for record in manager.apps.values():
+            for item in record["owned"]:
+                parsed = parse_entity(item["entity_id"])
+                if parsed is not None and parsed[0] in OWNABLE:
+                    pairs.add((parsed[0], item["unique_id"]))
+        return frozenset(pairs)
 
     def governs(self, domain: str, entity: Any) -> bool:
-        """Whether the configuration runs only with a decision: a record owns it, or it is
-        in the builder's namespace, where an app wrote it whether or not one owns it now."""
+        """Whether the configuration runs only with a decision: it is an app's.
+
+        An app's is one a loaded app record lists by (domain, unique id), which a rename
+        keeps and a record written before its item loaded already names, or one the
+        add-on's broker made for an app, which its registry entry says (`instances.py`)
+        before any publish lists it. An id a person picked owns nothing, `ab_` or not, and
+        with no entry loaded nothing is held."""
+        if self.manager is None:
+            return False
         unique_id = str(getattr(entity, "unique_id", "") or "")
-        entity_id = str(getattr(entity, "entity_id", "") or "")
-        pairs, ids = self.owners()
-        if (domain, unique_id) in pairs or entity_id in ids:
+        if (domain, unique_id) in self.owners():
             return True
-        object_id = entity_id.split(".", 1)[-1]
-        return unique_id.startswith(OWNED_PREFIX) or object_id.startswith(OWNED_PREFIX)
+        entry = getattr(entity, "registry_entry", None)
+        return isinstance(entry, er.RegistryEntry) and made_by_broker(entry)
 
     def admit(self, domain: str, entity: Any) -> tuple[str, str, str] | None | bool:
-        """True for a configuration no app owns, the run's provenance when it may run,
-        None when it is held."""
+        """True for a configuration that is not an app's, the run's provenance when it
+        may run, None when it is held."""
         if not self.governs(domain, entity):
             return True
         unique_id = str(getattr(entity, "unique_id", "") or "")
@@ -231,6 +230,11 @@ class Gate:
             self.schedule(extend=False)
             return None
         return (decision.app_id, domain, unique_id)
+
+    def admit_step(self, run: tuple[str, str, str]) -> bool:
+        """Whether the next step of an admitted run may start: its decision is still
+        current, or no entry is loaded, when nothing is held."""
+        return self.manager is None or self.current(run[1], run[2]) is not None
 
     def current(
         self, domain: str, unique_id: str, entity: Any | None = None
@@ -256,11 +260,8 @@ class Gate:
         decision = self.decisions.get((domain, unique_id))
         if decision is not None and not decision.stale and decision.problems:
             return "; ".join(decision.problems)
-        if decision is None and (domain, unique_id) not in self.owners()[0]:
-            return (
-                f"no app owns it, and its id is in the builder's `{OWNED_PREFIX}` "
-                "namespace, where only an app's own configurations run"
-            )
+        if decision is None and (domain, unique_id) not in self.owners():
+            return "the add-on made it for an app, and no published app lists it"
         return "it has no current decision"
 
     # ---- freshness
@@ -334,7 +335,7 @@ class Gate:
             # One not loaded yet is held without a repair; it is judged once it loads.
             if refused := [p for d in found for p in d.problems]:
                 held[app_id] = refused
-        pairs = self.owners()[0]
+        pairs = self.owners()
         for key, decision in list(self.decisions.items()):
             if key not in judged and key not in pairs and decision.since <= since:
                 del self.decisions[key]
@@ -378,11 +379,10 @@ class Gate:
 
     def attach(self, manager: AppManager) -> None:
         self.manager = manager
-        self.owners()
         self.changed()
 
     def detach(self) -> None:
-        """Hold every owned configuration until an entry loads again."""
+        """Forget the records and the decisions: with no entry loaded, nothing is held."""
         self.manager = None
         self.decisions.clear()
         self.changed()
@@ -670,17 +670,36 @@ async def decide(
 
 # ---- the hooks in Home Assistant's run path
 
-_ORIGINAL: dict[str, Any] = {}
+
+@dataclass(frozen=True)
+class _Patch:
+    """One method this module replaced: where, what the class itself held before, and the
+    wrapper put there."""
+
+    owner: type
+    name: str
+    before: Any
+    wrapper: Any
+
+
+# What a class did not define itself, so putting it back means deleting the attribute.
+_ABSENT: Final = object()
+# The patches in place now; empty while Home Assistant runs its own methods.
+_PATCHES: list[_Patch] = []
+
+
+def hooks_installed() -> bool:
+    return bool(_PATCHES)
 
 
 def install_hooks() -> None:
-    """Wrap the places an automation or script run, and each step of it, starts; once."""
-    if _ORIGINAL:
+    """Wrap the places an automation or script run, and each step of it, starts, until
+    `uninstall_hooks`; a second call while they are in place does nothing."""
+    if _PATCHES:
         return
     trigger = AutomationEntity.async_trigger
     start = ScriptEntity._async_start_run
     step = _ScriptRun._async_step
-    _ORIGINAL.update(trigger=trigger, start=start, step=step)
 
     async def gated_trigger(
         self: AutomationEntity,
@@ -723,27 +742,48 @@ def install_hooks() -> None:
     async def gated_step(self: _ScriptRun, log_exceptions: bool) -> None:
         # Each step of an owned run starts only while its decision is still current.
         run = RUN.get()
-        if run is not None:
-            gate = gate_of(self._hass)
-            if gate is None or gate.current(run[1], run[2]) is None:
-                _LOGGER.warning(
-                    "%s.%s is held before its next step: %s",
-                    run[1],
-                    run[2],
-                    "no gate" if gate is None else gate.reason(run[1], run[2]),
-                )
-                raise _AbortScript(f"{run[1]}.{run[2]} is held")
+        gate = gate_of(self._hass)
+        if run is not None and gate is not None and not gate.admit_step(run):
+            _LOGGER.warning(
+                "%s.%s is held before its next step: %s",
+                run[1],
+                run[2],
+                gate.reason(run[1], run[2]),
+            )
+            raise _AbortScript(f"{run[1]}.{run[2]} is held")
         await step(self, log_exceptions)
 
-    AutomationEntity.async_trigger = gated_trigger  # type: ignore[method-assign]
-    ScriptEntity._async_start_run = gated_start
-    _ScriptRun._async_step = gated_step  # type: ignore[method-assign]
+    for owner, name, wrapper in (
+        (AutomationEntity, "async_trigger", gated_trigger),
+        (ScriptEntity, "_async_start_run", gated_start),
+        (_ScriptRun, "_async_step", gated_step),
+    ):
+        _PATCHES.append(_Patch(owner, name, owner.__dict__.get(name, _ABSENT), wrapper))
+        setattr(owner, name, wrapper)
+
+
+def uninstall_hooks() -> None:
+    """Put back exactly what `install_hooks` replaced; idempotent.
+
+    A method something else has replaced since is left to it, and the wrapper inside it
+    passes every run through, since a gate with no entry loaded holds nothing."""
+    while _PATCHES:
+        patch = _PATCHES.pop()
+        if patch.owner.__dict__.get(patch.name) is not patch.wrapper:
+            _LOGGER.warning(
+                "%s.%s was replaced after App Builder wrapped it, so it is left as it is",
+                patch.owner.__name__,
+                patch.name,
+            )
+        elif patch.before is _ABSENT:
+            delattr(patch.owner, patch.name)
+        else:
+            setattr(patch.owner, patch.name, patch.before)
 
 
 def _verdict(hass: HomeAssistant, domain: str, entity: Any) -> Any:
     gate = gate_of(hass)
-    # With no gate the integration was never set up in this instance; once it was, an
-    # unloaded entry leaves the gate without a manager, which holds every owned run.
+    # With no gate, or none of its entries loaded, the integration holds nothing.
     return True if gate is None else gate.admit(domain, entity)
 
 
@@ -754,8 +794,8 @@ def _held(hass: HomeAssistant, entity: Any) -> str:
 
 
 def async_setup_gate(hass: HomeAssistant) -> Gate:
-    """The instance's gate, its listeners and the `app_builder.call` service."""
-    install_hooks()
+    """The instance's gate, its listeners and the `app_builder.call` service; the run-path
+    hooks are installed only while an entry is loaded (`__init__.py`)."""
     gate = gate_of(hass)
     if gate is None:
         gate = Gate(hass)

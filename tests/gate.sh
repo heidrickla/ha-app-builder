@@ -13,15 +13,16 @@ case "${1:?gate name}" in
     fi
     # config_flow.py must be at 100 percent; the package gate is in pyproject.
     "$VENV/python" -m pytest tests -n "$workers" --cov --cov-report=term-missing \
-      --cov-report=json:/tmp/ha-app-builder-cov.json
+      --cov-report=json:"${TMPDIR:-/tmp}/ha-app-builder-cov.json"
     "$VENV/python" - <<'PY'
 import json, sys
-files = json.load(open("/tmp/ha-app-builder-cov.json"))["files"]
+import os
+files = json.load(open(os.path.join(os.environ.get("TMPDIR") or "/tmp", "ha-app-builder-cov.json")))["files"]
 cf = files["custom_components/app_builder/config_flow.py"]["summary"]
 print("config_flow.py coverage:", cf["percent_covered_display"], "percent")
 sys.exit(0 if cf["percent_covered"] == 100 else 1)
 PY
-    rm -f /tmp/ha-app-builder-cov.json
+    rm -f "${TMPDIR:-/tmp}/ha-app-builder-cov.json"
     ;;
   mypy) "$VENV/python" -m mypy custom_components/app_builder ;;
   ruff)

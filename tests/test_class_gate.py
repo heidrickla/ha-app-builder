@@ -9,6 +9,7 @@ mock lock, garage door and flag; the decision itself is never read as the oracle
 
 from __future__ import annotations
 
+import hashlib
 from datetime import timedelta
 from typing import Any
 from unittest.mock import patch
@@ -22,12 +23,16 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import async_fire_time_changed
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_fire_time_changed,
+)
 from pytest_homeassistant_custom_component.typing import (
     ClientSessionGenerator,
     WebSocketGenerator,
 )
 
+from custom_components.app_builder import gate as gates
 from custom_components.app_builder.const import DOMAIN
 from custom_components.app_builder.gate import RUN
 from custom_components.app_builder.manager import AppManager
@@ -41,29 +46,44 @@ LOCK = "lock.front_door"
 GARAGE = "cover.garage_door"
 CAMERA = "camera.porch"
 GO = {"trigger": "event", "event_type": "go"}
+LATE = {"trigger": "event", "event_type": "late"}
 TURN_ON_FLAG = {"action": "input_boolean.turn_on", "target": {"entity_id": FLAG}}
 
 
-def owned(unique_id: str) -> dict[str, str]:
+def made_id(name: str) -> str:
+    """The id the add-on's broker makes a configuration under, `ab_` and 32 hex digits,
+    here derived from the name so a test can name it again."""
+    return "ab_" + hashlib.md5(name.encode(), usedforsecurity=False).hexdigest()
+
+
+def owned(name: str) -> dict[str, str]:
+    """The owned record of an automation the broker made: under the broker's id, with the
+    entity id its alias, `name`, gives it."""
     return {
-        "entity_id": f"automation.{unique_id}",
+        "entity_id": f"automation.{name}",
         "kind": "automation",
-        "unique_id": unique_id,
-        "item_id": unique_id,
+        "unique_id": made_id(name),
+        "item_id": made_id(name),
     }
 
 
 def stored(
-    unique_id: str, *, conditions: list[Any] | None = None, actions: list[Any]
+    name: str, *, conditions: list[Any] | None = None, actions: list[Any]
 ) -> dict[str, Any]:
-    """An automation as the builder writes it to automations.yaml, triggered by `go`."""
+    """An automation as the builder writes it to automations.yaml, triggered by `go`: under
+    the broker's id, named `name`."""
     return {
-        "id": unique_id,
-        "alias": unique_id,
+        "id": made_id(name),
+        "alias": name,
         "triggers": [GO],
         "conditions": conditions or [],
         "actions": actions,
     }
+
+
+def persons(config: dict[str, Any]) -> dict[str, Any]:
+    """The same automation under an id a person picked: its name."""
+    return {**config, "id": config["alias"]}
 
 
 async def write(hass: HomeAssistant, *entries: dict[str, Any]) -> None:
@@ -126,7 +146,8 @@ async def set_owned(
 async def test_a_refused_automation_does_not_run_between_its_load_and_its_judgement(
     hass: HomeAssistant, house: AppManager, clock: Any, hass_admin_user: User
 ) -> None:
-    """A reload never runs a configuration before it is judged."""
+    """A reload never runs a configuration the broker made before it is judged, and one
+    refused stays held."""
     entry = owned("ab_clock_unlock")
     seed(house, reads=["*"], calls=["lock.unlock"], owns=[entry["entity_id"]])
     # Only written: Home Assistant has not loaded it yet.
@@ -215,7 +236,18 @@ async def test_an_edit_in_home_assistants_editor_is_held_until_it_is_judged(
 async def test_a_script_held_by_the_gate_refuses_to_start(
     hass: HomeAssistant, house: AppManager, clock: Any
 ) -> None:
-    """A script the app calls is held at its start, with no current decision."""
+    """A script the app owns is held at its start, with no current decision."""
+    house.apps["clock"] = {
+        **house.apps["clock"],
+        "owned": [
+            {
+                "entity_id": "script.ab_kitchen_run_unlock",
+                "kind": "script",
+                "unique_id": "ab_kitchen_run_unlock",
+                "item_id": "ab_kitchen_run_unlock",
+            }
+        ],
+    }
     with pytest.raises(HomeAssistantError, match="is held"):
         await hass.services.async_call("script", "ab_kitchen_run_unlock", blocking=True)
     assert state(hass, LOCK) == "locked"
@@ -444,15 +476,137 @@ async def test_inside_an_owned_run_the_call_service_holds_to_the_reviewed_step(
     assert state(hass, LOCK) == "locked"
 
 
-async def test_an_ownership_the_record_no_longer_lists_holds_the_run(
+async def test_an_item_the_record_no_longer_lists_is_held_only_when_the_broker_made_it(
     hass: HomeAssistant, house: AppManager, clock: Any, hass_admin_user: User
 ) -> None:
-    entry = owned("ab_clock_flag")
-    seed(house, reads=["*"], calls=["input_boolean.turn_on"], owns=[entry["entity_id"]])
-    await write(hass, stored("ab_clock_flag", actions=[TURN_ON_FLAG]))
-    assert (await set_owned(clock, hass_admin_user, entry))["success"]
+    """A person's automation an app listed is theirs again once the record drops it; one
+    the add-on made stays the builder's, held until a publish judges it."""
+    mine = {**owned("ab_clock_mine"), "unique_id": "ab_clock_mine"}
+    made = owned("ab_clock_made")
+    seed(
+        house,
+        reads=["*"],
+        calls=["input_boolean.turn_on"],
+        owns=[mine["entity_id"], made["entity_id"]],
+    )
+    await write(
+        hass,
+        persons(stored("ab_clock_mine", actions=[TURN_ON_FLAG])),
+        {**stored("ab_clock_made", actions=[TURN_ON_FLAG]), "triggers": [LATE]},
+    )
+    assert (await set_owned(clock, hass_admin_user, mine, made))["success"]
     house.apps["clock"] = {**house.apps["clock"], "owned": []}
     await go(hass)
+    assert state(hass, FLAG) == "on"
+    await hass.services.async_call(
+        "input_boolean", "turn_off", {"entity_id": FLAG}, blocking=True
+    )
+    hass.bus.async_fire("late")
+    await hass.async_block_till_done()
+    assert state(hass, FLAG) == "off"
+
+
+async def test_an_automation_the_broker_made_that_no_app_lists_is_held(
+    hass: HomeAssistant, house: AppManager, clock: Any, entry: MockConfigEntry
+) -> None:
+    """The add-on made it for an app, so it waits for a publish to judge it; with the entry
+    unloaded it runs, as everything does."""
+    await write(hass, stored("ab_clock_draft", actions=[TURN_ON_FLAG]))
+    await go(hass)
+    assert state(hass, FLAG) == "off"
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await go(hass)
+    assert state(hass, FLAG) == "on"
+
+
+async def test_a_users_own_ab_automation_and_script_run_untouched(
+    hass: HomeAssistant, house: AppManager, clock: Any, entry: MockConfigEntry
+) -> None:
+    """An `ab_` id is not ownership: a person's own items run, loaded, reloaded or not."""
+    await write(hass, persons(stored("ab_lights", actions=[TURN_ON_FLAG])))
+    await _load(hass, "script", {"ab_lights": {"sequence": [TURN_ON_FLAG]}})
+
+    async def both_run() -> bool:
+        await hass.services.async_call(
+            "input_boolean", "turn_off", {"entity_id": FLAG}, blocking=True
+        )
+        await go(hass)
+        automation = state(hass, FLAG) == "on"
+        await hass.services.async_call(
+            "input_boolean", "turn_off", {"entity_id": FLAG}, blocking=True
+        )
+        await hass.services.async_call("script", "ab_lights", blocking=True)
+        return automation and state(hass, FLAG) == "on"
+
+    assert await both_run()
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert await both_run()
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    assert await both_run()
+
+
+async def test_nothing_is_held_once_the_entry_is_unloaded(
+    hass: HomeAssistant,
+    house: AppManager,
+    clock: Any,
+    hass_admin_user: User,
+    entry: MockConfigEntry,
+) -> None:
+    """With the records gone and Home Assistant's run path back, an owned automation that
+    has no decision runs as any other does."""
+    item = owned("ab_clock_after")
+    seed(house, reads=["*"], calls=["input_boolean.turn_on"], owns=[item["entity_id"]])
+    await write(hass, stored("ab_clock_after", actions=[TURN_ON_FLAG]))
+    assert (await set_owned(clock, hass_admin_user, item))["success"]
+    gate = gates.gate_of(hass)
+    assert gate is not None
+    gate.changed()  # every decision stale: loaded, the run is held
+    await go(hass)
+    assert state(hass, FLAG) == "off"
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    assert not gates.hooks_installed()
+    gate.detach()  # once more, as a second unload would: it still holds nothing
+    assert gate.admit("automation", type("E", (), {"unique_id": "ab_clock_after"}))
+    await go(hass)
+    assert state(hass, FLAG) == "on"
+
+
+async def test_an_owned_automation_after_a_reload_is_held_until_judged(
+    hass: HomeAssistant,
+    house: AppManager,
+    clock: Any,
+    hass_admin_user: User,
+    entry: MockConfigEntry,
+) -> None:
+    """The stored record owns its item across a reload, which judges it again, and a record
+    that names an item before Home Assistant loads it holds that item's first run."""
+    item = owned("ab_clock_reload")
+    seed(house, reads=["*"], calls=["input_boolean.turn_on"], owns=[item["entity_id"]])
+    await write(hass, stored("ab_clock_reload", actions=[TURN_ON_FLAG]))
+    assert (await set_owned(clock, hass_admin_user, item))["success"]
+    await hass.async_block_till_done()
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert gates.hooks_installed()
+    # The entry's own state change after setup is a change every decision rests on, so the
+    # owned automation runs once the debounced recompute has judged it again.
+    await settle(hass)
+    await go(hass)
+    assert state(hass, FLAG) == "on"
+    live = entry.runtime_data.manager
+    late = owned("ab_clock_late")
+    live.apps["clock"] = {**live.apps["clock"], "owned": [item, late]}
+    await hass.services.async_call(
+        "input_boolean", "turn_off", {"entity_id": FLAG}, blocking=True
+    )
+    await write(
+        hass,
+        stored("ab_clock_reload", actions=[TURN_ON_FLAG]),
+        {**stored("ab_clock_late", actions=[TURN_ON_FLAG]), "triggers": [LATE]},
+    )
+    hass.bus.async_fire("late")
+    await hass.async_block_till_done()
     assert state(hass, FLAG) == "off"
 
 

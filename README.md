@@ -45,6 +45,12 @@ The [guide](docs/guide.md#install-without-the-buttons) covers installing without
 - A link and a QR code for wall tablets, Home Assistant repairs for builder faults, and diagnostics with secrets masked.
 - Dark and light themes, and Home Assistant's own colors in the builder.
 
+## What the integration changes in Home Assistant
+
+- While its entry is loaded, the integration wraps Home Assistant's automation and script run path: `AutomationEntity.async_trigger`, `ScriptEntity._async_start_run` and the private `_ScriptRun._async_step`. An app's own automations and scripts run with no person behind them, for everyone the app serves, and can be edited in Home Assistant's editors, so each runs only while the configuration loaded now has been checked against the app's permissions; otherwise the run is skipped, and a run in progress stops before its next step. Only an app's automations and scripts are checked, those an app's record owns and those the add-on made for an app (id `ab_` and 32 hex digits); every other one runs untouched, whatever its id. Unloading or removing the integration puts Home Assistant's own methods back.
+- Each helper, automation and script the add-on makes for an app carries a random mark in its entity registry options (`options["app_builder"]`), which tells it from a later item of the same id. No other registry entry is written, and a mark an earlier version put on one is taken off at setup.
+- For an app open to named users, the integration adds the app's panel to each listed user's sidebar, unless that user has hidden it.
+
 ## Providers
 
 | Option | Runs | Paid by |

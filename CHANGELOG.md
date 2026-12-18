@@ -4,6 +4,18 @@ Changes to the App Builder integration (`custom_components/app_builder`). The ad
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- The integration wraps Home Assistant's automation and script run path only while its entry is loaded, and puts Home Assistant's own methods back on unload, on a reload's unload, on a setup that fails and on removal. The README says what it wraps and why.
+- Only an app's automations and scripts are held until judged: those an app record owns and those the add-on made for an app (`ab_` and 32 hex digits). A person's own automation or script runs untouched even when its id starts with `ab_`, such as `automation.ab_lights`, and with the integration unloaded nothing is held.
+- The registry mark (`options["app_builder"]`) is written only to the helpers, automations and scripts the add-on makes. Setup takes the mark off every other entry an earlier version marked, keeping the ones an app record holds.
+
+### Fixed
+
+- Publishing an app, or the repair that retries a sidebar write, no longer un-hides an app's panel a named user had hidden: the panel is added only to the sidebars of listed users who have not hidden it.
+
 ## [0.1.5] - 2026-12-17
 
 ### Changed
