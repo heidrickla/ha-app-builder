@@ -6,7 +6,7 @@ from typing import Final
 
 DOMAIN: Final = "app_builder"
 # Kept equal to manifest.json and pyproject.toml; tools/validate_local.py checks.
-INTEGRATION_VERSION: Final = "0.1.4"
+INTEGRATION_VERSION: Final = "0.1.5"
 
 CONF_BUILDER_URL: Final = "builder_url"
 CONF_ADVANCED: Final = "advanced"
