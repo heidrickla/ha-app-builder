@@ -21,6 +21,7 @@ too, so they can be run against it; the unit tests import the new module inside 
 from __future__ import annotations
 
 import json
+from copy import deepcopy
 from itertools import count
 from pathlib import Path
 from typing import Any
@@ -108,6 +109,22 @@ async def descriptions(hass: HomeAssistant, house: AppManager) -> dict[str, Any]
     return await async_get_all_descriptions(hass)
 
 
+@pytest.fixture(scope="module")
+def action_catalogue() -> list[dict[str, Any]]:
+    """Keep a service catalogue snapshot for the pure scanner cases on this worker."""
+    return []
+
+
+@pytest.fixture
+def action_descriptions(
+    request: pytest.FixtureRequest, action_catalogue: list[dict[str, Any]]
+) -> dict[str, Any]:
+    # Load the real catalogue on first use. Individual cases get independent inputs.
+    if not action_catalogue:
+        action_catalogue.append(deepcopy(request.getfixturevalue("descriptions")))
+    return deepcopy(action_catalogue[0])
+
+
 def positions(step: dict[str, Any]) -> list[dict[str, Any]]:
     """Option sets that hold the step as a list item, a bare value, and nested deeper."""
     return [
@@ -120,13 +137,13 @@ def positions(step: dict[str, Any]) -> list[dict[str, Any]]:
 
 @pytest.mark.parametrize("name", [f[0] for f in FORMS])
 async def test_a_step_is_followed_in_one_shape_or_fails_closed(
-    descriptions: dict[str, Any], name: str
+    action_descriptions: dict[str, Any], name: str
 ) -> None:
     from custom_components.app_builder.actions import scan_actions
 
     step, ids = next((s, i) for n, s, i in FORMS if n == name)
     for options in positions(step):
-        scan = scan_actions(descriptions, options)
+        scan = scan_actions(action_descriptions, options)
         if ids is None:
             assert scan.closed and scan.entity_ids == set(), (name, options)
         else:
@@ -145,15 +162,15 @@ PROBE = "sensor.probe"
 
 @pytest.mark.parametrize("name", [f[0] for f in FORMS])
 async def test_a_closed_fields_template_is_followed_to_what_it_reads(
-    descriptions: dict[str, Any], name: str
+    action_descriptions: dict[str, Any], name: str
 ) -> None:
     """Any other template, and one whose reads have no bound, still fails closed."""
     from custom_components.app_builder.actions import scan_actions
 
     step, ids = next((s, i) for n, s, i in FORMS if n == name)
     for options in positions(step):
-        bounded = scan_actions(descriptions, options, lambda _t: {PROBE})
-        unbounded = scan_actions(descriptions, options, lambda _t: None)
+        bounded = scan_actions(action_descriptions, options, lambda _t: {PROBE})
+        unbounded = scan_actions(action_descriptions, options, lambda _t: None)
         if name in VALUE_TEMPLATES:
             assert not bounded.closed and bounded.entity_ids == {KITCHEN, PROBE}, (
                 options
