@@ -11,6 +11,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use axum::extract::connect_info::MockConnectInfo;
+use axum::serve::ListenerExt;
 use builder::{Config, Core, router};
 use ha::Mode;
 use ha::testing::{Fake, FakeState};
@@ -219,6 +220,8 @@ impl Env {
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let addr = listener.local_addr().unwrap();
         registry.push((addr, listeners::Kind::Builder));
+        // These loopback fixtures exchange small HTTP and event frames.
+        let listener = listener.tap_io(|stream| stream.set_nodelay(true).unwrap());
         tokio::spawn(async move {
             axum::serve(listener, app).await.unwrap();
         });

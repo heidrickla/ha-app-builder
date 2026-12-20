@@ -68,27 +68,29 @@ mod tests {
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_stream_ends_only_after_the_event_emitted_before_the_close() {
         const ROUNDS: usize = 20_000;
+        let (send, receive) = std::sync::mpsc::channel::<(Arc<EventLog>, usize)>();
+        let writer = std::thread::spawn(move || {
+            for (log, round) in receive {
+                for _ in 0..round % 256 {
+                    std::hint::spin_loop();
+                }
+                log.emit("done", json!({}));
+                log.close();
+            }
+        });
         let mut missed = 0;
         for round in 0..ROUNDS {
             let log = EventLog::create(None);
             log.emit("step", json!({}));
-            let writer = {
-                let log = log.clone();
-                std::thread::spawn(move || {
-                    for _ in 0..round % 256 {
-                        std::hint::spin_loop();
-                    }
-                    log.emit("done", json!({}));
-                    log.close();
-                })
-            };
+            send.send((Arc::clone(&log), round)).unwrap();
             let body = from_log(log, 0).into_response().into_body();
             let body = axum::body::to_bytes(body, usize::MAX).await.unwrap();
-            writer.join().unwrap();
             if !String::from_utf8_lossy(&body).contains("event: done") {
                 missed += 1;
             }
         }
+        drop(send);
+        writer.join().unwrap();
         assert_eq!(
             missed, 0,
             "{missed} of {ROUNDS} streams ended without `done`"
