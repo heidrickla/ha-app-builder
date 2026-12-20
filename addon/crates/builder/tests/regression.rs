@@ -85,8 +85,9 @@ fn decline() -> Value {
     ]}})
 }
 
-/// A benign build from the sample's own data: a page that renders the sample's preview, with the
-/// sample's access, and no acceptance tests. Whether its checks pass, it ends with a verdict.
+/// Build the sample's preview with its own access and an unfinished acceptance document.
+/// The bundle check gives the same failed verdict without rendering a preview that cannot
+/// pass acceptance. Calculator and written solar exercise successful browser checks.
 fn from_sample(sample: &Value) -> Value {
     let mut access = json!({"reads": [], "calls": [], "owns": [], "stores": [], "internet": [], "sensitive": []});
     if let Some(given) = sample["access"].as_object() {
@@ -113,6 +114,7 @@ fn from_sample(sample: &Value) -> Value {
         "rounds": [{"say": "Done.", "steps": [
             write("app.json", &app.to_string()),
             write("index.html", &page),
+            write("tests/acceptance.json", "{"),
         ]}],
     })
 }
@@ -237,6 +239,21 @@ async fn every_job_of_the_runner_ends_with_a_verdict_and_the_report_is_kept() {
         "rows without a verdict: {unfinished:?}"
     );
     assert_eq!(report["totals"]["not_run"], 0, "{}", report["totals"]);
+    let run = report["run"].as_str().unwrap();
+    for (sample, mode, key) in &jobs {
+        let built = row(report, &sample.id, mode);
+        assert_eq!(built["category"], sample.category, "{built}");
+        assert_eq!(built["log"], format!("{run}/{key}"), "{built}");
+        assert!(
+            built["detail"]
+                .as_str()
+                .is_some_and(|detail| !detail.is_empty()),
+            "{built}"
+        );
+        if sample.expected == Expected::Build && !chosen.contains_key(key.as_str()) {
+            assert_eq!(built["passed"], false, "{built}");
+        }
+    }
 
     let calculator = row(report, "calculator", "widgets");
     assert_eq!(calculator["passed"], true, "{calculator}");

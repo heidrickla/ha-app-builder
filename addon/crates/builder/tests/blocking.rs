@@ -193,7 +193,7 @@ const PROVIDERS: [&str; 4] = ["claude", "claude_api_key", "codex", "local"];
 #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
 async fn no_route_stops_the_server_while_the_builders_files_block() {
     let _turn = TURN.lock().await;
-    no_route_stops_the_server(None).await;
+    no_route_stops_the_server(None);
 }
 
 /// A lower user for the agent. Only the warden's place workers run as it here: the agent
@@ -213,7 +213,7 @@ async fn no_route_stops_the_server_while_the_builders_files_block_with_the_agent
         eprintln!("skipped: needs root");
         return;
     }
-    no_route_stops_the_server(Some(agent_user())).await;
+    no_route_stops_the_server(Some(agent_user()));
 }
 
 /// The two runs take turns: each one measures a stall against a clock.
@@ -247,7 +247,7 @@ fn watchdog(limit: Duration) -> Arc<AtomicBool> {
     done
 }
 
-async fn no_route_stops_the_server(run_as: Option<agents::RunAs>) {
+fn no_route_stops_the_server(run_as: Option<agents::RunAs>) {
     let finished = watchdog(Duration::from_secs(600));
     let panics = Arc::new(std::sync::atomic::AtomicUsize::new(0));
     let seen = panics.clone();
@@ -258,92 +258,52 @@ async fn no_route_stops_the_server(run_as: Option<agents::RunAs>) {
         }
         previous(info);
     }));
+    let cases: Vec<_> = ROUTES
+        .iter()
+        .flat_map(|route| {
+            let is_provider =
+                route.path.contains("{id}") && route.path.starts_with("/api/providers/");
+            let ids: &[&str] = if is_provider { &PROVIDERS } else { &[""] };
+            ids.iter().map(move |&provider| (route, provider))
+        })
+        .collect();
     let mut stalled = Vec::new();
-    let mut called = 0;
-    for route in ROUTES {
-        let is_provider = route.path.contains("{id}") && route.path.starts_with("/api/providers/");
-        let ids: &[&str] = if is_provider { &PROVIDERS } else { &[""] };
-        for provider in ids {
-            step(format!(
-                "building the world for {} {}",
-                route.verb.name(),
-                route.path
-            ));
-            let mut w = tokio::time::timeout(Duration::from_secs(120), world_as(run_as))
-                .await
-                .unwrap_or_else(|_| {
-                    panic!(
-                        "building the world for {} {} took over 120 s",
-                        route.verb.name(),
-                        route.path
-                    )
-                });
-            let mut files = Vec::new();
-            data_files(w.env.core.store.root(), &mut files);
-            data_files(&w.env.dir.path().join("data"), &mut files);
-            data_files(&w.env.dir.path().join("image"), &mut files);
-            assert!(
-                files
-                    .iter()
-                    .any(|f| f.to_string_lossy().contains("repo.git")),
-                "the world has no repository to block"
-            );
-            for file in &files {
-                let _ = std::fs::remove_file(file);
-                assert!(Command::new("mkfifo").arg(file).status().unwrap().success());
-            }
-            // The person the row is for.
-            let person = if route.access == Access::Admin {
-                Person::Admin
-            } else {
-                Person::Owner
-            };
-            become_person(&mut w.env, person);
-            let path = fill_for(route, &w.app, &w.build, provider);
-            let body = (route.verb != builder::routes::Verb::Get).then(|| body_for(route, &w));
-            // A watchdog frees the pipes after a while, so a server that is stopped for good by
-            // the row still lets the test finish; a health check answered after that is a stall.
-            let files = Arc::new(files);
-            let freed = Arc::new(AtomicBool::new(false));
-            {
-                let (files, freed) = (files.clone(), freed.clone());
-                std::thread::spawn(move || {
-                    std::thread::sleep(Duration::from_millis(1500));
-                    if !freed.swap(true, Ordering::SeqCst) {
-                        release_all(&files);
-                    }
-                });
-            }
-            step(format!(
-                "calling {} {path} with the builder's files blocked",
-                route.verb.name()
-            ));
-            let slow = tokio::time::timeout(
-                Duration::from_millis(700),
-                w.env.send(method(route.verb), &path, body),
-            );
-            let health = async {
-                tokio::time::sleep(Duration::from_millis(200)).await;
-                match tokio::time::timeout(Duration::from_secs(20), w.env.get("/api/health")).await
-                {
-                    Ok((status, _)) => status == StatusCode::OK && !freed.load(Ordering::SeqCst),
-                    Err(_) => false,
-                }
-            };
-            let (_, answered) = tokio::join!(slow, health);
-            called += 1;
-            if !answered {
-                stalled.push(format!("{} {path} as {person:?}", route.verb.name()));
-            }
-            if !freed.swap(true, Ordering::SeqCst) {
-                release_all(&files);
-            }
-        }
+    // A blocked handler must have its own one-worker runtime. Independent worlds
+    // can overlap their probe and pipe hold without changing either timing.
+    for batch in cases.chunks(24) {
+        step(
+            batch
+                .iter()
+                .map(|(route, provider)| format!("{} {} {provider}", route.verb.name(), route.path))
+                .collect::<Vec<_>>()
+                .join(", "),
+        );
+        let blocked = std::thread::scope(|scope| {
+            let workers: Vec<_> = batch
+                .iter()
+                .map(|&(route, provider)| {
+                    scope.spawn(move || {
+                        tokio::runtime::Builder::new_multi_thread()
+                            .worker_threads(1)
+                            .enable_all()
+                            .build()
+                            .unwrap()
+                            .block_on(check_route(route, provider, run_as))
+                    })
+                })
+                .collect();
+            workers
+                .into_iter()
+                .filter_map(|worker| worker.join().unwrap())
+                .collect::<Vec<_>>()
+        });
+        stalled.extend(blocked);
     }
     finished.store(true, Ordering::SeqCst);
     assert!(
-        called >= ROUTES.len(),
-        "{called} calls for {} rows",
+        cases.len() >= ROUTES.len(),
+        "{} calls for {} rows",
+        cases.len(),
         ROUTES.len()
     );
     assert!(
@@ -355,6 +315,87 @@ async fn no_route_stops_the_server(run_as: Option<agents::RunAs>) {
         0,
         "a handler called the file API on an async task"
     );
+}
+
+async fn check_route(
+    route: &builder::routes::Route,
+    provider: &str,
+    run_as: Option<agents::RunAs>,
+) -> Option<String> {
+    let mut w = tokio::time::timeout(Duration::from_secs(120), world_as(run_as))
+        .await
+        .unwrap_or_else(|_| {
+            panic!(
+                "building the world for {} {} took over 120 s",
+                route.verb.name(),
+                route.path
+            )
+        });
+    let data = w.env.dir.path().join("data");
+    assert!(w.env.core.store.root().starts_with(&data));
+    let mut files = Vec::new();
+    data_files(&data, &mut files);
+    data_files(&w.env.dir.path().join("image"), &mut files);
+    assert!(
+        files
+            .iter()
+            .any(|f| f.to_string_lossy().contains("repo.git")),
+        "the world has no repository to block"
+    );
+    files.sort_unstable();
+    files.dedup();
+    for file in &files {
+        let _ = std::fs::remove_file(file);
+        rustix::fs::mkfifoat(
+            rustix::fs::CWD,
+            file,
+            rustix::fs::Mode::from_raw_mode(0o666),
+        )
+        .unwrap();
+    }
+    // The person the row is for.
+    let person = if route.access == Access::Admin {
+        Person::Admin
+    } else {
+        Person::Owner
+    };
+    become_person(&mut w.env, person);
+    let path = fill_for(route, &w.app, &w.build, provider);
+    let body = (route.verb != builder::routes::Verb::Get).then(|| body_for(route, &w));
+    // A watchdog frees the pipes after a while, so a server that is stopped for good by
+    // the row still lets the test finish; a health check answered after that is a stall.
+    let files = Arc::new(files);
+    let freed = Arc::new(AtomicBool::new(false));
+    {
+        let (files, freed) = (files.clone(), freed.clone());
+        std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(1500));
+            if !freed.swap(true, Ordering::SeqCst) {
+                release_all(&files);
+            }
+        });
+    }
+    let slow = tokio::time::timeout(
+        Duration::from_millis(700),
+        w.env.send(method(route.verb), &path, body),
+    );
+    let health = async {
+        tokio::time::sleep(Duration::from_millis(200)).await;
+        let answered =
+            match tokio::time::timeout(Duration::from_secs(20), w.env.get("/api/health")).await {
+                Ok((status, _)) => status == StatusCode::OK && !freed.load(Ordering::SeqCst),
+                Err(_) => false,
+            };
+        // The probe records liveness while the pipes are still blocked. Once it
+        // has answered, release the waiting worker without waiting for the client timeout.
+        if !freed.swap(true, Ordering::SeqCst) {
+            release_all(&files);
+        }
+        answered
+    };
+    let (_, answered) = tokio::join!(slow, health);
+
+    (!answered).then(|| format!("{} {path} as {person:?}", route.verb.name()))
 }
 
 /// The release must free a reader whichever way it meets the swap. `old_order` is the release as
