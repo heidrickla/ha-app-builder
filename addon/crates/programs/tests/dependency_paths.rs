@@ -755,8 +755,10 @@ fn the_scan_finds_each_shape_of_path_function_and_the_closure_is_the_real_one() 
     assert!(found("pub fn no_path(p: &str) {}").is_empty());
     assert!(found("#[cfg(test)] mod tests { pub fn a(p: &Path) {} }").is_empty());
     // The real graph: the crates that the add-on's own code names are in it.
-    let scanned = scanned();
-    let names: BTreeSet<&str> = scanned.iter().map(|(p, _)| p.name.as_str()).collect();
+    // The classification test scans every dependency. This check needs the complete graph
+    // and one example of a path function from a real dependency.
+    let packages = shipping_packages();
+    let names: BTreeSet<&str> = packages.iter().map(|p| p.name.as_str()).collect();
     for expected in [
         "gix",
         "tokio",
@@ -774,10 +776,7 @@ fn the_scan_finds_each_shape_of_path_function_and_the_closure_is_the_real_one() 
         !names.contains("thiserror-impl") && !names.contains("serde_derive"),
         "a procedural macro is in the closure"
     );
-    let gix = scanned.iter().find(|(p, _)| p.name == "gix").unwrap();
-    assert!(
-        gix.0.direct && gix.1.contains("src/lib.rs:open"),
-        "{:?}",
-        gix.1
-    );
+    let gix = packages.iter().find(|p| p.name == "gix").unwrap();
+    let keys = path_functions(gix);
+    assert!(gix.direct && keys.contains("src/lib.rs:open"), "{keys:?}");
 }
