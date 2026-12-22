@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- HTTPS requests prefer the hybrid post-quantum key exchange X25519MLKEM768 and still work with servers that only have X25519 or TLS 1.2.
+
 ## 0.4.1
 
 - Connect to Core and the Supervisor through the Supervisor Unix socket. The broker uses the socket without passing a Supervisor token to the builder.

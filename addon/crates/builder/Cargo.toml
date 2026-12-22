@@ -27,9 +27,8 @@ manifest-rules = { version = "0.1.0", path = "../manifest-rules" }
 programs = { version = "0.1.0", path = "../programs" }
 qualify = { version = "0.1.0", path = "../qualify" }
 qrcode = { version = "0.14.1", default-features = false, features = ["svg"] }
-reqwest = { version = "0.13", default-features = false, features = ["json", "rustls-no-provider"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
 rootfs = { version = "0.1.0", path = "../rootfs" }
-rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true

@@ -27,10 +27,9 @@ getrandom = "0.4"
 ha = { version = "0.1.0", path = "../ha" }
 programs = { version = "0.1.0", path = "../programs" }
 regex = "1"
-reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls"] }
 rootfs = { version = "0.1.0", path = "../rootfs" }
 supervise = { version = "0.1.0", path = "../supervise" }
-rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 rmcp = { version = "3.11.0", default-features = false, features = ["server", "macros", "schemars", "transport-streamable-http-server"] }
 schemars = "1"
 serde.workspace = true

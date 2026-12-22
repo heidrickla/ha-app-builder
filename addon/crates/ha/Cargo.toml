@@ -21,8 +21,7 @@ http-body-util = "0.1"
 hyper = { version = "1", features = ["client", "http1"] }
 hyper-util = { version = "0.1", features = ["tokio"] }
 protocol = { version = "0.1.0", path = "../protocol" }
-reqwest = { version = "0.13", default-features = false, features = ["json", "rustls-no-provider"] }
-rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
@@ -33,6 +32,8 @@ tracing.workspace = true
 uuid.workspace = true
 
 [dev-dependencies]
+# rustls 0.23.48 and later put X25519MLKEM768 first; the tests read the hello with it.
+rustls = { version = "0.23.48", default-features = false, features = ["std"] }
 ha = { path = ".", features = ["testing"] }
 tempfile.workspace = true
 tokio = { workspace = true, features = ["test-util"] }

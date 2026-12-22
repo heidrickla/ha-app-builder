@@ -178,7 +178,6 @@ impl Env {
         build: impl FnOnce(Arc<Core>) -> axum::Router,
         run_as: Option<agents::RunAs>,
     ) -> Self {
-        builder::init_tls();
         // Every socket this start binds is registered before the lock is let go.
         let mut registry = listeners::REGISTRY.lock().await;
         let fake = Fake::start_with(|state| {

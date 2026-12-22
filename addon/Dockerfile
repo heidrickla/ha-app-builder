@@ -4,7 +4,7 @@ ARG BUILD_FROM=alpine:3.24@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b
 
 # Stage 1: the builder, the warden and the HA broker, cross-compiled on the build machine's own platform for
 # the target's musl triple. Supervisor builds with BuildKit (docker buildx build --platform), which sets
-# BUILDPLATFORM and TARGETPLATFORM; Docker's xx helpers give cargo and the C compiler ring needs the target's
+# BUILDPLATFORM and TARGETPLATFORM; Docker's xx helpers give cargo and the C compiler aws-lc needs the target's
 # linker and musl sysroot. On a Raspberry Pi both are aarch64 and the build is native. The test doors (the
 # stand-in feature of the warden, the broker and the builder's client) must not be in them: the build fails if
 # a binary says it is a stand-in build or the warden takes `run` or `serve` (run through QEMU when cross-built).

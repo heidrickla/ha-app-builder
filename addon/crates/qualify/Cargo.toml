@@ -20,8 +20,7 @@ harness = { version = "0.1.0", path = "../harness" }
 manifest-rules = { version = "0.1.0", path = "../manifest-rules" }
 programs = { version = "0.1.0", path = "../programs" }
 rootfs = { version = "0.1.0", path = "../rootfs" }
-reqwest = { version = "0.13", default-features = false, features = ["json", "query", "rustls-no-provider"] }
-rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "query", "rustls"] }
 serde.workspace = true
 serde_json.workspace = true
 supervise = { version = "0.1.0", path = "../supervise" }

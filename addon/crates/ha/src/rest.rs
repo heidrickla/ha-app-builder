@@ -12,7 +12,6 @@ use serde_json::Value;
 
 use crate::endpoint::Secret;
 use crate::error::{Error, Result};
-use crate::ws::ensure_crypto;
 
 const BODY_LIMIT: usize = 300;
 
@@ -42,7 +41,6 @@ impl Rest {
                 base,
             });
         }
-        ensure_crypto();
         let mut auth =
             HeaderValue::from_str(&format!("Bearer {}", token.expose())).map_err(|_| {
                 Error::Config("the access token has characters a header cannot carry".into())

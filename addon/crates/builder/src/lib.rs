@@ -36,7 +36,7 @@ pub mod util;
 pub mod workspace;
 
 use std::net::SocketAddr;
-use std::sync::{Arc, Once};
+use std::sync::Arc;
 
 use tokio::net::TcpListener;
 use tokio_util::sync::CancellationToken;
@@ -44,15 +44,6 @@ use tokio_util::sync::CancellationToken;
 pub use config::Config;
 pub use routes::router;
 pub use state::Core;
-
-/// Installs the TLS provider once; `reqwest` and the Home Assistant client both need it.
-pub fn init_tls() {
-    static ONCE: Once = Once::new();
-    ONCE.call_once(|| {
-        // Another provider installed first is fine.
-        let _ = rustls::crypto::ring::default_provider().install_default();
-    });
-}
 
 /// Serves `core` on `listener` until `stop` is cancelled.
 ///

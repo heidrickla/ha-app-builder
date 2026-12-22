@@ -70,7 +70,6 @@ pub fn serve(
     kept: Kept,
 ) -> io::Result<Served> {
     let runtime = tokio::runtime::Handle::try_current().map_err(io::Error::other)?;
-    crate::ws::ensure_crypto();
     let http = reqwest::Client::builder()
         .timeout(Duration::from_secs(30))
         .redirect(reqwest::redirect::Policy::none())

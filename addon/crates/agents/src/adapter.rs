@@ -8,7 +8,7 @@
 
 use std::collections::{HashMap, HashSet};
 use std::net::SocketAddr;
-use std::sync::{Arc, Mutex, Once, PoisonError};
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use axum::Router;
@@ -173,13 +173,6 @@ fn answer_text(output: &Value) -> String {
     }
 }
 
-fn ensure_crypto() {
-    static ONCE: Once = Once::new();
-    ONCE.call_once(|| {
-        let _ = rustls::crypto::ring::default_provider().install_default();
-    });
-}
-
 impl Adapter {
     /// Binds a random port on 127.0.0.1 and forwards to `base_url` (the model server's, ending
     /// in `/v1`). The adapter's own base URL has the same path, so a path Codex asks for reaches
@@ -198,7 +191,6 @@ impl Adapter {
         origin.set_query(None);
         origin.set_fragment(None);
         let origin = origin.as_str().trim_end_matches('/').to_owned();
-        ensure_crypto();
         // A redirect would carry the key to whatever host it names, so none is followed.
         let client = reqwest::Client::builder()
             .redirect(reqwest::redirect::Policy::none())

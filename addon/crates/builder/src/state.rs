@@ -155,7 +155,6 @@ impl Core {
     /// # Errors
     /// The data directory, the store or the MCP server cannot be set up.
     pub async fn new(cfg: Config, qualifier: Arc<dyn Qualifier>) -> Result<Arc<Self>, String> {
-        crate::init_tls();
         let (cfg, store, agent_library, library) =
             rootfs::blocking::run(move || Self::prepare_disk(cfg))
                 .await

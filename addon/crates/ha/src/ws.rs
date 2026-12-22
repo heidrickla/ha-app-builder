@@ -7,7 +7,7 @@
 
 use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, Once};
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use futures_util::{Sink, SinkExt, Stream, StreamExt};
@@ -154,7 +154,6 @@ impl WsClient {
         connector: Option<Connector>,
         opts: WsOptions,
     ) -> Result<Self> {
-        ensure_crypto();
         let socket =
             tokio::time::timeout(opts.command_timeout, open(url, &token, connector.as_ref()))
                 .await
@@ -253,15 +252,6 @@ fn into_object(payload: Value) -> Result<Map<String, Value>> {
         Value::Object(map) if map.contains_key("type") => Ok(map),
         _ => Err(Error::Protocol("a command is an object with a type".into())),
     }
-}
-
-static CRYPTO: Once = Once::new();
-
-/// rustls needs a process-wide crypto provider before the first TLS connection.
-pub(crate) fn ensure_crypto() {
-    CRYPTO.call_once(|| {
-        let _ = rustls::crypto::ring::default_provider().install_default();
-    });
 }
 
 async fn read_json(socket: &mut Socket) -> Result<Value> {
@@ -672,5 +662,54 @@ impl Actor {
                 self.handle_cmd(conn, Cmd::Unsubscribe { key }).await
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::rest::Rest;
+    use rustls::NamedGroup;
+    use tokio::io::AsyncReadExt as _;
+    use tokio::net::TcpListener;
+
+    /// The key exchange groups in the first `ClientHello` a peer on `listener` reads, in its order.
+    async fn offered_groups(listener: TcpListener) -> Vec<NamedGroup> {
+        let (mut stream, _) = listener.accept().await.unwrap();
+        let mut acceptor = rustls::server::Acceptor::default();
+        let mut buf = [0u8; 4096];
+        loop {
+            let read = stream.read(&mut buf).await.unwrap();
+            assert!(read > 0, "the client closed before its hello was whole");
+            acceptor.read_tls(&mut &buf[..read]).unwrap();
+            if let Some(accepted) = acceptor.accept().map_err(|e| e.0).unwrap() {
+                return accepted.client_hello().named_groups().unwrap().to_vec();
+            }
+        }
+    }
+
+    fn prefers_post_quantum(groups: &[NamedGroup]) {
+        assert_eq!(groups[0], NamedGroup::X25519MLKEM768);
+        assert!(groups.contains(&NamedGroup::X25519));
+    }
+
+    #[tokio::test]
+    async fn the_websocket_and_rest_prefer_the_post_quantum_group_and_still_offer_x25519() {
+        let token = Secret::new("invented-token");
+        let peer = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("wss://{}/api/websocket", peer.local_addr().unwrap());
+        let (socket, groups) = tokio::join!(open(&url, &token, None), offered_groups(peer));
+        assert!(socket.is_err());
+        prefers_post_quantum(&groups);
+
+        let peer = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let base = format!("https://{}", peer.local_addr().unwrap());
+        let rest = Rest::new(&base, &token, None, Duration::from_secs(10)).unwrap();
+        let (reply, groups) = tokio::join!(
+            rest.request(reqwest::Method::GET, "/api/", None),
+            offered_groups(peer)
+        );
+        assert!(reply.is_err());
+        prefers_post_quantum(&groups);
     }
 }

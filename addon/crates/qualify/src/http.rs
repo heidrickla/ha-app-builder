@@ -1,6 +1,5 @@
 //! The few HTTP calls the qualification makes to a model server.
 
-use std::sync::Once;
 use std::time::Duration;
 
 use serde_json::Value;
@@ -58,16 +57,8 @@ pub(crate) struct Http {
     timeout: Duration,
 }
 
-fn ensure_crypto() {
-    static ONCE: Once = Once::new();
-    ONCE.call_once(|| {
-        let _ = rustls::crypto::ring::default_provider().install_default();
-    });
-}
-
 impl Http {
     pub fn new(key: Option<&str>, timeout: Duration) -> Result<Self, String> {
-        ensure_crypto();
         // A model server answers where it is asked. A redirect would carry the bearer key to
         // whatever host it names, so none is followed.
         let client = reqwest::Client::builder()
