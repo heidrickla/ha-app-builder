@@ -70,8 +70,10 @@ pub fn schedule_problem(v: &Value) -> Option<String> {
         let days: Vec<&str> = o
             .get("days")
             .and_then(Value::as_array)
-            .map(|d| d.iter().filter_map(Value::as_str).collect())
-            .unwrap_or_default();
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .collect();
         let unique: BTreeSet<&&str> = days.iter().collect();
         let listed = o.get("days").and_then(Value::as_array).map_or(0, Vec::len);
         if days.is_empty()

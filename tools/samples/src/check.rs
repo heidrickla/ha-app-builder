@@ -324,8 +324,10 @@ impl Walk<'_, '_> {
             let targets: Vec<String> = a
                 .target
                 .as_ref()
-                .map(|t| t.items().into_iter().map(str::to_string).collect())
-                .unwrap_or_default();
+                .into_iter()
+                .flat_map(|t| t.items())
+                .map(str::to_string)
+                .collect();
             for t in &targets {
                 if let Err(e) = target_ok(self.ctx.cat, self.access, call, t) {
                     self.err(e);
