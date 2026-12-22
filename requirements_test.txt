@@ -1,5 +1,8 @@
 # Carries Home Assistant 2026.10.4 and pytest with its plugins.
 pytest-homeassistant-custom-component==0.13.375
+# Home Assistant 2026.10.4 pins this in package_constraints.txt, but no package here does; its
+# later releases drop a function the test plugin replaces.
+habluetooth==7.1.2
 # The frontend integration is a dependency of app_builder; its requirement
 # at Home Assistant 2026.10.4.
 home-assistant-frontend==20260930.5
