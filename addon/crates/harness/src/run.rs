@@ -854,6 +854,16 @@ fn clip(s: &str) -> String {
 /// The compose or manifest failing is reported on every check, as the static checks normally
 /// stop a run before this point.
 pub async fn run_browser_checks(chrome: &Chrome, input: &BrowserInput<'_>) -> Vec<CheckResult> {
+    run_some_browser_checks(chrome, input, checks::BROWSER_CHECKS).await
+}
+
+/// Runs the named ones of `checks::BROWSER_CHECKS`. Each check opens a page of its own, so what
+/// it finds does not depend on the others.
+pub async fn run_some_browser_checks(
+    chrome: &Chrome,
+    input: &BrowserInput<'_>,
+    ids: &[&'static str],
+) -> Vec<CheckResult> {
     let files = &input.bundle.files;
     let setup = (|| -> Result<(AppMeta, Access, String), String> {
         let app: Value =
@@ -869,7 +879,6 @@ pub async fn run_browser_checks(chrome: &Chrome, input: &BrowserInput<'_>) -> Ve
         let page = compose(files).map_err(|e| e.to_string())?;
         Ok((meta, access, page))
     })();
-    let ids = checks::BROWSER_CHECKS;
     let (meta, access, page) = match setup {
         Ok(v) => v,
         Err(e) => {

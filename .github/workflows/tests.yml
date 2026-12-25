@@ -35,8 +35,8 @@ jobs:
       - name: venv from requirements_test.txt
         run: |
           python -m venv "$HOME/venvs/ha-app-builder"
-          "$HOME/venvs/ha-app-builder/bin/python" -m pip install --quiet --upgrade pip
-          "$HOME/venvs/ha-app-builder/bin/python" -m pip install --quiet -r requirements_test.txt
+          "$HOME/venvs/ha-app-builder/bin/python" -m pip install --quiet uv==0.13.8
+          "$HOME/venvs/ha-app-builder/bin/python" -m uv pip install --quiet --python "$HOME/venvs/ha-app-builder/bin/python" -r requirements_test.txt
 
       - run: bash tests/gate.sh ruff
       - run: bash tests/gate.sh validate
@@ -82,6 +82,16 @@ jobs:
           mkdir -p "$RUNNER_TEMP/nextest" && tar -xzf "$n" -C "$RUNNER_TEMP/nextest"
           install -m 755 "$(find "$RUNNER_TEMP/nextest" -type f -name cargo-nextest)" "$HOME/.cargo/bin/"
 
+      # A checkout gives every source file a new time, so only the dependencies are worth keeping.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cache
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target
+          key: ${{ runner.os }}-cargo-1.98.1-${{ hashFiles('Cargo.lock') }}
+
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo nextest run --locked
@@ -91,16 +101,71 @@ jobs:
       # cargo deny skips path and git crates; deny-patched checks them as their crates.io releases.
       - run: cargo run --locked -q -p deny-patched -- --config deny.toml -- --locked
 
+  addon-lint:
+    if: github.server_url == 'https://github.com'
+    name: Add-on (format, lint, dependencies)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    env:
+      CARGO_PROFILE_DEV_DEBUG: line-tables-only
+      CARGO_INCREMENTAL: 0
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: toolchain (pinned)
+        shell: bash
+        run: |
+          r=1.29.1
+          i="$RUNNER_TEMP/rustup-init"
+          curl --proto '=https' --tlsv1.2 -sSf -o "$i" "https://static.rust-lang.org/rustup/archive/$r/x86_64-unknown-linux-gnu/rustup-init"
+          echo "dda7234360b7f578ca8b0ddcb80145646fa61a67c1720a5abc7051b35c9fcb71  $i" | sha256sum -c -
+          chmod +x "$i"
+          "$i" -y --profile minimal --default-toolchain 1.98.1 --component clippy,rustfmt
+          "$HOME/.cargo/bin/rustc" --version | grep -F ' 1.98.1 '
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - name: cargo-deny (pinned)
+        run: |
+          v=0.20.2
+          d=cargo-deny-$v-x86_64-unknown-linux-musl
+          curl -sSfL -o "$d.tar.gz" "https://github.com/EmbarkStudios/cargo-deny/releases/download/$v/$d.tar.gz"
+          echo "9f12ed4c49936e09b48bf862b595cde2fe64fcbd9d74dfacac6131ca824c8d5f  $d.tar.gz" | sha256sum -c -
+          tar -xzf "$d.tar.gz" --strip-components=1 -C "$HOME/.cargo/bin" "$d/cargo-deny"
+
+      # A checkout gives every source file a new time, so only the dependencies are worth keeping.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cache
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            addon/target
+          key: ${{ runner.os }}-addon-lint-1.98.1-${{ hashFiles('addon/Cargo.lock', 'addon/Cargo.toml') }}
+
+      - run: cargo fmt --manifest-path addon/Cargo.toml --all --check
+      - run: cargo clippy --manifest-path addon/Cargo.toml --locked --workspace --all-targets -- -D warnings
+      - run: cd addon && cargo deny check
+      - run: cargo run --locked -q -p deny-patched -- --manifest-path addon/Cargo.toml --config addon/deny.toml -- --locked
+      - name: keep the dependencies only
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: cargo clean --manifest-path addon/Cargo.toml --workspace
+
   # The add-on's tests run as root with Docker's default capabilities, as the add-on does, so the
-  # job runs in a container (root, those capabilities) and the tests go through nextest.sh.
+  # job runs in a container (root, those capabilities) and the tests go through nextest.sh. Every test
+  # is in one of the shards: nextest deals the whole list out over as many shards as the matrix has.
   addon:
     if: github.server_url == 'https://github.com'
-    name: Add-on (format, lint, test, dependencies)
+    name: Add-on tests (${{ matrix.shard }} of ${{ strategy.job-total }})
     runs-on: ubuntu-24.04
     container:
       image: ubuntu:24.04@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852
     permissions:
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     env:
       AB_REQUIRE_CHROMIUM: 1
       AB_CHROMIUM: /opt/chrome-linux64/chrome
@@ -126,14 +191,6 @@ jobs:
           "$i" -y --profile minimal --default-toolchain 1.98.1 --component clippy,rustfmt
           "$HOME/.cargo/bin/rustc" --version | grep -F ' 1.98.1 '
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-
-      - name: cargo-deny (pinned)
-        run: |
-          v=0.20.2
-          d=cargo-deny-$v-x86_64-unknown-linux-musl
-          curl -sSfL -o "$d.tar.gz" "https://github.com/EmbarkStudios/cargo-deny/releases/download/$v/$d.tar.gz"
-          echo "9f12ed4c49936e09b48bf862b595cde2fe64fcbd9d74dfacac6131ca824c8d5f  $d.tar.gz" | sha256sum -c -
-          tar -xzf "$d.tar.gz" --strip-components=1 -C "$HOME/.cargo/bin" "$d/cargo-deny"
 
       - name: cargo-nextest (pinned)
         run: |
@@ -162,6 +219,17 @@ jobs:
           chown -R 0:0 /opt/ab
           chmod -R go-w /opt/ab
 
+      # A checkout gives every source file a new time, so only the dependencies are worth keeping.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cache
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            /opt/ab/addon/target
+          # A key for each shard: the path tests keep their compiled probe crates in target/tmp too.
+          key: ${{ runner.os }}-addon-tests-1.98.1-${{ matrix.shard }}-${{ hashFiles('addon/Cargo.lock', 'addon/Cargo.toml') }}
+
       # fetch-axe.sh checks the tarball against the pin the Dockerfile uses.
       - name: axe-core (pinned)
         working-directory: /opt/ab
@@ -169,20 +237,16 @@ jobs:
           sh addon/sdk/test/fetch-axe.sh
           echo "AB_AXE=$PWD/addon/sdk/test/.axe/axe.min.js" >> "$GITHUB_ENV"
 
-      - run: cargo fmt --manifest-path addon/Cargo.toml --all --check
-        working-directory: /opt/ab
-      - run: cargo clippy --manifest-path addon/Cargo.toml --locked --workspace --all-targets -- -D warnings
-        working-directory: /opt/ab
-      - run: sh addon/test-support/nextest.sh --manifest-path addon/Cargo.toml --locked --workspace
+      - run: sh addon/test-support/nextest.sh --manifest-path addon/Cargo.toml --locked --workspace --partition slice:${{ matrix.shard }}/${{ strategy.job-total }}
         working-directory: /opt/ab
       - name: disk left
         if: always()
         working-directory: /opt/ab
         run: df -h / && du -sh addon/target
-      - run: cd addon && cargo deny check
+      - name: keep the dependencies only
+        if: steps.cache.outputs.cache-hit != 'true'
         working-directory: /opt/ab
-      - run: cargo run --locked -q -p deny-patched -- --manifest-path addon/Cargo.toml --config addon/deny.toml -- --locked
-        working-directory: /opt/ab
+        run: cargo clean --manifest-path addon/Cargo.toml --workspace
 
   # The image as Supervisor builds it, from addon/ as the context, natively on each architecture.
   image:
@@ -215,6 +279,8 @@ jobs:
           image-tags: ${{ steps.version.outputs.version }}
           version: ${{ steps.version.outputs.version }}
           container-registry-password: ${{ secrets.GITHUB_TOKEN }}
+          # The dependencies stay in a layer, which the action keeps between runs.
+          build-args: KEEP_DEPS=1
           push: "false"
           load: "true"
           cosign: "false"

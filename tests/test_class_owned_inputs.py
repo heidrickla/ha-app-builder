@@ -389,10 +389,13 @@ async def test_computed_text_never_raises_and_stays_bounded(
         tracemalloc.stop()
     assert peak < 32 * 1024 * 1024, peak
     assert time.monotonic() - started < 10
-    # Whatever it computed, no state read escapes: either a bounded read or every state.
+    # Whatever it computed, no state read escapes: either a bounded read or every state. Home
+    # Assistant's own render has no bound and would build the gigabyte (4 GB at its peak), so
+    # it gets a width that is still a hundred times what the analysis keeps.
+    rendered = source.replace("999999999", str(100 * templates.MAX_TEXT_LEN))
     for guard in (True, False):
         try:
-            info = Template(source, hass).async_render_to_info({"g": guard})
+            info = Template(rendered, hass).async_render_to_info({"g": guard})
         except Exception:  # the render itself may fail the same way
             continue
         assert contained(reads, info), (source, reads)

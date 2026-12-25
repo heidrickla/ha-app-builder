@@ -1,5 +1,6 @@
 """Fixtures shared by the integration tests."""
 
+import asyncio
 from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Any
@@ -56,6 +57,19 @@ def stored_config() -> Iterator[None]:
     with patch("homeassistant.config.load_yaml_config_file", load):
         yield
     STORED.clear()
+
+
+@pytest.fixture(autouse=True)
+async def enable_event_loop_debug() -> None:
+    """asyncio's debug checks, as Home Assistant's own plugin turns them on, without the traces.
+
+    The loop reads its flag to refuse a call from another thread, a wrong callback and a
+    blocking socket. Futures, tasks and handles ask `get_debug` whether to record the whole
+    stack that made them, which took half of the suite's time and is only printed with an error.
+    """
+    loop = asyncio.get_running_loop()
+    loop.set_debug(True)
+    loop.get_debug = lambda: False  # type: ignore[method-assign]
 
 
 @contextmanager

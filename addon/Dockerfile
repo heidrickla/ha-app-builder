@@ -2,22 +2,47 @@
 # Base images are pinned by digest of the multi-arch index (read from the registry on 2026-10-26).
 ARG BUILD_FROM=alpine:3.24@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a
 
-# Stage 1: the builder, the warden and the HA broker, cross-compiled on the build machine's own platform for
-# the target's musl triple. Supervisor builds with BuildKit (docker buildx build --platform), which sets
-# BUILDPLATFORM and TARGETPLATFORM; Docker's xx helpers give cargo and the C compiler aws-lc needs the target's
-# linker and musl sysroot. On a Raspberry Pi both are aarch64 and the build is native. The test doors (the
-# stand-in feature of the warden, the broker and the builder's client) must not be in them: the build fails if
-# a binary says it is a stand-in build or the warden takes `run` or `serve` (run through QEMU when cross-built).
-FROM --platform=$BUILDPLATFORM tonistiigi/xx:1.10.0@sha256:40fe21f44bb8cddf1eb1226db190d0a984118f62ee02a91b77d99448d28264a6 AS xx
-FROM --platform=$BUILDPLATFORM rust:1.98-alpine3.24@sha256:7cc1c22d77d9432f7fe012a70e6d3e555af54c2a6832700ed7d553f1769ae89f AS build
-# xx installs as a whole filesystem, the way its README gives it; it is a build stage only.
-# hadolint ignore=DL3067
-COPY --from=xx / /
-RUN apk add --no-cache clang lld
-ARG TARGETPLATFORM
+# Stage 1: the builder, the warden and the HA broker, cross-compiled on the build machine's own platform for the
+# target's musl triple. Supervisor builds with BuildKit (docker buildx build --platform), which sets
+# BUILDPLATFORM and TARGETARCH. The toolchain is the glibc-hosted one, because rustc runs faster on glibc's
+# allocator than on musl's. Rust's musl targets bring their own C runtime and linker; the C code in aws-lc needs
+# clang, and the target's musl headers ahead of Debian's glibc ones. On a Raspberry Pi both platforms are
+# aarch64. The test doors (the stand-in feature of the warden, the broker and the builder's client) must not be
+# in them: the build fails if a binary says it is a stand-in build or the warden takes `run` or `serve` (run
+# through QEMU when cross-built).
+FROM --platform=$BUILDPLATFORM rust:1.98.1-slim-trixie@sha256:4cd829461bd5c4d511c32e269da9cb8929223b666519d8004e35fc8d1d771ab7 AS build
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 ARG TARGETARCH
-RUN xx-apk add --no-cache gcc musl-dev
+# hadolint ignore=DL3008
+RUN dpkg --add-architecture "$TARGETARCH" && apt-get update \
+ && apt-get install -y --no-install-recommends clang "musl-dev:$TARGETARCH" && rm -rf /var/lib/apt/lists/*
+RUN cpu="$([ "$TARGETARCH" = arm64 ] && echo aarch64 || echo x86_64)" && rustup target add "$cpu-unknown-linux-musl" \
+ && printf '%s\n' '[build]' "target = '$cpu-unknown-linux-musl'" 'target-dir = "/target"' \
+      "[target.$cpu-unknown-linux-musl]" 'linker = "rust-lld"' 'rustflags = ["-Clink-self-contained=yes"]' \
+      '[env]' "CC_$cpu-unknown-linux-musl = 'clang'" \
+      "CFLAGS_$cpu-unknown-linux-musl = '--target=$cpu-linux-musl -isystem /usr/include/$cpu-linux-musl'" \
+      > "$CARGO_HOME/config.toml"
 WORKDIR /src
+
+# The manifests, with an empty file for each crate root they name.
+FROM build AS manifests
+COPY crates crates
+RUN find crates -type f ! -name Cargo.toml ! -path '*/src/lib.rs' ! -path '*/src/main.rs' ! -path '*/src/bin/*' \
+      ! -path '*/tests/fakes/*' ! -name build.rs -delete \
+ && find crates -name '*.rs' -exec sh -c 'for f; do echo "fn main() { }" > "$f"; done' sh {} +
+
+# With KEEP_DEPS set, the dependencies compiled alone, in a layer that stays valid while only the add-on's own code
+# changes. It is for a builder that keeps layers and no cache mounts, as GitHub's is; Supervisor's keeps the mounts.
+FROM build AS deps
+ARG KEEP_DEPS=
+COPY Cargo.toml Cargo.lock ./
+COPY --from=manifests /src/crates crates
+COPY patches patches
+RUN mkdir -p /deps; [ -z "$KEEP_DEPS" ] || { \
+      cargo build --release --locked -p builder -p warden -p broker && cargo clean --release --workspace \
+      && mv /target /deps/target && mv "$CARGO_HOME/registry" /deps/registry; }
+
+FROM build AS binaries
 COPY Cargo.toml Cargo.lock ./
 COPY crates crates
 COPY patches patches
@@ -26,14 +51,18 @@ COPY ui ui
 # Each architecture can build in parallel. Lock both mounts across same-architecture builds because
 # Cargo's package cache lock lives outside the registry mount. Concurrent unpacking can race on .cargo-ok.
 RUN --mount=type=cache,id=ha-app-builder-cargo-registry-${TARGETARCH},target=/usr/local/cargo/registry,sharing=locked \
-    --mount=type=cache,id=ha-app-builder-target-${TARGETARCH},target=/target,sharing=locked \
+    --mount=type=cache,id=ha-app-builder-target-gnu-${TARGETARCH},target=/target,sharing=locked \
+    --mount=type=bind,from=deps,source=/deps,target=/deps \
     set -eu; \
-    xx-cargo build --release --locked --target-dir /target -p builder -p warden -p broker \
+    if [ -d /deps/target ] && [ -z "$(ls -A /target)" ]; then \
+      cp -a /deps/target/. /target/; cp -a /deps/registry/. "$CARGO_HOME/registry/"; \
+    fi; \
+    cargo build --release --locked -p builder -p warden -p broker \
       --bin app-builder --bin ab-warden --bin ab-broker; \
-    target="$(xx-cargo --print-target-triple)"; \
     for bin in app-builder ab-warden ab-broker; do \
-      xx-verify --static "/target/$target/release/$bin"; \
-      install -D -m 0755 "/target/$target/release/$bin" "/out/$bin"; \
+      built="$(echo /target/*-musl/release/"$bin")"; \
+      if readelf -l "$built" | grep INTERP; then echo "$bin is not static" >&2; exit 1; fi; \
+      install -D -m 0755 "$built" "/out/$bin"; \
     done; \
     for bin in ab-warden app-builder ab-broker; do \
       version="$("/out/$bin" --version)"; \
@@ -111,9 +140,9 @@ RUN apk add --no-cache \
 
 COPY --from=agents /out/claude /usr/local/bin/claude
 COPY --from=agents /out/codex /usr/local/bin/codex
-COPY --from=build /out/ab-warden /opt/app-builder/ab-warden
-COPY --from=build /out/ab-broker /opt/app-builder/ab-broker
-COPY --from=build /out/app-builder /opt/app-builder/app-builder
+COPY --from=binaries /out/ab-warden /opt/app-builder/ab-warden
+COPY --from=binaries /out/ab-broker /opt/app-builder/ab-broker
+COPY --from=binaries /out/app-builder /opt/app-builder/app-builder
 COPY --from=axe /out/axe.min.js /opt/app-builder/harness/axe.min.js
 COPY skills /opt/app-builder/skills
 COPY library /opt/app-builder/library

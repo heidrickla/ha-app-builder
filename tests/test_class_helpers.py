@@ -478,7 +478,8 @@ async def test_every_action_field_of_every_helper_platform_is_followed_or_fails_
     assert len(fields) > 30, fields
 
     registry = er.async_get(hass)
-    expectations: list[tuple[str, str, bool]] = []
+    checked: list[str] = []
+    wrong: list[str] = []
     for index, (platform, field) in enumerate(fields):
         variants: list[tuple[str, dict[str, Any], bool]] = [
             (
@@ -525,6 +526,9 @@ async def test_every_action_field_of_every_helper_platform_is_followed_or_fails_
             )
         )
         variants.append(("scene", {"scene": "scene.welcome"}, False))
+        # A check walks every helper of the home, so each field's are removed once they are checked.
+        entries: list[MockConfigEntry] = []
+        expectations: list[tuple[str, str, bool]] = []
         for variant, step, plain in variants:
             # Each helper acts on a light of its own, so no two share a device graph.
             step = json.loads(
@@ -537,6 +541,7 @@ async def test_every_action_field_of_every_helper_platform_is_followed_or_fails_
                 options={"template_type": platform, "name": f"h{index}", field: [step]},
             )
             entry.add_to_hass(hass)
+            entries.append(entry)
             entity = registry.async_get_or_create(
                 platform,
                 "template",
@@ -547,34 +552,36 @@ async def test_every_action_field_of_every_helper_platform_is_followed_or_fails_
             expectations.append(
                 (entity.entity_id, f"{platform}.{field}.{variant}", plain)
             )
-    by_platform = {e.split(".", 1)[0] for e, _, _ in expectations}
-    assert len(expectations) > 250, len(expectations)
-    wrong: list[str] = []
-    for entity_id, label, plain in expectations:
-        domain = entity_id.split(".", 1)[0]
-        access = record(APP, reads=[f"{domain}.*"], calls=["homeassistant.turn_on"])
-        try:
-            await check_call(
-                hass,
-                access,
-                "homeassistant",
-                "turn_on",
-                {"entity_id": entity_id},
-                {},
-                [],
-            )
-            refused = False
-        except AppError as err:
-            refused = err.code == "not_granted"
-            why = str(err)
-            if not refused:
-                wrong.append(f"{label}: {err}")
-        # A lock or an alarm panel needs a grant whatever it runs.
-        sensitive_anyway = domain in ("lock", "alarm_control_panel")
-        if plain and not sensitive_anyway and refused:
-            wrong.append(f"{label}: a plain step was refused: {why}")
-        if not plain and not refused:
-            wrong.append(f"{label}: a step off the list was followed")
+        for entity_id, label, plain in expectations:
+            domain = entity_id.split(".", 1)[0]
+            access = record(APP, reads=[f"{domain}.*"], calls=["homeassistant.turn_on"])
+            try:
+                await check_call(
+                    hass,
+                    access,
+                    "homeassistant",
+                    "turn_on",
+                    {"entity_id": entity_id},
+                    {},
+                    [],
+                )
+                refused = False
+            except AppError as err:
+                refused = err.code == "not_granted"
+                why = str(err)
+                if not refused:
+                    wrong.append(f"{label}: {err}")
+            # A lock or an alarm panel needs a grant whatever it runs.
+            sensitive_anyway = domain in ("lock", "alarm_control_panel")
+            if plain and not sensitive_anyway and refused:
+                wrong.append(f"{label}: a plain step was refused: {why}")
+            if not plain and not refused:
+                wrong.append(f"{label}: a step off the list was followed")
+        checked += [entity_id for entity_id, _, _ in expectations]
+        for entry in entries:
+            await hass.config_entries.async_remove(entry.entry_id)
+    by_platform = {e.split(".", 1)[0] for e in checked}
+    assert len(checked) > 250, len(checked)
     assert not wrong, "\n".join(wrong)
     assert {"switch", "light", "cover", "fan", "number", "button"} <= by_platform
 

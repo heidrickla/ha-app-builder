@@ -50,6 +50,10 @@ too_many_lines = "allow"
 disallowed_methods = "deny"
 disallowed_types = "deny"
 
+# The tests spend much of their time in the dependencies' code. Their debug assertions and overflow checks stay on.
+[profile.dev.package."*"]
+opt-level = 1
+
 [profile.release]
 strip = true
 

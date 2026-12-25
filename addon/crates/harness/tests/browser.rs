@@ -12,7 +12,7 @@ use read_bundle_support::read_bundle;
 
 use checks::{Bundle, CheckResult, Status};
 use harness::browser::{Chrome, ChromeConfig, find_chromium};
-use harness::run::{BrowserInput, SampleCheck, run_browser_checks};
+use harness::run::{BrowserInput, SampleCheck, run_some_browser_checks};
 use manifest_rules::Catalogue;
 
 /// The crate directory; `AB_HARNESS_DIR` points at it when the test binary runs away from the
@@ -73,7 +73,13 @@ fn page(body: &str, script: &str) -> String {
     )
 }
 
-async fn run(chrome: &Chrome, bundle: &Bundle, sample: &[SampleCheck]) -> Vec<CheckResult> {
+/// Runs the named checks. A test of what one check finds names that one.
+async fn run(
+    chrome: &Chrome,
+    bundle: &Bundle,
+    sample: &[SampleCheck],
+    ids: &[&'static str],
+) -> Vec<CheckResult> {
     let cat = catalogue();
     let input = BrowserInput {
         bundle,
@@ -83,7 +89,7 @@ async fn run(chrome: &Chrome, bundle: &Bundle, sample: &[SampleCheck]) -> Vec<Ch
         axe: Some(axe()),
         screenshots: std::env::var_os("AB_SHOTS").map(PathBuf::from),
     };
-    run_browser_checks(chrome, &input).await
+    run_some_browser_checks(chrome, &input, ids).await
 }
 
 fn lines(r: &[CheckResult]) -> Vec<String> {
@@ -128,7 +134,7 @@ fn expect_line(r: &[CheckResult], id: &str, rule: &str, text: &str) {
 #[tokio::test(flavor = "multi_thread")]
 async fn the_good_app_passes_every_check() {
     let Some(chrome) = chrome().await else { return };
-    let r = run(&chrome, &Bundle::new(lights()), &[]).await;
+    let r = run(&chrome, &Bundle::new(lights()), &[], checks::BROWSER_CHECKS).await;
     println!("{}", lines(&r).join("\n"));
     assert!(
         r.iter().all(|c| c.status == Status::Pass),
@@ -142,7 +148,7 @@ async fn the_good_app_passes_every_check() {
 #[tokio::test(flavor = "multi_thread")]
 async fn known_bad_render_apps_fail_with_the_expected_line() {
     let Some(chrome) = chrome().await else { return };
-    let cases: Vec<(&str, Bundle, &str, &str, &str)> = vec![
+    let cases: Vec<(&str, Bundle, &'static str, &str, &str)> = vec![
         (
             "throws",
             with_html(&page("", "throw new Error('boom at load');")),
@@ -212,8 +218,16 @@ async fn known_bad_render_apps_fail_with_the_expected_line() {
             "Wide name",
         ),
     ];
-    for (name, bundle, check, rule, text) in cases {
-        let r = run(&chrome, &bundle, &[]).await;
+    for (i, (name, bundle, check, rule, text)) in cases.into_iter().enumerate() {
+        // The first case goes through every check, as a build does: each ends on a failing page.
+        let only = [check];
+        let ids: &[&str] = if i == 0 {
+            checks::BROWSER_CHECKS
+        } else {
+            &only
+        };
+        let r = run(&chrome, &bundle, &[], ids).await;
+        assert_eq!(r.len(), ids.len(), "{name}");
         println!("--- {name}\n{}", lines(&r).join("\n"));
         expect_line(&r, check, rule, text);
     }
@@ -227,7 +241,7 @@ async fn a_polling_app_fails_the_budget() {
         "",
         "setInterval(() => ha.states(), 1000); setInterval(() => ha.call('light', 'turn_off', {}, {entity_id: 'light.kitchen'}), 2000);",
     );
-    let r = run(&chrome, &with_html(&polls), &[]).await;
+    let r = run(&chrome, &with_html(&polls), &[], &["render_budget"]).await;
     println!("{}", lines(&r).join("\n"));
     expect_line(&r, "render_budget", "budget", "polling");
     expect_line(&r, "render_budget", "budget", "no input");
@@ -249,7 +263,7 @@ async fn an_inaccessible_app_fails_axe_and_the_focus_walk() {
         "<button type=\"button\" tabindex=\"2\">Top</button><p style=\"height:60px\">gap</p><button type=\"button\" tabindex=\"1\">Bottom</button><button type=\"button\"></button><div role=\"button\">Pretend</div>",
         "",
     );
-    let r = run(&chrome, &with_html(&html), &[]).await;
+    let r = run(&chrome, &with_html(&html), &[], &["accessibility"]).await;
     println!("{}", lines(&r).join("\n"));
     expect_line(&r, "accessibility", "button-name", "button");
     expect_line(&r, "accessibility", "focus", "cannot take focus");
@@ -283,7 +297,13 @@ async fn failing_acceptance_tests_report_what_failed_and_the_calls_made() {
   {{"name": "forbidden call", "steps": [{{"click": {{"text": "Switch the kitchen off"}}}}], "expect": {{"forbid": ["light.turn_off"]}}}}
 ]}}"#
     );
-    let r = run(&chrome, &with_acceptance(&good_page(), &tests), &[]).await;
+    let r = run(
+        &chrome,
+        &with_acceptance(&good_page(), &tests),
+        &[],
+        &["acceptance"],
+    )
+    .await;
     println!("{}", lines(&r).join("\n"));
     let c = failing(&r, "acceptance");
     let line = |name: &str| {
@@ -309,7 +329,13 @@ async fn failing_acceptance_tests_report_what_failed_and_the_calls_made() {
     let t = format!(
         r#"{{"schema": 1, {STATES}, "tests": [{{"name": "outside", "steps": [{{"click": {{"text": "Switch the kitchen off"}}}}]}}]}}"#
     );
-    let r = run(&chrome, &with_acceptance(&outside, &t), &[]).await;
+    let r = run(
+        &chrome,
+        &with_acceptance(&outside, &t),
+        &[],
+        &["acceptance"],
+    )
+    .await;
     println!("{}", lines(&r).join("\n"));
     expect_line(
         &r,
@@ -325,7 +351,7 @@ async fn failing_acceptance_tests_report_what_failed_and_the_calls_made() {
     let t = format!(
         r#"{{"schema": 1, {STATES}, "tests": [{{"name": "by itself", "steps": [{{"advance": 2000}}]}}]}}"#
     );
-    let r = run(&chrome, &with_acceptance(&timer, &t), &[]).await;
+    let r = run(&chrome, &with_acceptance(&timer, &t), &[], &["acceptance"]).await;
     println!("{}", lines(&r).join("\n"));
     expect_line(
         &r,
@@ -347,7 +373,7 @@ async fn failing_acceptance_tests_report_what_failed_and_the_calls_made() {
             forbid: Vec::new(),
         },
     ];
-    let r = run(&chrome, &Bundle::new(lights()), &sample).await;
+    let r = run(&chrome, &Bundle::new(lights()), &sample, &["acceptance"]).await;
     assert!(
         r.iter()
             .find(|c| c.id == "acceptance")
